@@ -8,7 +8,7 @@
 
 const TITLE = '#101828'
 const TEXT = '#344054'
-const TEXT_SECONDARY = '#667085'
+const TEXT_SECONDARY = '#49566B'
 const BORDER = '#EAECF0'
 // Accent historique de RDV Commerciaux (violet) — resté câblé en dur sur les classes bespoke
 // .rdv-panel / .rdv-add-btn / .rdv-input / .rdv-btn-primary, contrairement aux classes génériques
@@ -18,7 +18,7 @@ const RDV_ACCENT_LIGHT = '#EEEDFE'
 
 export const PremiumStyles = () => (
   <style>{`
-    .rdv-panel { background: #E3E6EC; border-radius: 16px; padding: 16px 18px 18px; box-shadow: 0 1px 3px rgba(16,24,40,0.08); }
+    .rdv-panel { background: #A7B1C6; border-radius: 16px; padding: 16px 18px 18px; box-shadow: 0 1px 3px rgba(16,24,40,0.12); }
 
     .rdv-section-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
     .rdv-section-icon { width: 26px; height: 26px; border-radius: 8px; background: ${RDV_ACCENT_LIGHT}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -110,7 +110,7 @@ export const PremiumStyles = () => (
     .rdv-modal-close { background: none; border: none; cursor: pointer; color: ${TEXT_SECONDARY}; font-size: 18px; padding: 4px; line-height: 1; border-radius: 6px; }
     .rdv-modal-close:hover { background: #F3F4F6; }
 
-    .ui-panel { background: #E3E6EC; border: 1px solid #D5D9E0; border-radius: 16px; padding: 16px 18px 18px; box-shadow: 0 1px 3px rgba(16,24,40,0.06); }
+    .ui-panel { background: #A7B1C6; border: 1px solid #8C97B0; border-radius: 16px; padding: 16px 18px 18px; box-shadow: 0 1px 3px rgba(16,24,40,0.1); }
     .ui-section-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
     .ui-section-icon { width: 26px; height: 26px; border-radius: 8px; background: var(--accent-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .ui-section-icon i { color: var(--accent); font-size: 13px; }
@@ -179,7 +179,7 @@ export const PremiumStyles = () => (
   `}</style>
 )
 
-// Panneau clair générique (fond gris #E3E6EC uniforme, bordure fine, ombre subtile) partagé par toutes
+// Panneau clair générique (fond gris-bleu profond #A7B1C6, bordure fine, ombre subtile) partagé par toutes
 // les sections — seul l'accent change d'un univers à l'autre via ces variables CSS.
 export const PremiumPanel = ({ accent, accentLight, accentRing, children }) => (
   <div className="ui-panel" style={{ '--accent': accent, '--accent-light': accentLight, '--accent-ring': accentRing }}>
