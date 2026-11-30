@@ -201,9 +201,9 @@ function BudgetTab() {
 
   const loadBudget = async (an) => {
     setLoading(true); setLoadError('')
-    // On élargit la borne basse d'un jour (31/12 de l'année précédente) : l'effectif
-    // "début de mois" de janvier se calcule désormais la veille (31/12 n-1), donc il faut
-    // que les périodes actives ce jour-là soient bien remontées par la requête.
+    // Petite marge de sécurité sur la borne basse (31/12 de l'année précédente) pour être sûr de
+    // remonter toute période encore active au 1er janvier de l'année affichée, même si elle a
+    // été ouverte l'année d'avant.
     const [{ data: b, error: bErr }, { data: p, error: pErr }] = await Promise.all([
       supabase.from('budget_mensuel').select('*').eq('annee', an).order('mois'),
       supabase.from('periodes')
@@ -221,7 +221,9 @@ function BudgetTab() {
   useEffect(() => { loadBudget(annee) }, [annee])
 
   const monthly = useMemo(() => {
-    const prodPeriodes = periodes.filter(p => p.statut?.categorie === 'Prod')
+    // "Prod (AT)" + "Prod forfait" réunis -- le budget prod (ligne éditable) inclut déjà le forfait,
+    // l'effectif réel doit donc faire pareil pour rester comparable.
+    const prodPeriodes = periodes.filter(p => ['Prod', 'Prod forfait'].includes(p.statut?.categorie))
     // "ITC avec coûts" = les 3 sous-statuts ITC + Cas RH (KRH) -- tout ce qui "coûte" au sens du
     // dashboard Prod existant (TUILES_QUI_COUTENT). Seule Maladie n'est pas comptée ici.
     const itcPeriodes = periodes.filter(p => ['ITC', 'Cas RH'].includes(p.statut?.categorie))
@@ -356,7 +358,7 @@ function BudgetTab() {
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 18 }}>
         <div style={{ flex: '1 1 260px' }}>
           <div style={{ fontSize: 18, fontWeight: 700, color: TITLE_COLOR }}>Budget vs réel</div>
-          <div style={{ fontSize: 12.5, color: TEXT_SECONDARY, marginTop: 2 }}>Effectif Prod (AT) et Intercontrat (avec coûts), mois par mois -- même format que le suivi envoyé à la direction</div>
+          <div style={{ fontSize: 12.5, color: TEXT_SECONDARY, marginTop: 2 }}>Effectif Prod (AT + forfait) et Intercontrat (avec coûts), mois par mois -- même format que le suivi envoyé à la direction</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{ display: 'flex', gap: 4, background: '#F1EFE8', borderRadius: 9, padding: 3 }}>
@@ -387,7 +389,7 @@ function BudgetTab() {
           <table style={{ borderCollapse: 'collapse', fontSize: 13, width: '100%' }}>
             <thead>
               <tr>
-                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: 11, fontWeight: 700, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4, position: 'sticky', left: 0, background: ACCENT_SOFT, zIndex: 2 }}>Prod (AT)</th>
+                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: 11, fontWeight: 700, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4, position: 'sticky', left: 0, background: ACCENT_SOFT, zIndex: 2 }}>Prod (AT + forfait)</th>
                 {MOIS_LABELS.map(l => (
                   <th key={l} style={{ padding: '10px 8px', textAlign: 'center', fontSize: 11, fontWeight: 700, color: ACCENT, background: ACCENT_SOFT, textTransform: 'uppercase', letterSpacing: 0.4 }}>{l}</th>
                 ))}
