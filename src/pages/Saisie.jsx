@@ -819,10 +819,12 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
     setRdvList(l => l.filter(r => r.id !== id))
   }
 
-  // Un P1 est valide soit comme "profil précis" (profil renseigné, le reste optionnel, mêmes champs
-  // que ceux lus par P1Page), soit comme "note libre" (description seule, rendue en bandeau sans
-  // sous-carte côté P1Page) — même règle que isValidP1 dans P1Page.jsx.
-  const p1Complete = newP1.type === 'note' ? newP1.description.trim() : newP1.profil.trim()
+  // Un P1 est valide soit comme "profil précis" (TOUS les champs obligatoires, demande d'Antho — pas
+  // seulement le profil), soit comme "note libre" (description seule, rendue en bandeau sans sous-carte
+  // côté P1Page).
+  const p1Complete = newP1.type === 'note'
+    ? newP1.description.trim()
+    : newP1.profil.trim() && newP1.client.trim() && newP1.experience.trim() && newP1.salaire_max.trim() && newP1.technologies.trim() && newP1.langues.trim() && newP1.lieu.trim()
 
   const addP1 = async () => {
     if (!p1Complete) return
@@ -832,12 +834,12 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
       ? { description: newP1.description.trim() }
       : {
           profil: newP1.profil.trim(),
-          client: newP1.client.trim() || null,
-          experience: newP1.experience.trim() || null,
-          salaire_max: newP1.salaire_max.trim() || null,
-          technologies: newP1.technologies.trim() || null,
-          langues: newP1.langues.trim() || null,
-          lieu: newP1.lieu.trim() || null,
+          client: newP1.client.trim(),
+          experience: newP1.experience.trim(),
+          salaire_max: newP1.salaire_max.trim(),
+          technologies: newP1.technologies.trim(),
+          langues: newP1.langues.trim(),
+          lieu: newP1.lieu.trim(),
         }
     const { data, error: err } = await supabase.from('p1').insert({ ia_id: iaId, semaine: selectedWeek, annee, ...payload }).select().single()
     if (data) {
@@ -1046,41 +1048,41 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                   {newP1.type === 'note' ? (
                     <div className="rdv-field">
                       <label className="rdv-field-label">Priorité (texte libre) *</label>
-                      <textarea className="rdv-input" placeholder="Ex: Prioriser les profils déjà en short-list sur RATP" value={newP1.description} onChange={e => setNewP1(p => ({ ...p, description: e.target.value }))} rows={3} />
+                      <textarea className="rdv-input" placeholder="Ex: Prioriser les profils déjà en short-list sur RATP / Regarder le profil type chez Intel" value={newP1.description} onChange={e => setNewP1(p => ({ ...p, description: e.target.value }))} rows={3} />
                     </div>
                   ) : (
                     <>
                       <div className="rdv-grid-2">
                         <div className="rdv-field">
                           <label className="rdv-field-label">Profil recherché *</label>
-                          <input className="rdv-input" type="text" placeholder="Ex: Développeur Java confirmé" value={newP1.profil} onChange={e => setNewP1(p => ({ ...p, profil: e.target.value }))} />
+                          <input className="rdv-input" type="text" placeholder="Ex: Ingénieur réseau confirmé, Chef de projet Cloud..." value={newP1.profil} onChange={e => setNewP1(p => ({ ...p, profil: e.target.value }))} />
                         </div>
                         <div className="rdv-field">
-                          <label className="rdv-field-label">Client</label>
-                          <input className="rdv-input" type="text" placeholder="Raison sociale du client" value={newP1.client} onChange={e => setNewP1(p => ({ ...p, client: e.target.value }))} />
+                          <label className="rdv-field-label">Client *</label>
+                          <input className="rdv-input" type="text" placeholder="Ex: RATP, SNCF..." value={newP1.client} onChange={e => setNewP1(p => ({ ...p, client: e.target.value }))} />
                         </div>
                       </div>
                       <div className="rdv-grid-2">
                         <div className="rdv-field">
-                          <label className="rdv-field-label">Expérience</label>
+                          <label className="rdv-field-label">Expérience *</label>
                           <input className="rdv-input" type="text" placeholder="Ex: 5 ans+" value={newP1.experience} onChange={e => setNewP1(p => ({ ...p, experience: e.target.value }))} />
                         </div>
                         <div className="rdv-field">
-                          <label className="rdv-field-label">Salaire max</label>
+                          <label className="rdv-field-label">Salaire max *</label>
                           <input className="rdv-input" type="text" placeholder="Ex: 55K€" value={newP1.salaire_max} onChange={e => setNewP1(p => ({ ...p, salaire_max: e.target.value }))} />
                         </div>
                         <div className="rdv-field">
-                          <label className="rdv-field-label">Lieu</label>
+                          <label className="rdv-field-label">Lieu *</label>
                           <input className="rdv-input" type="text" placeholder="Ex: Paris, Levallois..." value={newP1.lieu} onChange={e => setNewP1(p => ({ ...p, lieu: e.target.value }))} />
                         </div>
                       </div>
                       <div className="rdv-grid-2">
                         <div className="rdv-field">
-                          <label className="rdv-field-label">Technologies</label>
-                          <input className="rdv-input" type="text" placeholder="Ex: Java, Spring, Angular" value={newP1.technologies} onChange={e => setNewP1(p => ({ ...p, technologies: e.target.value }))} />
+                          <label className="rdv-field-label">Technologies *</label>
+                          <input className="rdv-input" type="text" placeholder="Ex: Kubernetes, Terraform, Cisco..." value={newP1.technologies} onChange={e => setNewP1(p => ({ ...p, technologies: e.target.value }))} />
                         </div>
                         <div className="rdv-field">
-                          <label className="rdv-field-label">Langues</label>
+                          <label className="rdv-field-label">Langues *</label>
                           <input className="rdv-input" type="text" placeholder="Ex: Anglais courant" value={newP1.langues} onChange={e => setNewP1(p => ({ ...p, langues: e.target.value }))} />
                         </div>
                       </div>
@@ -1088,7 +1090,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                   )}
 
                   <div className="rdv-cta-row">
-                    <span className="rdv-required-note">* Champ obligatoire</span>
+                    <span className="rdv-required-note">{newP1.type === 'note' ? '* Champ obligatoire' : '* Tous les champs sont obligatoires'}</span>
                     <button className="rdv-btn-primary" style={{ background: P1_COLOR }} onClick={addP1} disabled={savingP1 || !p1Complete}>
                       {savingP1 ? 'Enregistrement...' : 'Enregistrer le P1'}
                     </button>
