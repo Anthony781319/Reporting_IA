@@ -581,6 +581,63 @@ const RESULTATS_COLOR = '#A4556A'
 const RESULTATS_ACCENT_LIGHT = '#FBF2F4'
 const RESULTATS_ACCENT_RING = 'rgba(164,85,106,0.18)'
 
+// "Priorités de recrutement (P1)" : même violet que RDV Commerciaux, pour rester cohérent avec la
+// couleur déjà utilisée par la page "P1 of the Week" (pages/P1Page.jsx) côté recrutement, qui affiche
+// ce que les commerciaux saisissent ici. La table p1 (ia_id, semaine, annee, profil, client, experience,
+// salaire_max, technologies, langues, lieu, description) existe déjà et est lue telle quelle par cette
+// page — on écrit dedans sans rien changer à son schéma.
+const P1_COLOR = '#534AB7'
+const P1_ACCENT_LIGHT = '#EEEDFE'
+const P1_ACCENT_RING = 'rgba(83,74,183,0.18)'
+
+const emptyP1 = () => ({ type: 'profil', profil: '', client: '', experience: '', salaire_max: '', technologies: '', langues: '', lieu: '', description: '' })
+
+// Rendu simplifié d'une carte P1 déjà saisie, aligné sur P1Card (pages/P1Page.jsx) : une carte "note
+// libre" (bandeau violet seul) si pas de profil, sinon une carte détaillée avec les tuiles renseignées.
+const P1EntryCard = ({ p, onRemove }) => {
+  if (!p.profil && p.description) {
+    return (
+      <div style={{ borderRadius: 12, overflow: 'hidden', border: `1.5px solid ${P1_COLOR}`, marginBottom: 8 }}>
+        <div style={{ background: P1_COLOR, padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            <span style={{ fontSize: 14 }}>🎯</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: '#fff' }}>{p.description}</span>
+          </div>
+          {onRemove && <button onClick={onRemove} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.75)', fontSize: 14, lineHeight: 1, padding: 0, flexShrink: 0 }}>✕</button>}
+        </div>
+      </div>
+    )
+  }
+  const tiles = [
+    p.experience && ['📅 Expérience', p.experience],
+    p.salaire_max && ['💰 Salaire max', p.salaire_max],
+    p.technologies && ['💻 Technologies', p.technologies],
+    p.langues && ['🌍 Langues', p.langues],
+    p.lieu && ['📍 Lieu', p.lieu],
+  ].filter(Boolean)
+  return (
+    <div style={{ borderRadius: 12, overflow: 'hidden', border: `1.5px solid ${P1_COLOR}`, marginBottom: 8, background: '#fff' }}>
+      <div style={{ padding: '12px 14px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: '#26215C' }}>{p.profil}</div>
+          {p.client && <div style={{ fontSize: 12, color: P1_COLOR, fontWeight: 600, marginTop: 2 }}>🏢 {p.client}</div>}
+        </div>
+        {onRemove && <button onClick={onRemove} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#98A2B3', fontSize: 14, lineHeight: 1, padding: 0, flexShrink: 0 }}>✕</button>}
+      </div>
+      {tiles.length > 0 && (
+        <div style={{ padding: '0 14px 12px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+          {tiles.map(([label, value]) => (
+            <div key={label} style={{ background: P1_ACCENT_LIGHT, borderRadius: 8, padding: '7px 10px', gridColumn: label.includes('Technologies') ? 'span 2' : undefined }}>
+              <div style={{ fontSize: 10, color: '#7F77DD', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: '#3C3489', marginTop: 2 }}>{value}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function Saisie({ iaId, iaName, managerMode = false }) {
   const semaine = currentWeek()
   const annee = new Date().getFullYear()
@@ -620,6 +677,12 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
   // clic sur le fond) la referme.
   const [addRdvOpen, setAddRdvOpen] = useState(false)
 
+  const [p1List, setP1List] = useState([])
+  const [newP1, setNewP1] = useState(emptyP1())
+  const [savingP1, setSavingP1] = useState(false)
+  const [errorP1, setErrorP1] = useState('')
+  const [addP1Open, setAddP1Open] = useState(false)
+
   const rdvCounts = {
     decouvertes:   rdvList.filter(r => r.objet_meeting === 'decouverte').length,
     prospects:     rdvList.filter(r => r.objet_meeting === 'prospect').length,
@@ -643,9 +706,10 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
     if (!iaId) return
     const load = async () => {
       setLoading(true)
-      const [{ data }, { data: rdvData }] = await Promise.all([
+      const [{ data }, { data: rdvData }, { data: p1Data }] = await Promise.all([
         supabase.from('saisies').select('*').eq('ia_id', iaId).eq('semaine', selectedWeek).eq('annee', annee).single(),
         supabase.from('rdv_details').select('*').eq('ia_id', iaId).eq('semaine', selectedWeek).eq('annee', annee).order('created_at'),
+        supabase.from('p1').select('*').eq('ia_id', iaId).eq('semaine', selectedWeek).eq('annee', annee).order('created_at'),
       ])
       if (data) {
         setForm({
@@ -661,6 +725,8 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
       setNewRdv(emptyRdv)
       setSelectedContactId(null)
       setContactSuggestions([])
+      setP1List(p1Data || [])
+      setNewP1(emptyP1())
       setLoading(false)
     }
     load()
@@ -751,6 +817,41 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
   const removeRdv = async (id) => {
     await supabase.from('rdv_details').delete().eq('id', id)
     setRdvList(l => l.filter(r => r.id !== id))
+  }
+
+  // Un P1 est valide soit comme "profil précis" (profil renseigné, le reste optionnel, mêmes champs
+  // que ceux lus par P1Page), soit comme "note libre" (description seule, rendue en bandeau sans
+  // sous-carte côté P1Page) — même règle que isValidP1 dans P1Page.jsx.
+  const p1Complete = newP1.type === 'note' ? newP1.description.trim() : newP1.profil.trim()
+
+  const addP1 = async () => {
+    if (!p1Complete) return
+    setSavingP1(true)
+    setErrorP1('')
+    const payload = newP1.type === 'note'
+      ? { description: newP1.description.trim() }
+      : {
+          profil: newP1.profil.trim(),
+          client: newP1.client.trim() || null,
+          experience: newP1.experience.trim() || null,
+          salaire_max: newP1.salaire_max.trim() || null,
+          technologies: newP1.technologies.trim() || null,
+          langues: newP1.langues.trim() || null,
+          lieu: newP1.lieu.trim() || null,
+        }
+    const { data, error: err } = await supabase.from('p1').insert({ ia_id: iaId, semaine: selectedWeek, annee, ...payload }).select().single()
+    if (data) {
+      setP1List(l => [...l, data])
+      setNewP1(emptyP1())
+    } else {
+      setErrorP1(err?.message ? `Erreur d'enregistrement : ${err.message}` : "Erreur d'enregistrement, réessaie ou préviens Anthony.")
+    }
+    setSavingP1(false)
+  }
+
+  const removeP1 = async (id) => {
+    await supabase.from('p1').delete().eq('id', id)
+    setP1List(l => l.filter(p => p.id !== id))
   }
 
   if (!iaId) return (
@@ -915,6 +1016,92 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
           {/* Le panneau "Positionnement collaborateur ITC" (push/besoin) a déménagé vers le portail
               dédié "Challenge ITC" (voir ChallengeItc.jsx) pour ne pas faire doublon avec son propre
               formulaire + classement. */}
+
+          <div style={{ marginBottom: 24 }}>
+            <PremiumPanel accent={P1_COLOR} accentLight={P1_ACCENT_LIGHT} accentRing={P1_ACCENT_RING}>
+              <PremiumSectionHeader icon="ti-target" title="Priorités de recrutement (P1)" action={
+                <button className="ui-add-btn" onClick={() => setAddP1Open(true)}><i className="ti ti-plus" aria-hidden="true" /> Ajouter un P1</button>
+              } />
+              {p1List.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '14px 8px', color: '#344054', fontSize: 12.5 }}>Aucun P1 saisi pour cette semaine.</div>
+              ) : p1List.map(p => <P1EntryCard key={p.id} p={p} onRemove={() => removeP1(p.id)} />)}
+            </PremiumPanel>
+
+            {addP1Open && (
+              <div className="rdv-modal-overlay" onClick={() => setAddP1Open(false)}>
+                <div className="rdv-modal" onClick={e => e.stopPropagation()}>
+                  <div className="rdv-card-header" style={{ justifyContent: 'space-between' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+                      <div className="rdv-card-icon"><i className="ti ti-target" style={{ fontSize: 15, color: P1_COLOR }} aria-hidden="true" /></div>
+                      <div className="rdv-card-title">Ajouter un P1</div>
+                    </div>
+                    <button className="rdv-modal-close" onClick={() => setAddP1Open(false)} aria-label="Fermer"><i className="ti ti-x" aria-hidden="true" /></button>
+                  </div>
+
+                  <div className="ui-toggle-row" style={{ marginBottom: 14 }}>
+                    <div className={`ui-toggle-item${newP1.type === 'profil' ? ' checked' : ''}`} style={newP1.type === 'profil' ? { borderColor: P1_COLOR, background: P1_ACCENT_LIGHT, color: P1_COLOR } : {}} onClick={() => setNewP1(p => ({ ...p, type: 'profil' }))}>Profil précis</div>
+                    <div className={`ui-toggle-item${newP1.type === 'note' ? ' checked' : ''}`} style={newP1.type === 'note' ? { borderColor: P1_COLOR, background: P1_ACCENT_LIGHT, color: P1_COLOR } : {}} onClick={() => setNewP1(p => ({ ...p, type: 'note' }))}>Note libre</div>
+                  </div>
+
+                  {newP1.type === 'note' ? (
+                    <div className="rdv-field">
+                      <label className="rdv-field-label">Priorité (texte libre) *</label>
+                      <textarea className="rdv-input" placeholder="Ex: Prioriser les profils déjà en short-list sur RATP" value={newP1.description} onChange={e => setNewP1(p => ({ ...p, description: e.target.value }))} rows={3} />
+                    </div>
+                  ) : (
+                    <>
+                      <div className="rdv-grid-2">
+                        <div className="rdv-field">
+                          <label className="rdv-field-label">Profil recherché *</label>
+                          <input className="rdv-input" type="text" placeholder="Ex: Développeur Java confirmé" value={newP1.profil} onChange={e => setNewP1(p => ({ ...p, profil: e.target.value }))} />
+                        </div>
+                        <div className="rdv-field">
+                          <label className="rdv-field-label">Client</label>
+                          <input className="rdv-input" type="text" placeholder="Raison sociale du client" value={newP1.client} onChange={e => setNewP1(p => ({ ...p, client: e.target.value }))} />
+                        </div>
+                      </div>
+                      <div className="rdv-grid-2">
+                        <div className="rdv-field">
+                          <label className="rdv-field-label">Expérience</label>
+                          <input className="rdv-input" type="text" placeholder="Ex: 5 ans+" value={newP1.experience} onChange={e => setNewP1(p => ({ ...p, experience: e.target.value }))} />
+                        </div>
+                        <div className="rdv-field">
+                          <label className="rdv-field-label">Salaire max</label>
+                          <input className="rdv-input" type="text" placeholder="Ex: 55K€" value={newP1.salaire_max} onChange={e => setNewP1(p => ({ ...p, salaire_max: e.target.value }))} />
+                        </div>
+                        <div className="rdv-field">
+                          <label className="rdv-field-label">Lieu</label>
+                          <input className="rdv-input" type="text" placeholder="Ex: Paris, Levallois..." value={newP1.lieu} onChange={e => setNewP1(p => ({ ...p, lieu: e.target.value }))} />
+                        </div>
+                      </div>
+                      <div className="rdv-grid-2">
+                        <div className="rdv-field">
+                          <label className="rdv-field-label">Technologies</label>
+                          <input className="rdv-input" type="text" placeholder="Ex: Java, Spring, Angular" value={newP1.technologies} onChange={e => setNewP1(p => ({ ...p, technologies: e.target.value }))} />
+                        </div>
+                        <div className="rdv-field">
+                          <label className="rdv-field-label">Langues</label>
+                          <input className="rdv-input" type="text" placeholder="Ex: Anglais courant" value={newP1.langues} onChange={e => setNewP1(p => ({ ...p, langues: e.target.value }))} />
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  <div className="rdv-cta-row">
+                    <span className="rdv-required-note">* Champ obligatoire</span>
+                    <button className="rdv-btn-primary" style={{ background: P1_COLOR }} onClick={addP1} disabled={savingP1 || !p1Complete}>
+                      {savingP1 ? 'Enregistrement...' : 'Enregistrer le P1'}
+                    </button>
+                  </div>
+                  {errorP1 && (
+                    <div style={{ marginTop: 10, padding: '8px 10px', borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: 12 }}>
+                      ⚠️ {errorP1}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
 
           <div style={{ marginBottom: 24 }}>
             <PremiumPanel accent={PIPE_COLOR} accentLight={PIPE_ACCENT_LIGHT} accentRing={PIPE_ACCENT_RING}>
