@@ -1048,7 +1048,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                   {newP1.type === 'note' ? (
                     <div className="rdv-field">
                       <label className="rdv-field-label">Priorité (texte libre) *</label>
-                      <textarea className="rdv-input" placeholder="Ex: Prioriser les profils déjà en short-list sur RATP / Regarder le profil type chez Intel" value={newP1.description} onChange={e => setNewP1(p => ({ ...p, description: e.target.value }))} rows={3} />
+                      <textarea className="rdv-input" placeholder="Ex: Prioriser les profils déjà en short-list sur RATP / Regarder le profil de M. X déjà repéré" value={newP1.description} onChange={e => setNewP1(p => ({ ...p, description: e.target.value }))} rows={3} />
                     </div>
                   ) : (
                     <>
