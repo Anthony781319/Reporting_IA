@@ -1,4 +1,3 @@
-
 // Design system partagé "SaaS premium" : panneaux clairs (fond gris uniforme), tuiles de stats de
 // taille fixe, listes en mini-cartes avec liseré de couleur, saisie déportée dans une fenêtre modale
 // plutôt qu'un formulaire toujours ouvert. Introduit pour RDV Commerciaux / RDV programmés / Gestion
@@ -103,8 +102,11 @@ export const PremiumStyles = () => (
     .rdv-card2-trash { background: none; border: none; cursor: pointer; color: #C0C5CE; font-size: 15px; padding: 5px; flex-shrink: 0; border-radius: 6px; transition: color .15s ease, background .15s ease; }
     .rdv-card2-trash:hover { color: #D92D20; background: #FEF2F2; }
 
+    /* Fenêtre modale "Ajouter un rendez-vous" / "Ajouter un RDV à venir" -- élargie (était 560px) et
+       un peu plus aérée (était 20px 22px) pour rester lisible : ce formulaire tasse jusqu'à 4
+       colonnes (rdv-grid-1) et se sentait à l'étroit. */
     .rdv-modal-overlay { position: fixed; inset: 0; background: rgba(16,24,40,0.45); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; z-index: 1000; overflow-y: auto; }
-    .rdv-modal { background: #fff; border-radius: 16px; padding: 20px 22px; width: 100%; max-width: 560px; box-shadow: 0 20px 50px rgba(16,24,40,0.3); box-sizing: border-box; }
+    .rdv-modal { background: #fff; border-radius: 18px; padding: 28px 32px; width: 100%; max-width: 760px; box-shadow: 0 20px 50px rgba(16,24,40,0.3); box-sizing: border-box; }
     .rdv-modal-close { background: none; border: none; cursor: pointer; color: ${TEXT_SECONDARY}; font-size: 18px; padding: 4px; line-height: 1; border-radius: 6px; }
     .rdv-modal-close:hover { background: #F3F4F6; }
 
