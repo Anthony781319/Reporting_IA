@@ -284,6 +284,7 @@ const emptyForm = {
   besoins_detectes: 0, rdv_candidats: 0, cv_envoyes: 0,
   attente_retour: 0, attente_retour_prez: 0, besoins_sans_solution: 0,
   signatures: 0, demarrages: 0, fins_de_mission: 0, presentations_a_monter: 0,
+  presentations_semaine_prochaine: 0,
 }
 
 const RDV_OBJET_OPTIONS = [
@@ -653,6 +654,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
           attente_retour_prez: data.attente_retour_prez || 0, besoins_sans_solution: data.besoins_sans_solution || 0,
           signatures: data.signatures || 0, demarrages: data.demarrages || 0,
           fins_de_mission: data.fins_de_mission || 0, presentations_a_monter: data.presentations_a_monter || 0,
+          presentations_semaine_prochaine: data.presentations_semaine_prochaine || 0,
         })
       } else { setForm(emptyForm) }
       setRdvList(rdvData || [])
@@ -933,10 +935,11 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
             <PremiumPanel accent={RESULTATS_COLOR} accentLight={RESULTATS_ACCENT_LIGHT} accentRing={RESULTATS_ACCENT_RING}>
               <PremiumSectionHeader icon="ti-trophy" title="Résultats" />
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 16 }}>
-                <Counter label="Signatures"       value={form.signatures}             onChange={set('signatures')} />
-                <Counter label="Démarrages"       value={form.demarrages}             onChange={set('demarrages')} />
-                <Counter label="Fins de mission"  value={form.fins_de_mission}        onChange={set('fins_de_mission')} />
-                <Counter label="Prés. à monter"   value={form.presentations_a_monter} onChange={set('presentations_a_monter')} />
+                <Counter label="Signatures"              value={form.signatures}                      onChange={set('signatures')} />
+                <Counter label="Démarrages"               value={form.demarrages}                      onChange={set('demarrages')} />
+                <Counter label="Fins de mission"          value={form.fins_de_mission}                 onChange={set('fins_de_mission')} />
+                <Counter label="Présentations prog. S+1"  value={form.presentations_semaine_prochaine} onChange={set('presentations_semaine_prochaine')} />
+                <Counter label="Ambition de présentation" value={form.presentations_a_monter}          onChange={set('presentations_a_monter')} />
               </div>
             </PremiumPanel>
             {/* Accordions détails résultats — hors du panneau clair, comme pour RDV Commerciaux */}
