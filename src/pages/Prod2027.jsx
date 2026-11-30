@@ -649,6 +649,7 @@ export default function Prod2027() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [search, setSearch] = useState('')
+  const [selectedManagerId, setSelectedManagerId] = useState('')
   const [selectedCategorie, setSelectedCategorie] = useState(null)
   const [alerteSeuil, setAlerteSeuil] = useState(30)
   const [showAlertesOnly, setShowAlertesOnly] = useState(false)
@@ -777,6 +778,7 @@ export default function Prod2027() {
       result = result.filter(r => !CATEGORIES_HORS_EFFECTIF.includes(tuileKey(r)))
     }
     if (showAlertesOnly) result = result.filter(r => r.date_fin && diffDaysISO(refDate, r.date_fin) <= alerteSeuil)
+    if (selectedManagerId) result = result.filter(r => r.manager?.id === selectedManagerId)
     if (search.trim()) {
       const term = search.trim().toLowerCase()
       result = result.filter(r => `${r.collaborateur?.nom} ${r.collaborateur?.prenom}`.toLowerCase().includes(term))
@@ -785,7 +787,7 @@ export default function Prod2027() {
       if (showAlertesOnly) return (a.date_fin || '9999-99-99').localeCompare(b.date_fin || '9999-99-99')
       return (a.collaborateur?.nom || '').localeCompare(b.collaborateur?.nom || '')
     })
-  }, [rows, search, selectedCategorie, showAlertesOnly, alerteSeuil, refDate])
+  }, [rows, search, selectedCategorie, showAlertesOnly, alerteSeuil, refDate, selectedManagerId])
 
   const exporterPopulation = () => {
     const entetes = ['Nom', 'Prénom', 'Contrat', 'Statut', 'Catégorie', 'Manager', 'Client', 'Date début', 'Date fin', 'Commentaire']
@@ -1012,6 +1014,14 @@ export default function Prod2027() {
                 style={{ width: 220, padding: '10px 14px 10px 34px', borderRadius: 10, border: '1px solid ' + BORDER, fontSize: 13.5, boxSizing: 'border-box', background: '#fff' }} />
             </div>
             <div style={{ position: 'relative' }}>
+              <i className="ti ti-user-star" aria-hidden="true" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: TEXT_SECONDARY, fontSize: 15, pointerEvents: 'none' }}></i>
+              <select value={selectedManagerId} onChange={e => setSelectedManagerId(e.target.value)}
+                style={{ padding: '10px 14px 10px 34px', borderRadius: 10, border: '1px solid ' + BORDER, fontSize: 13.5, background: '#fff', color: selectedManagerId ? TITLE_COLOR : TEXT_SECONDARY, maxWidth: 170 }}>
+                <option value="">Toutes les IA</option>
+                {managers.map(m => <option key={m.id} value={m.id}>{m.nom}</option>)}
+              </select>
+            </div>
+            <div style={{ position: 'relative' }}>
               <i className="ti ti-calendar" aria-hidden="true" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: TEXT_SECONDARY, fontSize: 15, pointerEvents: 'none' }}></i>
               <input type="date" value={refDate} onChange={e => setRefDate(e.target.value)}
                 style={{ padding: '10px 14px 10px 34px', borderRadius: 10, border: '1px solid ' + BORDER, fontSize: 13.5, background: '#fff' }} />
@@ -1215,11 +1225,11 @@ export default function Prod2027() {
         <div style={{ background: '#fff', border: '1px solid ' + BORDER, borderRadius: 16, overflow: 'hidden', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
           <div style={{ padding: '16px 22px', borderBottom: '1px solid ' + BORDER, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ fontSize: 14, fontWeight: 600, color: TITLE_COLOR }}>
-              Collaborateurs au {formatDateFR(refDate)}{selectedCategorie ? ` — ${selectedCategorie === '__IMPRODUCTIFS__' ? 'Improductifs (ITC + KRH + Maladie)' : selectedCategorie === '__PRODUCTION__' ? 'Personnes qui produisent' : selectedCategorie}` : ''}{showAlertesOnly ? ` — fins de période ≤ ${alerteSeuil}j` : ''}
+              Collaborateurs au {formatDateFR(refDate)}{selectedCategorie ? ` — ${selectedCategorie === '__IMPRODUCTIFS__' ? 'Improductifs (ITC + KRH + Maladie)' : selectedCategorie === '__PRODUCTION__' ? 'Personnes qui produisent' : selectedCategorie}` : ''}{showAlertesOnly ? ` — fins de période ≤ ${alerteSeuil}j` : ''}{selectedManagerId ? ` — ${managers.find(m => m.id === selectedManagerId)?.nom || ''}` : ''}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              {(selectedCategorie || showAlertesOnly) && (
-                <button onClick={() => { setSelectedCategorie(null); setShowAlertesOnly(false) }}
+              {(selectedCategorie || showAlertesOnly || selectedManagerId) && (
+                <button onClick={() => { setSelectedCategorie(null); setShowAlertesOnly(false); setSelectedManagerId('') }}
                   style={{ background: 'none', border: 'none', color: ACCENT, fontSize: 12.5, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>
                   Réinitialiser
                 </button>
