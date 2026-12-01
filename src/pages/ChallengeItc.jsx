@@ -320,7 +320,12 @@ export default function ChallengeItc({ iaId, iaName, startOnDashboard = false })
       acc[nom].score += scorePositionnement(p)
       return acc
     }, {})
-  ).sort((a, b) => b.score - a.score)
+    // Tri par paliers plutôt que par simple score décroissant (demande d'Antho) : une signature doit
+    // toujours primer sur du volume de positionnements qui n'ont rien donné. On compare donc d'abord le
+    // nombre de signatures, puis le nombre de présentations, et seulement en dernier recours le score —
+    // ça garantit la règle quel que soit le volume de chacun (contrairement à un simple score bien
+    // pondéré, qui resterait en théorie battable par un volume assez grand).
+  ).sort((a, b) => b.signatures - a.signatures || b.presentations - a.presentations || b.score - a.score)
 
   // Tous les positionnements de la fenêtre, tous statuts confondus SAUF signé (vue détaillée demandée
   // par Antho, entre Classement et Présentés) : à la différence de "Présentés" qui ne montre que les
