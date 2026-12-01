@@ -26,9 +26,6 @@ const ROMAIN_TEAM = ['Luxhana', 'Virginie', 'Andrea', 'Laila', 'Romain']
 const STEPHANE_MANAGER_PASSWORD = 'Stéphane'
 const STEPHANE_TEAM = ['Antoine', 'Nassim', 'Karim', 'Sarah', 'Stéphane']
 const CONTACTS_PASSWORD = 'crm'
-// Accès consultation seule pour Céline (fiches ITC avec détail push/besoins) -- même convention que le
-// reste de l'appli (mot de passe = prénom, insensible à la casse).
-const CELINE_PASSWORD = 'celine'
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -45,11 +42,10 @@ export default function App() {
   const [challengeDashboardDirect, setChallengeDashboardDirect] = useState(false)
   const [isIntercontrats, setIsIntercontrats] = useState(false)
   const [isProd2027, setIsProd2027] = useState(false)
-  const [isFicheItcCeline, setIsFicheItcCeline] = useState(false)
   const [tab, setTab] = useState('saisie')
 
    const resetRoles = () => {
-    setIsManager(false); setIsTeamManager(false); setIsAdminOnly(false); setIsP1(false); setIsCR(false); setIsRH(false); setIsContacts(false); setIsProspection(false); setIsStephaneManager(false); setIsChallengeItc(false); setChallengeDashboardDirect(false); setIsIntercontrats(false); setIsProd2027(false); setIsFicheItcCeline(false)
+    setIsManager(false); setIsTeamManager(false); setIsAdminOnly(false); setIsP1(false); setIsCR(false); setIsRH(false); setIsContacts(false); setIsProspection(false); setIsStephaneManager(false); setIsChallengeItc(false); setChallengeDashboardDirect(false); setIsIntercontrats(false); setIsProd2027(false)
   }
 
   const handleLogin = (ia, password, initialTab) => {
@@ -72,10 +68,6 @@ export default function App() {
     }
     if (initialTab === 'intercontrats') {
       resetRoles(); setUser(ia); setIsIntercontrats(true); setTab('intercontrats'); return true
-    }
-    if (initialTab === 'fiche-itc-celine') {
-      if (password.toLowerCase() !== CELINE_PASSWORD) return false
-      resetRoles(); setUser(ia); setIsFicheItcCeline(true); setTab('fiche-itc-celine'); return true
     }
     if (ia.nom === 'Anthony' && initialTab === 'prod-2027') {
       if (password !== PROD2027_PASSWORD) return false
@@ -139,9 +131,8 @@ export default function App() {
   ]
   const challengeItcTabs = [{ id: 'challenge-itc', icon: 'ti-rocket', label: 'Challenge ITC' }]
   const intercontratsTabs = [{ id: 'intercontrats', icon: 'ti-list-details', label: 'Intercontrats' }]
-  const ficheItcCelineTabs = [{ id: 'fiche-itc-celine', icon: 'ti-id-badge', label: 'Fiche ITC' }]
 
-  const tabs = isTeamManager ? teamManagerTabs : isManager ? managerTabs : isAdminOnly ? adminOnlyTabs : isProd2027 ? prod2027Tabs : isP1 ? p1Tabs : isCR ? crTabs : isRH ? rhTabs : isContacts ? contactsTabs : isProspection ? prospectionTabs : isChallengeItc ? challengeItcTabs : isIntercontrats ? intercontratsTabs : isFicheItcCeline ? ficheItcCelineTabs : userTabs
+  const tabs = isTeamManager ? teamManagerTabs : isManager ? managerTabs : isAdminOnly ? adminOnlyTabs : isProd2027 ? prod2027Tabs : isP1 ? p1Tabs : isCR ? crTabs : isRH ? rhTabs : isContacts ? contactsTabs : isProspection ? prospectionTabs : isChallengeItc ? challengeItcTabs : isIntercontrats ? intercontratsTabs : userTabs
 
   const managerScope = isTeamManager ? ROMAIN_TEAM : isStephaneManager ? STEPHANE_TEAM : null
 
@@ -161,12 +152,11 @@ export default function App() {
     if (isProspection) return 'Prospection du lundi'
     if (isChallengeItc) return 'Challenge ITC'
     if (isIntercontrats) return 'Intercontrats disponibles'
-    if (isFicheItcCeline) return 'Fiche ITC'
     return 'Reporting'
   }
 
   return (
-    <div className={`app${tab === 'p1' || tab === 'challenge-itc' || tab === 'intercontrats' || tab === 'saisie-cr' || tab === 'prod-2027' || tab === 'fiche-itc-celine' ? ' wide' : ''}`}>
+    <div className={`app${tab === 'p1' || tab === 'challenge-itc' || tab === 'intercontrats' || tab === 'saisie-cr' || tab === 'prod-2027' ? ' wide' : ''}`}>
       <div className="nav">
         <div className="nav-title">
           <i className="ti ti-chart-bar" aria-hidden="true"></i>
@@ -209,7 +199,6 @@ export default function App() {
         {tab === 'challenge-itc'          && <ChallengeItc iaId={user.id} iaName={user.nom} startOnDashboard={challengeDashboardDirect} />}
         {tab === 'intercontrats'          && <Intercontrats />}
         {tab === 'prod-2027'              && <Prod2027 />}
-        {tab === 'fiche-itc-celine'       && <Intercontrats detailed />}
       </div>
     </div>
   )
