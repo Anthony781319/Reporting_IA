@@ -71,9 +71,11 @@ export default function Intercontrats() {
   // monde (y compris Anthony tant qu'il n'a pas déverrouillé). On récupère aussi les "retenu"/
   // "arret_maladie" (provisoirement indisponibles) : FicheItcList se charge de les cacher de la liste
   // par défaut et de ne les ressortir qu'à la recherche explicite d'un nom, avec le commentaire d'Anthony.
+  // tjm_cible est une colonne calculée côté base (voir la migration SQL) : elle dérive du salaire mais
+  // n'expose jamais le salaire lui-même, donc elle peut sortir ici sans rien casser de la confidentialité.
   const loadPublic = async () => {
     const { data, error } = await supabase.from('collaborateurs_itc')
-      .select('id, nom, prenom, nom_famille, habite, disponibilite, fonction, a_retenir, statut, commentaire_indispo, famille_metier')
+      .select('id, nom, prenom, nom_famille, habite, disponibilite, fonction, a_retenir, statut, commentaire_indispo, famille_metier, tjm_cible')
       .in('statut', ['actif', 'retenu', 'arret_maladie']).order('nom')
     if (error) { setLoadError(`Erreur de chargement : ${error.message}`); return }
     setCollaborateurs(data || [])
