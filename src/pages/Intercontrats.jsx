@@ -32,11 +32,12 @@ const emptyForm = () => ({ nom: '', prenom: '', nom_famille: '', habite: '', dis
 // l'espace Admin (jugée peu pratique, supprimée de cet écran). Tant que ce n'est pas déverrouillé, la
 // page ne charge jamais salaire/notes_internes : seules les colonnes déjà publiques sont en mémoire.
 //
-// allowDetail={false} sur FicheItcList : cette page n'ayant aucun mot de passe en lecture, on continue
-// à y afficher les compteurs de push/besoins (utile pour voir d'un coup d'œil qu'un collaborateur est
-// déjà "joué"), mais jamais le détail dépliable (client, contact visé, date, statut) — commercialement
-// sensible. Pour le détail complet : Dashboard du Challenge ITC (protégé par mot de passe).
-export default function Intercontrats() {
+// detailed : false par défaut (accès public sans mot de passe — voir Login.jsx "Intercontrats
+// disponibles") → FicheItcList affiche les compteurs de push/besoins mais jamais le détail dépliable
+// (client, contact visé, date, statut), commercialement sensible. true uniquement pour l'accès dédié de
+// Céline (voir Login.jsx "Fiche ITC — Céline", mot de passe personnel, App.js) : elle est identifiée et
+// gagne le détail complet sur cette même page, sans passer par le Dashboard du Challenge ITC.
+export default function Intercontrats({ detailed = false }) {
   const [collaborateurs, setCollaborateurs] = useState([])
   const [positionnementStats, setPositionnementStats] = useState(new Map())
   const [loading, setLoading] = useState(true)
@@ -284,7 +285,7 @@ export default function Intercontrats() {
         </div>
       )}
 
-      <FicheItcList collaborateurs={collaborateurs} positionnementStats={positionnementStats} allowDetail={false}
+      <FicheItcList collaborateurs={collaborateurs} positionnementStats={positionnementStats} allowDetail={detailed}
         editable={editUnlocked} onFamilleChange={editUnlocked ? updateFamilleMetier : undefined}
         onDisponibiliteChange={editUnlocked ? updateDisponibilite : undefined} onManage={editUnlocked ? openManage : undefined}
         accent={ACCENT} border={BORDER} titleColor={TITLE_COLOR} textSecondary={TEXT_SECONDARY} />
