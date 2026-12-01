@@ -772,9 +772,13 @@ export default function Prod2027() {
       result = result.filter(r => tuileKey(r) === 'Prod' || tuileKey(r) === 'Prod forfait')
     } else if (selectedCategorie) {
       result = result.filter(r => tuileKey(r) === selectedCategorie)
-    } else {
+    } else if (!search.trim()) {
       // Vue par défaut (Total effectif, rien de sélectionné) : les Sortie / Sortie périmètre restent
-      // consultables uniquement à l'acte, via leur propre badge dans "Hors effectif"
+      // consultables uniquement à l'acte, via leur propre badge dans "Hors effectif" -- mais seulement
+      // tant qu'aucune recherche n'est en cours : chercher quelqu'un par son nom doit le faire apparaître
+      // quel que soit son statut (Sortie inclus), sinon une personne en Sortie n'apparaissait nulle part
+      // en cherchant son nom -- ni dans le tableau (masquée ici), ni dans l'encart "sans statut actif"
+      // (elle a bien un statut actif, juste caché par ce filtre).
       result = result.filter(r => !CATEGORIES_HORS_EFFECTIF.includes(tuileKey(r)))
     }
     if (showAlertesOnly) result = result.filter(r => r.date_fin && diffDaysISO(refDate, r.date_fin) <= alerteSeuil)
@@ -1248,7 +1252,9 @@ export default function Prod2027() {
           {loading ? (
             <div style={{ textAlign: 'center', color: TEXT_SECONDARY, padding: 50 }}>Chargement...</div>
           ) : filteredRows.length === 0 ? (
-            <div style={{ textAlign: 'center', color: TEXT_SECONDARY, padding: 50 }}>Aucun collaborateur pour cette date.</div>
+            <div style={{ textAlign: 'center', color: TEXT_SECONDARY, padding: 50 }}>
+              {search.trim() ? `Aucun collaborateur ne correspond à "${search.trim()}".` : 'Aucun collaborateur pour cette date.'}
+            </div>
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
               <thead>
