@@ -145,6 +145,15 @@ function CollaborateurCard({ c, statsProvided, stats, expanded, onToggleExpand, 
       )}
       {c.fonction && <div style={{ fontSize: 12.5, color: accent, fontWeight: 600, marginTop: 3, whiteSpace: 'pre-line' }}>{c.fonction}</div>}
       {c.habite && <div style={{ fontSize: 11.5, color: textSecondary, marginTop: 4 }}>📍 {c.habite}</div>}
+      {c.tjm_cible != null && (
+        // tjm_cible vient d'une colonne calculée côté base à partir du salaire (voir la migration SQL
+        // dans Intercontrats.jsx) : le salaire lui-même n'est jamais chargé ici, seul ce résultat l'est,
+        // donc cet affichage est sans risque même en lecture publique (demande d'Antho — TJM cible
+        // visible par la force commerciale, salaire jamais visible par personne d'autre qu'Anthony).
+        <div style={{ fontSize: 11.5, color: accent, fontWeight: 700, marginTop: 4 }}>
+          💶 TJM cible : {Number(c.tjm_cible).toLocaleString('fr-FR', { maximumFractionDigits: 0 })} €/j
+        </div>
+      )}
       {isUnavailable && c.commentaire_indispo && (
         <div style={{ fontSize: 11.5, color: isSick ? '#9F1239' : '#92400E', background: isSick ? '#FFF1F2' : '#FFFBEB', border: `1px solid ${isSick ? '#FECDD3' : '#FDE68A'}`, borderRadius: 8, padding: '7px 9px', marginTop: 6, whiteSpace: 'pre-line', fontWeight: 600 }}>
           {c.commentaire_indispo}
@@ -225,6 +234,12 @@ function CollaborateurCard({ c, statsProvided, stats, expanded, onToggleExpand, 
 // montrer qu'un collaborateur est déjà "joué" sans exposer les infos commerciales sensibles. Pour le
 // détail complet, direction le Dashboard du Challenge ITC (protégé par mot de passe), qui passe
 // allowDetail à true (défaut, inchangé) — voir Intercontrats.jsx pour le choix explicite à false.
+//
+// tjm_cible (sur chaque collaborateur, si renseigné) : affiché sur toute carte, indépendamment
+// d'allowDetail — ce n'est pas une info commercialement sensible comme le détail des push/besoins,
+// c'est au contraire une info destinée à toute la force commerciale pour caler son discours client.
+// Vient d'une colonne calculée côté base à partir du salaire (le salaire lui-même n'est jamais chargé
+// ici) : voir le commentaire sur la requête loadPublic dans Intercontrats.jsx pour la formule exacte.
 export default function FicheItcList({ collaborateurs, positionnementStats, editable = false, onStatutChange, onFamilleChange, onDisponibiliteChange, onManage, allowDetail = true, accent = '#C2410C', border = '#E5E1DC', titleColor = '#2B2A28', textSecondary = '#6B6A66' }) {
   const [search, setSearch] = useState('')
   const [expandedIds, setExpandedIds] = useState(() => new Set())
