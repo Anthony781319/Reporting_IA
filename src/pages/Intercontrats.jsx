@@ -13,6 +13,12 @@ const TEXT_SECONDARY = '#6B6A66'
 // d'Antho : gérer les collaborateurs ITC "à partir de cette page directement, sans passer par Admin").
 const ADMIN_PASSWORD = 'go'
 
+// Mot de passe de Céline : même cadenas 🔐 qu'Anthony, mais ce mot de passe-ci ne déverrouille que
+// l'affichage du détail (client, contact visé, date, statut) sur chaque fiche -- jamais la gestion
+// (ajout/modification/archivage, salaire, notes internes), qui reste réservée au mot de passe d'Anthony
+// ci-dessus. Même convention que le reste de l'appli (mot de passe = prénom, insensible à la casse).
+const CELINE_PASSWORD = 'celine'
+
 // Même fenêtre que le Challenge ITC (voir ChallengeItc.jsx) : les compteurs par collaborateur
 // restent cohérents entre les deux écrans.
 const CHALLENGE_START = '2026-11-01'
@@ -32,18 +38,21 @@ const emptyForm = () => ({ nom: '', prenom: '', nom_famille: '', habite: '', dis
 // l'espace Admin (jugée peu pratique, supprimée de cet écran). Tant que ce n'est pas déverrouillé, la
 // page ne charge jamais salaire/notes_internes : seules les colonnes déjà publiques sont en mémoire.
 //
-// detailed : false par défaut (accès public sans mot de passe — voir Login.jsx "Intercontrats
-// disponibles") → FicheItcList affiche les compteurs de push/besoins mais jamais le détail dépliable
-// (client, contact visé, date, statut), commercialement sensible. true uniquement pour l'accès dédié de
-// Céline (voir Login.jsx "Fiche ITC — Céline", mot de passe personnel, App.js) : elle est identifiée et
-// gagne le détail complet sur cette même page, sans passer par le Dashboard du Challenge ITC.
-export default function Intercontrats({ detailed = false }) {
+// Par défaut (personne n'a tapé de mot de passe) → FicheItcList affiche les compteurs de push/besoins
+// mais jamais le détail dépliable (client, contact visé, date, statut), commercialement sensible.
+// Céline tape son propre mot de passe sur ce même cadenas 🔐 (voir CELINE_PASSWORD ci-dessus) : elle
+// n'a pas de carte ni de connexion dédiée, elle vient sur cette page comme tout le monde et débloque
+// juste le détail, en lecture seule -- jamais la gestion, qui reste au mot de passe d'Anthony.
+export default function Intercontrats() {
   const [collaborateurs, setCollaborateurs] = useState([])
   const [positionnementStats, setPositionnementStats] = useState(new Map())
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
 
   const [editUnlocked, setEditUnlocked] = useState(false)
+  // Détail dépliable (client, contact visé, date, statut) débloqué -- vrai aussi quand editUnlocked
+  // l'est (Anthony voit forcément le détail), mais peut être vrai seul (Céline : détail sans gestion).
+  const [detailUnlocked, setDetailUnlocked] = useState(false)
   const [pwdPromptOpen, setPwdPromptOpen] = useState(false)
   const [pwdInput, setPwdInput] = useState('')
   const [pwdError, setPwdError] = useState(false)
@@ -107,18 +116,31 @@ export default function Intercontrats({ detailed = false }) {
   }, [])
 
   const tryUnlock = async () => {
-    if (pwdInput !== ADMIN_PASSWORD) { setPwdError(true); return }
-    setPwdPromptOpen(false); setPwdInput(''); setPwdError(false)
-    setEditUnlocked(true)
-    await loadFull()
+    if (pwdInput === ADMIN_PASSWORD) {
+      setPwdPromptOpen(false); setPwdInput(''); setPwdError(false)
+      setEditUnlocked(true)
+      setDetailUnlocked(true)
+      await loadFull()
+      return
+    }
+    if (pwdInput.toLowerCase() === CELINE_PASSWORD) {
+      setPwdPromptOpen(false); setPwdInput(''); setPwdError(false)
+      setDetailUnlocked(true)
+      return
+    }
+    setPwdError(true)
   }
 
-  const lockEdit = async () => {
+  const lock = async () => {
+    const wasEditing = editUnlocked
     setEditUnlocked(false)
+    setDetailUnlocked(false)
     setShowAnciens(false)
     setManagingCard(null)
-    // On repasse sur la requête publique pour purger salaire/notes_internes de la mémoire du navigateur.
-    await loadPublic()
+    // On repasse sur la requête publique pour purger salaire/notes_internes de la mémoire du navigateur
+    // -- uniquement si on avait chargé la version complète (mot de passe d'Anthony). Le mot de passe de
+    // Céline ne charge jamais ces champs, donc rien à purger dans son cas.
+    if (wasEditing) await loadPublic()
   }
 
   // Classe/reclasse la famille de métier en un clic depuis la grille (même principe que le Dashboard du
@@ -222,9 +244,14 @@ export default function Intercontrats({ detailed = false }) {
         </div>
 
         {editUnlocked ? (
-          <button onClick={lockEdit}
+          <button onClick={lock}
             style={{ background: '#E1F5EE', color: '#0F6E56', border: 'none', borderRadius: 20, padding: '6px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
             🔓 Mode édition — Verrouiller
+          </button>
+        ) : detailUnlocked ? (
+          <button onClick={lock}
+            style={{ background: '#E1F5EE', color: '#0F6E56', border: 'none', borderRadius: 20, padding: '6px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+            🔓 Détail activé — Verrouiller
           </button>
         ) : pwdPromptOpen ? (
           <form onSubmit={e => { e.preventDefault(); tryUnlock() }} style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -285,7 +312,7 @@ export default function Intercontrats({ detailed = false }) {
         </div>
       )}
 
-      <FicheItcList collaborateurs={collaborateurs} positionnementStats={positionnementStats} allowDetail={detailed}
+      <FicheItcList collaborateurs={collaborateurs} positionnementStats={positionnementStats} allowDetail={detailUnlocked}
         editable={editUnlocked} onFamilleChange={editUnlocked ? updateFamilleMetier : undefined}
         onDisponibiliteChange={editUnlocked ? updateDisponibilite : undefined} onManage={editUnlocked ? openManage : undefined}
         accent={ACCENT} border={BORDER} titleColor={TITLE_COLOR} textSecondary={TEXT_SECONDARY} />
