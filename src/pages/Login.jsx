@@ -386,7 +386,7 @@ export default function Login({ onLogin }) {
         <Header icon="🎯" title="Manager" />
         <div style={{ width: '100%', maxWidth: 360, display: 'flex', flexDirection: 'column', gap: 12 }}>
           {MANAGER_OPTIONS.map(opt => {
-            const isSelected = opt.id === 'commerce' ? (selected === 'commerce') : opt.id === 'romain' ? showRomain : opt.id === 'stephane' ? showStephane : opt.id === 'contacts' ? showContacts : showRH
+            const isSelected = opt.id === 'commerce' ? (selected === 'commerce') : opt.id === 'romain' ? showRomain : opt.id === 'stephane' ? showStephane : opt.id === 'contacts' ? showContacts : opt.id === 'rh' ? showRH : false
             return (
               <div key={opt.id}>
                 <div
