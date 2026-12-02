@@ -749,9 +749,14 @@ export default function Prod2027() {
       else if (TUILES_NE_COUTENT_PAS.includes(tk)) improductifsNeCoutePas += 1
     }
     const improductifsTotal = improductifsCoute + improductifsNeCoutePas
-    // Fins de période proches de la date affichée (toujours >= refDate, vu le filtre de chargement)
+    // Fins de période proches de la date affichée (toujours >= refDate, vu le filtre de chargement) --
+    // Prod et Prod forfait uniquement (demande d'Antho) : une fin d'ITC/Maladie/Cas RH n'est pas un
+    // "trou de prod" à surveiller comme une fin de mission classique, donc on ne la compte plus ici.
+    // Même restriction que les "démarrages prévus" (loadDemarrages, filtré sur ces 2 mêmes catégories).
     let alertesUrgentes = 0, alertesProches = 0
     for (const r of rows) {
+      const cat = r.statut?.categorie
+      if (cat !== 'Prod' && cat !== 'Prod forfait') continue
       if (!r.date_fin) continue
       const j = diffDaysISO(refDate, r.date_fin)
       if (j <= 7) alertesUrgentes += 1
@@ -781,7 +786,10 @@ export default function Prod2027() {
       // (elle a bien un statut actif, juste caché par ce filtre).
       result = result.filter(r => !CATEGORIES_HORS_EFFECTIF.includes(tuileKey(r)))
     }
-    if (showAlertesOnly) result = result.filter(r => r.date_fin && diffDaysISO(refDate, r.date_fin) <= alerteSeuil)
+    if (showAlertesOnly) result = result.filter(r => {
+      const cat = r.statut?.categorie
+      return (cat === 'Prod' || cat === 'Prod forfait') && r.date_fin && diffDaysISO(refDate, r.date_fin) <= alerteSeuil
+    })
     if (selectedManagerId) result = result.filter(r => r.manager?.id === selectedManagerId)
     if (search.trim()) {
       const term = search.trim().toLowerCase()
@@ -1178,7 +1186,7 @@ export default function Prod2027() {
               </div>
               <div>
                 <div style={{ fontSize: 15, fontWeight: 700, color: TITLE_COLOR }}>
-                  {stats.alertesTotal} fin{stats.alertesTotal > 1 ? 's' : ''} de période à venir
+                  {stats.alertesTotal} fin{stats.alertesTotal > 1 ? 's' : ''} de période Prod à venir
                   {stats.alertesUrgentes > 0 && <span style={{ color: '#B91C1C' }}> — dont {stats.alertesUrgentes} à moins de 7 jours</span>}
                 </div>
                 <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginTop: 2 }}>
@@ -1229,7 +1237,7 @@ export default function Prod2027() {
         <div style={{ background: '#fff', border: '1px solid ' + BORDER, borderRadius: 16, overflow: 'hidden', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
           <div style={{ padding: '16px 22px', borderBottom: '1px solid ' + BORDER, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ fontSize: 14, fontWeight: 600, color: TITLE_COLOR }}>
-              Collaborateurs au {formatDateFR(refDate)}{selectedCategorie ? ` — ${selectedCategorie === '__IMPRODUCTIFS__' ? 'Improductifs (ITC + KRH + Maladie)' : selectedCategorie === '__PRODUCTION__' ? 'Personnes qui produisent' : selectedCategorie}` : ''}{showAlertesOnly ? ` — fins de période ≤ ${alerteSeuil}j` : ''}{selectedManagerId ? ` — ${managers.find(m => m.id === selectedManagerId)?.nom || ''}` : ''}
+              Collaborateurs au {formatDateFR(refDate)}{selectedCategorie ? ` — ${selectedCategorie === '__IMPRODUCTIFS__' ? 'Improductifs (ITC + KRH + Maladie)' : selectedCategorie === '__PRODUCTION__' ? 'Personnes qui produisent' : selectedCategorie}` : ''}{showAlertesOnly ? ` — fins de période Prod ≤ ${alerteSeuil}j` : ''}{selectedManagerId ? ` — ${managers.find(m => m.id === selectedManagerId)?.nom || ''}` : ''}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               {(selectedCategorie || showAlertesOnly || selectedManagerId) && (
