@@ -657,6 +657,11 @@ export default function Prod2027() {
   const [demarragesPrevus, setDemarragesPrevus] = useState([])
   const [loadingDemarrages, setLoadingDemarrages] = useState(false)
   const [showDemarragesModal, setShowDemarragesModal] = useState(false)
+  // ITC à venir : même principe que les démarrages prévus ci-dessus, mais côté ITC (demande d'Antho) --
+  // périodes ITC déjà enregistrées, pas encore commencées, dans la même fenêtre d'alerte partagée.
+  const [itcAVenir, setItcAVenir] = useState([])
+  const [loadingItcAVenir, setLoadingItcAVenir] = useState(false)
+  const [showItcAVenirModal, setShowItcAVenirModal] = useState(false)
   const [managingRow, setManagingRow] = useState(null)
   const [form, setForm] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -710,9 +715,26 @@ export default function Prod2027() {
     setLoadingDemarrages(false)
   }
 
+  // Même principe que loadDemarrages ci-dessus, mais pour les périodes ITC (les 3 sous-statuts
+  // disponible/redémarrage/sortie partagent tous la même catégorie 'ITC' en base -- voir tuileKey) qui
+  // commencent dans la fenêtre d'alerte mais ne sont pas encore actives.
+  const loadItcAVenir = async (date, seuilJours) => {
+    setLoadingItcAVenir(true)
+    const dateLimite = addDaysISO(date, seuilJours)
+    const { data, error } = await supabase.from('periodes')
+      .select('*, collaborateur:collaborateurs(id,nom,prenom,type_contrat), statut:statuts!inner(id,nom,categorie,date_fin_obligatoire), manager:managers(id,nom), client:clients(id,nom)')
+      .gt('date_debut', date)
+      .lte('date_debut', dateLimite)
+      .eq('statut.categorie', 'ITC')
+      .order('date_debut', { ascending: true })
+    if (!error) setItcAVenir(data || [])
+    setLoadingItcAVenir(false)
+  }
+
   useEffect(() => { loadRefData() }, [])
   useEffect(() => { loadPeriodes(refDate) }, [refDate])
   useEffect(() => { loadDemarrages(refDate, alerteSeuil) }, [refDate, alerteSeuil])
+  useEffect(() => { loadItcAVenir(refDate, alerteSeuil) }, [refDate, alerteSeuil])
 
   // Recherche globale sur TOUS les collaborateurs (actifs ou non à la date affichée), avec un petit délai
   useEffect(() => {
@@ -923,7 +945,7 @@ export default function Prod2027() {
         })
         if (insErr) throw insErr
       }
-      await loadPeriodes(refDate); await loadDemarrages(refDate, alerteSeuil); closeModal()
+      await loadPeriodes(refDate); await loadDemarrages(refDate, alerteSeuil); await loadItcAVenir(refDate, alerteSeuil); closeModal()
     } catch (e) { setSaveMsg(`Erreur : ${e.message}`) }
     setSaving(false)
   }
@@ -965,7 +987,7 @@ export default function Prod2027() {
     try {
       const { error } = await supabase.from('periodes').delete().eq('id', managingRow.id)
       if (error) throw error
-      await loadPeriodes(refDate); await loadDemarrages(refDate, alerteSeuil); closeModal()
+      await loadPeriodes(refDate); await loadDemarrages(refDate, alerteSeuil); await loadItcAVenir(refDate, alerteSeuil); closeModal()
     } catch (e) { setSaveMsg(`Erreur : ${e.message}`) }
     setSaving(false)
   }
@@ -980,7 +1002,7 @@ export default function Prod2027() {
       if (delPeriodesErr) throw delPeriodesErr
       const { error: delCollabErr } = await supabase.from('collaborateurs').delete().eq('id', managingRow.collaborateur_id)
       if (delCollabErr) throw delCollabErr
-      await loadPeriodes(refDate); await loadDemarrages(refDate, alerteSeuil); closeModal()
+      await loadPeriodes(refDate); await loadDemarrages(refDate, alerteSeuil); await loadItcAVenir(refDate, alerteSeuil); closeModal()
     } catch (e) { setSaveMsg(`Erreur : ${e.message}`) }
     setSaving(false)
   }
@@ -1207,6 +1229,25 @@ export default function Prod2027() {
               <div>
                 <div style={{ fontSize: 15, fontWeight: 700, color: TITLE_COLOR }}>
                   {demarragesPrevus.length} démarrage{demarragesPrevus.length > 1 ? 's' : ''} prévu{demarragesPrevus.length > 1 ? 's' : ''}
+                </div>
+                <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginTop: 2 }}>
+                  Clique pour voir le détail et vérifier qu'ils se sont bien réalisés
+                </div>
+              </div>
+            </div>
+
+            {/* ITC à venir -- même principe que les démarrages prévus, mais côté ITC */}
+            <div onClick={() => setShowItcAVenirModal(true)}
+              style={{ flex: '1 1 300px', display: 'flex', alignItems: 'center', gap: 14, padding: '14px 20px', borderRadius: 14, cursor: 'pointer',
+                border: '1.5px solid ' + (itcAVenir.length > 0 ? '#7DD3C8' : BORDER),
+                background: itcAVenir.length > 0 ? '#E0F2FE' : '#fff',
+                boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
+              <div style={{ width: 42, height: 42, borderRadius: 12, background: '#E0F2FE', color: '#0E7490', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, flexShrink: 0 }}>
+                <i className="ti ti-repeat" aria-hidden="true"></i>
+              </div>
+              <div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: TITLE_COLOR }}>
+                  {itcAVenir.length} ITC à venir
                 </div>
                 <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginTop: 2 }}>
                   Clique pour voir le détail et vérifier qu'ils se sont bien réalisés
@@ -1632,6 +1673,50 @@ export default function Prod2027() {
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6, flexWrap: 'wrap', gap: 8 }}>
                         <span style={{ fontWeight: 600, color: TITLE_COLOR }}>{p.collaborateur?.nom} {p.collaborateur?.prenom}</span>
                         <span style={{ fontSize: 12.5, color: '#1D4ED8', fontWeight: 600 }}>Démarre le {formatDateFR(p.date_debut)}</span>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 11px', borderRadius: 999, fontSize: 12, fontWeight: 600, background: st.bg, color: st.color }}>
+                          {p.statut?.nom}
+                        </span>
+                        <span style={{ fontSize: 12.5, color: TEXT_SECONDARY }}>{p.manager?.nom || '—'} · {p.client?.nom || '—'}</span>
+                      </div>
+                      {p.commentaire && <div style={{ fontSize: 12.5, color: TEXT_SECONDARY, marginTop: 6, fontStyle: 'italic' }}>{p.commentaire}</div>}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'prod' && showItcAVenirModal && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(20,18,15,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
+          <div style={{ background: '#fff', borderRadius: 18, padding: 28, width: '100%', maxWidth: 640, maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.25)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+              <div style={{ fontSize: 17, fontWeight: 700, color: TITLE_COLOR }}>ITC à venir</div>
+              <button onClick={() => setShowItcAVenirModal(false)} style={{ background: 'none', border: 'none', color: TEXT_SECONDARY, cursor: 'pointer', fontSize: 22, lineHeight: 1, padding: 4 }}>×</button>
+            </div>
+            <div style={{ fontSize: 12.5, color: TEXT_SECONDARY, marginBottom: 20 }}>
+              Périodes ITC déjà enregistrées, qui commencent dans les {alerteSeuil} prochains jours (pas encore actives). Clique sur une ligne pour la vérifier ou l'ajuster.
+            </div>
+
+            {loadingItcAVenir ? (
+              <div style={{ textAlign: 'center', color: TEXT_SECONDARY, padding: 30 }}>Chargement...</div>
+            ) : itcAVenir.length === 0 ? (
+              <div style={{ textAlign: 'center', color: TEXT_SECONDARY, padding: 30 }}>Aucun ITC à venir dans cette fenêtre.</div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {itcAVenir.map(p => {
+                  const st = CATEGORIE_STYLE[p.statut?.categorie === 'ITC' ? itcSousTuile(p.statut?.nom) : p.statut?.categorie] || DEFAULT_CAT_STYLE
+                  return (
+                    <div key={p.id} onClick={() => { setShowItcAVenirModal(false); openCloture(p) }}
+                      style={{ border: '1px solid ' + BORDER, borderRadius: 12, padding: '14px 16px', cursor: 'pointer' }}
+                      onMouseEnter={e => { e.currentTarget.style.background = ACCENT_SOFT }}
+                      onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6, flexWrap: 'wrap', gap: 8 }}>
+                        <span style={{ fontWeight: 600, color: TITLE_COLOR }}>{p.collaborateur?.nom} {p.collaborateur?.prenom}</span>
+                        <span style={{ fontSize: 12.5, color: '#0E7490', fontWeight: 600 }}>Démarre le {formatDateFR(p.date_debut)}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 11px', borderRadius: 999, fontSize: 12, fontWeight: 600, background: st.bg, color: st.color }}>
