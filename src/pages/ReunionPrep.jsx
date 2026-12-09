@@ -11,9 +11,9 @@ const currentWeek = () => {
 // RÔLES DE LA RÉUNION — rotation automatique, réassignable à la main (demande d'Antho)
 // ─────────────────────────────────────────────
 const ROLES = [
-  { id: 'animateur',     label: 'Animateur',     icon: '🎤', desc: "Fait avancer l'ordre du jour et distribue la parole", color: '#6D28D9', bg: '#EDE9FE' },
-  { id: 'timekeeper',    label: 'Timekeeper',    icon: '⏱️', desc: 'Veille au temps imparti à chaque point', color: '#B45309', bg: '#FEF3C7' },
-  { id: 'push_decision', label: 'Push décision', icon: '📝', desc: 'Note les décisions prises en réunion et vérifie la semaine suivante si elles ont été tenues', color: '#0F6E56', bg: '#DCFCE7' },
+  { id: 'animateur',     label: 'Animateur',     icon: '🎤', desc: "Fait avancer l'ordre du jour et distribue la parole", grad: ['#A78BFA', '#6D28D9'] },
+  { id: 'timekeeper',    label: 'Timekeeper',    icon: '⏱️', desc: 'Veille au temps imparti à chaque point', grad: ['#FBBF24', '#B45309'] },
+  { id: 'push_decision', label: 'Push décision', icon: '📝', desc: 'Note les décisions prises en réunion et vérifie la semaine suivante si elles ont été tenues', grad: ['#34D399', '#0F6E56'] },
 ]
 
 // Rotation déterministe : à effectif constant, les 3 rôles tournent chaque semaine entre les membres
@@ -28,19 +28,21 @@ function computeRotation(pool, semaine) {
 
 function RoleCard({ role, assigned, pool, onChange }) {
   return (
-    <div style={{ background: role.bg, borderRadius: 14, padding: '16px 18px', flex: '1 1 220px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-        <div style={{ width: 34, height: 34, borderRadius: 10, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flexShrink: 0 }}>{role.icon}</div>
-        <div style={{ fontSize: 13, fontWeight: 800, color: role.color }}>{role.label}</div>
+    <div className="rp-role-card">
+      <div className="rp-role-head">
+        <div className="rp-role-icon" style={{ background: `linear-gradient(135deg, ${role.grad[0]}, ${role.grad[1]})` }}>{role.icon}</div>
+        <div style={{ minWidth: 0 }}>
+          <div className="rp-role-label">{role.label}</div>
+          <div className="rp-role-desc">{role.desc}</div>
+        </div>
       </div>
-      <div style={{ fontSize: 11, color: role.color, opacity: 0.8, marginBottom: 10, lineHeight: 1.35 }}>{role.desc}</div>
       <select
         value={assigned?.id || ''}
         onChange={e => {
           const ia = pool.find(p => String(p.id) === e.target.value)
           if (ia) onChange(role.id, ia)
         }}
-        style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1.5px solid ' + role.color + '40', background: '#fff', color: role.color, fontWeight: 700, fontSize: 13 }}>
+        className="rp-role-select">
         <option value="">— à assigner —</option>
         {pool.map(ia => <option key={ia.id} value={ia.id}>{ia.nom}</option>)}
       </select>
@@ -57,23 +59,28 @@ const DECISION_STATUTS = [
   { value: 'pas_fait',   label: '❌ Pas fait', color: '#9F1239' },
 ]
 
-function DecisionRow({ d, iaById, onStatutChange }) {
+function DecisionRow({ d, iaById, onStatutChange, onDelete }) {
   const owner = d.ia_id ? (iaById[d.ia_id]?.nom || '—') : 'Équipe (décision collective)'
   const cfg = DECISION_STATUTS.find(s => s.value === d.statut) || DECISION_STATUTS[0]
   return (
-    <div style={{ background: '#fff', border: '1.5px solid #E5E7EB', borderRadius: 10, padding: '10px 12px', marginBottom: 8 }}>
+    <div className="rp-decision-row">
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: d.ia_id ? '#4338CA' : '#B45309', marginBottom: 3 }}>{owner}</div>
-          <div style={{ fontSize: 13, color: '#1F2430' }}>{d.texte}</div>
+          <div className="rp-decision-owner" style={{ color: d.ia_id ? '#4338CA' : '#B45309' }}>{owner}</div>
+          <div className="rp-decision-text">{d.texte}</div>
         </div>
-        <span style={{ fontSize: 10, fontWeight: 700, color: cfg.color, background: cfg.color + '18', borderRadius: 6, padding: '3px 8px', flexShrink: 0, whiteSpace: 'nowrap' }}>{cfg.label}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+          <span className="rp-decision-badge" style={{ color: cfg.color, background: cfg.color + '18' }}>{cfg.label}</span>
+          <button onClick={() => onDelete(d.id)} className="rp-decision-delete" title="Supprimer cette décision">
+            <i className="ti ti-trash" aria-hidden="true" />
+          </button>
+        </div>
       </div>
       <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
         {DECISION_STATUTS.map(s => (
           <button key={s.value} onClick={() => onStatutChange(d.id, s.value)}
+            className="rp-decision-statut-btn"
             style={{
-              padding: '5px 10px', borderRadius: 7, fontSize: 11, fontWeight: 700, cursor: 'pointer',
               border: '1.5px solid ' + s.color + (d.statut === s.value ? '' : '30'),
               background: d.statut === s.value ? s.color : '#fff',
               color: d.statut === s.value ? '#fff' : s.color,
@@ -104,27 +111,24 @@ function AddDecisionForm({ pool, onAdd }) {
   }
 
   return (
-    <div style={{ background: '#F9FAFB', border: '1.5px dashed #D1D5DB', borderRadius: 10, padding: 12, marginBottom: 12 }}>
-      <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
-        <button onClick={() => setType('individuelle')}
-          style={{ padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1.5px solid #4338CA' + (type === 'individuelle' ? '' : '40'), background: type === 'individuelle' ? '#4338CA' : '#fff', color: type === 'individuelle' ? '#fff' : '#4338CA' }}>
+    <div className="rp-add-form">
+      <div className="rp-segment">
+        <button className={`rp-segment-btn ${type === 'individuelle' ? 'active' : ''}`} onClick={() => setType('individuelle')}>
           👤 Décision individuelle
         </button>
-        <button onClick={() => { setType('collective'); setIaId('') }}
-          style={{ padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1.5px solid #B45309' + (type === 'collective' ? '' : '40'), background: type === 'collective' ? '#B45309' : '#fff', color: type === 'collective' ? '#fff' : '#B45309' }}>
+        <button className={`rp-segment-btn ${type === 'collective' ? 'active' : ''}`} onClick={() => { setType('collective'); setIaId('') }}>
           👥 Décision d'équipe
         </button>
       </div>
       {type === 'individuelle' && (
-        <select value={iaId} onChange={e => setIaId(e.target.value)} style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1.5px solid #D1D5DB', marginBottom: 8 }}>
+        <select value={iaId} onChange={e => setIaId(e.target.value)} className="rp-form-input" style={{ marginBottom: 8 }}>
           <option value="">Qui s'engage ?</option>
           {pool.map(ia => <option key={ia.id} value={ia.id}>{ia.nom}</option>)}
         </select>
       )}
       <textarea value={texte} onChange={e => setTexte(e.target.value)} rows={2} placeholder="Ex : Nassim s'engage à faire 5 RDV cette semaine"
-        style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1.5px solid #D1D5DB', fontFamily: 'inherit', fontSize: 13, boxSizing: 'border-box', marginBottom: 8 }} />
-      <button onClick={submit} disabled={!canSubmit || saving}
-        style={{ padding: '8px 16px', borderRadius: 8, border: 'none', background: canSubmit ? '#1F2430' : '#D1D5DB', color: '#fff', fontWeight: 700, fontSize: 12, cursor: canSubmit ? 'pointer' : 'default' }}>
+        className="rp-form-input" style={{ fontFamily: 'inherit', boxSizing: 'border-box', marginBottom: 8, resize: 'vertical' }} />
+      <button onClick={submit} disabled={!canSubmit || saving} className="rp-submit-btn" style={{ background: canSubmit ? '#1F2430' : '#D1D5DB', cursor: canSubmit ? 'pointer' : 'default' }}>
         {saving ? 'Enregistrement...' : '+ Ajouter la décision'}
       </button>
     </div>
@@ -132,61 +136,60 @@ function AddDecisionForm({ pool, onAdd }) {
 }
 
 // ─────────────────────────────────────────────
-// SYNTHÈSE ÉQUIPE (Commerce + Recrutement) — repris tel quel de l'ancien "Préparer la réunion" du
-// Dashboard Manager (ModalReunion), juste déplacé ici en page normale plutôt qu'en modale.
+// SYNTHÈSE ÉQUIPE (Commerce + Recrutement) — mêmes données que l'ancien "Préparer la réunion" du
+// Dashboard Manager (ModalReunion), présentées ici en tuiles blanches sobres (icône teintée + valeur
+// neutre) plutôt qu'en blocs pleine couleur — demande d'Antho, plus "pro / Apple-like".
 // ─────────────────────────────────────────────
 const Trend = ({ current, previous }) => {
   if (previous === undefined || previous === null) return null
   const diff = current - previous
-  if (diff === 0) return <span style={{ fontSize: 11, color: '#888780' }}>—</span>
+  if (diff === 0) return <span style={{ fontSize: 11, color: '#9CA3AF' }}>—</span>
   const up = diff > 0
-  return <span style={{ fontSize: 12, fontWeight: 700, color: up ? '#065F46' : '#991B1B' }}>{up ? '↑ +' : '↓ '}{diff}</span>
+  return <span style={{ fontSize: 12, fontWeight: 700, color: up ? '#0F6E56' : '#9F1239' }}>{up ? '↑ +' : '↓ '}{diff}</span>
 }
 
-function SynthCard({ icon, label, value, previous, sublabel, color, bg, breakdown }) {
+function SynthCard({ icon, label, value, previous, sublabel, color, breakdown }) {
   const [open, setOpen] = useState(false)
   const hasBreakdown = breakdown && breakdown.length > 0
   const sorted = hasBreakdown ? [...breakdown].sort((a, b) => a.value - b.value) : []
 
   return (
-    <div style={{ background: bg, borderRadius: 14, overflow: 'hidden' }}>
-      <div onClick={() => hasBreakdown && setOpen(o => !o)} style={{ padding: '14px 16px', cursor: hasBreakdown ? 'pointer' : 'default' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-          <span style={{ fontSize: 16 }}>{icon}</span>
-          <span style={{ fontSize: 11, fontWeight: 700, color, textTransform: 'uppercase', letterSpacing: '0.3px', opacity: 0.85, flex: 1 }}>{label}</span>
-          {hasBreakdown && <i className={`ti ${open ? 'ti-chevron-up' : 'ti-chevron-down'}`} aria-hidden="true" style={{ color, opacity: 0.6, fontSize: 12 }}></i>}
+    <div className="rp-tile">
+      <div onClick={() => hasBreakdown && setOpen(o => !o)} style={{ cursor: hasBreakdown ? 'pointer' : 'default' }}>
+        <div className="rp-tile-head">
+          <div className="rp-tile-icon" style={{ background: color + '14' }}>{icon}</div>
+          <div className="rp-tile-label">{label}</div>
+          {hasBreakdown && <i className={`ti ${open ? 'ti-chevron-up' : 'ti-chevron-down'}`} aria-hidden="true" style={{ color: '#9CA3AF', fontSize: 12 }}></i>}
         </div>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
-          <div style={{ fontSize: 26, fontWeight: 800, color, letterSpacing: '-0.5px', lineHeight: 1 }}>{value}</div>
+        <div className="rp-tile-value-row">
+          <div className="rp-tile-value">{value}</div>
           {previous !== undefined && <div style={{ paddingBottom: 3 }}><Trend current={value} previous={previous} /></div>}
         </div>
-        {previous !== undefined && <div style={{ fontSize: 10.5, color, opacity: 0.6, marginTop: 4 }}>Semaine précédente : {previous}</div>}
-        {sublabel && <div style={{ fontSize: 10.5, color, opacity: 0.7, marginTop: 5 }}>{sublabel}</div>}
+        {previous !== undefined && <div className="rp-tile-sub">Semaine précédente : {previous}</div>}
+        {sublabel && <div className="rp-tile-sub">{sublabel}</div>}
       </div>
 
       {open && hasBreakdown && (
-        <div style={{ padding: '0 16px 14px' }}>
-          <div style={{ borderTop: `1px solid ${color}25`, paddingTop: 10 }}>
-            {sorted.map(m => {
-              const hasExpected = m.expected !== undefined
-              const missed = hasExpected && m.value === 0 && m.expected > 0
-              const partial = hasExpected && m.value > 0 && m.value < m.expected
-              const zero = !hasExpected && m.value === 0
-              const bgRow = missed ? '#FEF2F2' : partial ? '#FFFBEB' : zero ? '#FEF2F2' : 'rgba(255,255,255,0.6)'
-              const borderRow = missed ? '#FECACA' : partial ? '#FDE68A' : zero ? '#FECACA' : color + '25'
-              const textRow = missed ? '#B91C1C' : partial ? '#92400E' : zero ? '#B91C1C' : color
-              return (
-                <div key={m.nom} style={{ padding: '6px 9px', marginBottom: 4, borderRadius: 7, background: bgRow, border: `1.5px solid ${borderRow}` }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: 12, fontWeight: 600, color: textRow }}>{m.nom}</span>
-                    <span style={{ fontSize: 12, fontWeight: 800, color: textRow }}>{m.value}</span>
-                  </div>
-                  {missed && <div style={{ fontSize: 10, color: textRow, opacity: 0.85, marginTop: 2 }}>avait annoncé {m.expected} prez en S-1, aucune réalisée</div>}
-                  {partial && <div style={{ fontSize: 10, color: textRow, opacity: 0.85, marginTop: 2 }}>{m.value}/{m.expected} prez annoncées réalisées</div>}
+        <div className="rp-tile-detail">
+          {sorted.map(m => {
+            const hasExpected = m.expected !== undefined
+            const missed = hasExpected && m.value === 0 && m.expected > 0
+            const partial = hasExpected && m.value > 0 && m.value < m.expected
+            const zero = !hasExpected && m.value === 0
+            const bgRow = missed || zero ? '#FEF2F2' : partial ? '#FFFBEB' : '#F9FAFB'
+            const borderRow = missed || zero ? '#FECACA' : partial ? '#FDE68A' : '#EEEFF3'
+            const textRow = missed || zero ? '#B91C1C' : partial ? '#92400E' : '#374151'
+            return (
+              <div key={m.nom} className="rp-tile-detail-row" style={{ background: bgRow, border: `1px solid ${borderRow}` }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: textRow }}>{m.nom}</span>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: textRow }}>{m.value}</span>
                 </div>
-              )
-            })}
-          </div>
+                {missed && <div style={{ fontSize: 10, color: textRow, opacity: 0.85, marginTop: 2 }}>avait annoncé {m.expected} prez en S-1, aucune réalisée</div>}
+                {partial && <div style={{ fontSize: 10, color: textRow, opacity: 0.85, marginTop: 2 }}>{m.value}/{m.expected} prez annoncées réalisées</div>}
+              </div>
+            )
+          })}
         </div>
       )}
     </div>
@@ -197,43 +200,39 @@ function SynthCard({ icon, label, value, previous, sublabel, color, bg, breakdow
 // cette semaine, avec son total et le détail de qui l'a poussé (nom de l'IA + nombre de fois).
 function SynthCardPositionnementsItc({ value, previous, items }) {
   const [open, setOpen] = useState(false)
-  const color = '#4338CA', bg = '#E0E7FF'
+  const color = '#4338CA'
   const hasItems = items && items.length > 0
 
   return (
-    <div style={{ background: bg, borderRadius: 14, overflow: 'hidden' }}>
-      <div onClick={() => hasItems && setOpen(o => !o)} style={{ padding: '14px 16px', cursor: hasItems ? 'pointer' : 'default' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-          <span style={{ fontSize: 16 }}>📤</span>
-          <span style={{ fontSize: 11, fontWeight: 700, color, textTransform: 'uppercase', letterSpacing: '0.3px', opacity: 0.85, flex: 1 }}>Positionnements ITC — par collaborateur</span>
-          {hasItems && <i className={`ti ${open ? 'ti-chevron-up' : 'ti-chevron-down'}`} aria-hidden="true" style={{ color, opacity: 0.6, fontSize: 12 }}></i>}
+    <div className="rp-tile">
+      <div onClick={() => hasItems && setOpen(o => !o)} style={{ cursor: hasItems ? 'pointer' : 'default' }}>
+        <div className="rp-tile-head">
+          <div className="rp-tile-icon" style={{ background: color + '14' }}>📤</div>
+          <div className="rp-tile-label">Positionnements ITC — par collaborateur</div>
+          {hasItems && <i className={`ti ${open ? 'ti-chevron-up' : 'ti-chevron-down'}`} aria-hidden="true" style={{ color: '#9CA3AF', fontSize: 12 }}></i>}
         </div>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
-          <div style={{ fontSize: 26, fontWeight: 800, color, letterSpacing: '-0.5px', lineHeight: 1 }}>{value}</div>
+        <div className="rp-tile-value-row">
+          <div className="rp-tile-value">{value}</div>
           {previous !== undefined && <div style={{ paddingBottom: 3 }}><Trend current={value} previous={previous} /></div>}
         </div>
-        {previous !== undefined && <div style={{ fontSize: 10.5, color, opacity: 0.6, marginTop: 4 }}>Semaine précédente : {previous}</div>}
+        {previous !== undefined && <div className="rp-tile-sub">Semaine précédente : {previous}</div>}
       </div>
 
       {open && hasItems && (
-        <div style={{ padding: '0 16px 14px' }}>
-          <div style={{ borderTop: `1px solid ${color}25`, paddingTop: 10 }}>
-            {items.map(m => (
-              <div key={m.nom} style={{ padding: '7px 9px', marginBottom: 5, borderRadius: 7, background: 'rgba(255,255,255,0.6)', border: `1.5px solid ${color}25` }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color }}>{m.nom}</span>
-                  <span style={{ fontSize: 12, fontWeight: 800, color }}>{m.count}</span>
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 4 }}>
-                  {m.byIa.map(d => (
-                    <span key={d.nom} style={{ fontSize: 10, fontWeight: 600, color, background: '#fff', border: `1px solid ${color}30`, borderRadius: 20, padding: '2px 8px' }}>
-                      {d.nom} ({d.count})
-                    </span>
-                  ))}
-                </div>
+        <div className="rp-tile-detail">
+          {items.map(m => (
+            <div key={m.nom} className="rp-tile-detail-row" style={{ background: '#F9FAFB', border: '1px solid #EEEFF3' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: '#1F2430' }}>{m.nom}</span>
+                <span style={{ fontSize: 12, fontWeight: 800, color: '#1F2430' }}>{m.count}</span>
               </div>
-            ))}
-          </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 4 }}>
+                {m.byIa.map(d => (
+                  <span key={d.nom} className="rp-pill">{d.nom} ({d.count})</span>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>
@@ -259,51 +258,47 @@ const PresentationStatutSelect = ({ value, onChange }) => {
 
 function SynthCardPresentationsDetail({ value, previous, sublabel, items, loading, onStatutChange }) {
   const [open, setOpen] = useState(false)
-  const color = '#1E40AF', bg = '#DBEAFE'
+  const color = '#1E40AF'
   const details = items || []
 
   return (
-    <div style={{ background: bg, borderRadius: 14, overflow: 'hidden' }}>
-      <div onClick={() => value > 0 && setOpen(o => !o)} style={{ padding: '14px 16px', cursor: value > 0 ? 'pointer' : 'default' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-          <span style={{ fontSize: 16 }}>✅</span>
-          <span style={{ fontSize: 11, fontWeight: 700, color, textTransform: 'uppercase', letterSpacing: '0.3px', opacity: 0.85, flex: 1 }}>Présentations réalisées</span>
-          {value > 0 && <i className={`ti ${open ? 'ti-chevron-up' : 'ti-chevron-down'}`} aria-hidden="true" style={{ color, opacity: 0.6, fontSize: 12 }}></i>}
+    <div className="rp-tile">
+      <div onClick={() => value > 0 && setOpen(o => !o)} style={{ cursor: value > 0 ? 'pointer' : 'default' }}>
+        <div className="rp-tile-head">
+          <div className="rp-tile-icon" style={{ background: color + '14' }}>✅</div>
+          <div className="rp-tile-label">Présentations réalisées</div>
+          {value > 0 && <i className={`ti ${open ? 'ti-chevron-up' : 'ti-chevron-down'}`} aria-hidden="true" style={{ color: '#9CA3AF', fontSize: 12 }}></i>}
         </div>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
-          <div style={{ fontSize: 26, fontWeight: 800, color, letterSpacing: '-0.5px', lineHeight: 1 }}>{value}</div>
+        <div className="rp-tile-value-row">
+          <div className="rp-tile-value">{value}</div>
           {previous !== undefined && <div style={{ paddingBottom: 3 }}><Trend current={value} previous={previous} /></div>}
         </div>
-        {previous !== undefined && <div style={{ fontSize: 10.5, color, opacity: 0.6, marginTop: 4 }}>Semaine précédente : {previous}</div>}
-        {sublabel && <div style={{ fontSize: 10.5, color, opacity: 0.7, marginTop: 5 }}>{sublabel}</div>}
+        {previous !== undefined && <div className="rp-tile-sub">Semaine précédente : {previous}</div>}
+        {sublabel && <div className="rp-tile-sub">{sublabel}</div>}
       </div>
 
       {open && (
-        <div style={{ padding: '0 16px 14px' }}>
-          <div style={{ borderTop: `1px solid ${color}25`, paddingTop: 10 }}>
-            {!loading && details.length < value && (
-              <div style={{ fontSize: 10.5, color, opacity: 0.85, background: '#fff', border: `1px solid ${color}30`, borderRadius: 7, padding: '7px 9px', marginBottom: 8, lineHeight: 1.4 }}>
-                ⚠️ {value} présentation{value > 1 ? 's' : ''} déclarée{value > 1 ? 's' : ''} cette semaine, mais seulement {details.length} avec le détail (nom du contact + client) rempli dans la saisie.
+        <div className="rp-tile-detail">
+          {!loading && details.length < value && (
+            <div className="rp-tile-warning">⚠️ {value} présentation{value > 1 ? 's' : ''} déclarée{value > 1 ? 's' : ''} cette semaine, mais seulement {details.length} avec le détail (nom du contact + client) rempli dans la saisie.</div>
+          )}
+          {loading ? (
+            <div className="rp-tile-empty">Chargement…</div>
+          ) : details.length === 0 ? (
+            <div className="rp-tile-empty">Aucun détail renseigné</div>
+          ) : details.map(d => (
+            <div key={d.id} className="rp-tile-detail-row" style={{ background: '#F9FAFB', border: '1px solid #EEEFF3' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: '#1F2430', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.nom_prenom || '—'}</div>
+                <PresentationStatutSelect value={d.statut_suivi} onChange={v => onStatutChange(d.id, v)} />
               </div>
-            )}
-            {loading ? (
-              <div style={{ textAlign: 'center', fontSize: 12, color, opacity: 0.6, padding: '6px 0', fontStyle: 'italic' }}>Chargement…</div>
-            ) : details.length === 0 ? (
-              <div style={{ textAlign: 'center', fontSize: 12, color, opacity: 0.6, padding: '6px 0', fontStyle: 'italic' }}>Aucun détail renseigné</div>
-            ) : details.map(d => (
-              <div key={d.id} style={{ padding: '8px 10px', marginBottom: 6, borderRadius: 8, background: 'rgba(255,255,255,0.7)', border: `1.5px solid ${color}25` }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.nom_prenom || '—'}</div>
-                  <PresentationStatutSelect value={d.statut_suivi} onChange={v => onStatutChange(d.id, v)} />
-                </div>
-                <div style={{ display: 'flex', gap: 8, marginTop: 3, flexWrap: 'wrap' }}>
-                  {d.client && <span style={{ fontSize: 10, color, opacity: 0.75 }}>🏢 {d.client}</span>}
-                  {d.date && <span style={{ fontSize: 10, color, opacity: 0.75 }}>📅 {new Date(d.date).toLocaleDateString('fr-FR')}</span>}
-                  {d.ia?.nom && <span style={{ fontSize: 10, color, opacity: 0.75 }}>👤 {d.ia.nom}</span>}
-                </div>
+              <div style={{ display: 'flex', gap: 8, marginTop: 3, flexWrap: 'wrap' }}>
+                {d.client && <span className="rp-tile-detail-meta">🏢 {d.client}</span>}
+                {d.date && <span className="rp-tile-detail-meta">📅 {new Date(d.date).toLocaleDateString('fr-FR')}</span>}
+                {d.ia?.nom && <span className="rp-tile-detail-meta">👤 {d.ia.nom}</span>}
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       )}
     </div>
@@ -312,45 +307,43 @@ function SynthCardPresentationsDetail({ value, previous, sublabel, items, loadin
 
 function SynthCardPresentationsEnAttente({ selectedWeek, items, loading, onStatutChange }) {
   const [open, setOpen] = useState(false)
-  const color = '#92400E', bg = '#FEF3C7'
+  const color = '#92400E'
   const enAttente = items || []
 
   return (
-    <div style={{ background: bg, borderRadius: 14, overflow: 'hidden' }}>
-      <div onClick={() => setOpen(o => !o)} style={{ padding: '14px 16px', cursor: 'pointer' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-          <span style={{ fontSize: 16 }}>🔮</span>
-          <span style={{ fontSize: 11, fontWeight: 700, color, textTransform: 'uppercase', letterSpacing: '0.3px', opacity: 0.85, flex: 1 }}>Retours de prez en attente</span>
-          <i className={`ti ${open ? 'ti-chevron-up' : 'ti-chevron-down'}`} aria-hidden="true" style={{ color, opacity: 0.6, fontSize: 12 }}></i>
+    <div className="rp-tile">
+      <div onClick={() => setOpen(o => !o)} style={{ cursor: 'pointer' }}>
+        <div className="rp-tile-head">
+          <div className="rp-tile-icon" style={{ background: color + '14' }}>🔮</div>
+          <div className="rp-tile-label">Retours de prez en attente</div>
+          <i className={`ti ${open ? 'ti-chevron-up' : 'ti-chevron-down'}`} aria-hidden="true" style={{ color: '#9CA3AF', fontSize: 12 }}></i>
         </div>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
-          <div style={{ fontSize: 26, fontWeight: 800, color, letterSpacing: '-0.5px', lineHeight: 1 }}>{loading ? '…' : enAttente.length}</div>
+        <div className="rp-tile-value-row">
+          <div className="rp-tile-value">{loading ? '…' : enAttente.length}</div>
         </div>
-        <div style={{ fontSize: 10.5, color, opacity: 0.6, marginTop: 4 }}>À relancer · S{selectedWeek - 1} et S{selectedWeek}</div>
+        <div className="rp-tile-sub">À relancer · S{selectedWeek - 1} et S{selectedWeek}</div>
       </div>
 
       {open && (
-        <div style={{ padding: '0 16px 14px' }}>
-          <div style={{ borderTop: `1px solid ${color}25`, paddingTop: 10 }}>
-            {loading ? (
-              <div style={{ textAlign: 'center', fontSize: 12, color, opacity: 0.6, padding: '6px 0', fontStyle: 'italic' }}>Chargement…</div>
-            ) : enAttente.length === 0 ? (
-              <div style={{ textAlign: 'center', fontSize: 12, color, opacity: 0.6, padding: '6px 0', fontStyle: 'italic' }}>Aucune présentation en attente de retour</div>
-            ) : enAttente.map(d => (
-              <div key={d.id} style={{ padding: '8px 10px', marginBottom: 6, borderRadius: 8, background: 'rgba(255,255,255,0.7)', border: `1.5px solid ${color}25` }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.nom_prenom || '—'}</div>
-                  <PresentationStatutSelect value={d.statut_suivi} onChange={v => onStatutChange(d.id, v)} />
-                </div>
-                <div style={{ display: 'flex', gap: 8, marginTop: 3, flexWrap: 'wrap' }}>
-                  {d.client && <span style={{ fontSize: 10, color, opacity: 0.75 }}>🏢 {d.client}</span>}
-                  {d.date && <span style={{ fontSize: 10, color, opacity: 0.75 }}>📅 Présenté le {new Date(d.date).toLocaleDateString('fr-FR')}</span>}
-                  {d.semaine && <span style={{ fontSize: 10, color, opacity: 0.75 }}>S{d.semaine}</span>}
-                  {d.ia?.nom && <span style={{ fontSize: 10, color, opacity: 0.75 }}>👤 {d.ia.nom}</span>}
-                </div>
+        <div className="rp-tile-detail">
+          {loading ? (
+            <div className="rp-tile-empty">Chargement…</div>
+          ) : enAttente.length === 0 ? (
+            <div className="rp-tile-empty">Aucune présentation en attente de retour</div>
+          ) : enAttente.map(d => (
+            <div key={d.id} className="rp-tile-detail-row" style={{ background: '#F9FAFB', border: '1px solid #EEEFF3' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: '#1F2430', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.nom_prenom || '—'}</div>
+                <PresentationStatutSelect value={d.statut_suivi} onChange={v => onStatutChange(d.id, v)} />
               </div>
-            ))}
-          </div>
+              <div style={{ display: 'flex', gap: 8, marginTop: 3, flexWrap: 'wrap' }}>
+                {d.client && <span className="rp-tile-detail-meta">🏢 {d.client}</span>}
+                {d.date && <span className="rp-tile-detail-meta">📅 Présenté le {new Date(d.date).toLocaleDateString('fr-FR')}</span>}
+                {d.semaine && <span className="rp-tile-detail-meta">S{d.semaine}</span>}
+                {d.ia?.nom && <span className="rp-tile-detail-meta">👤 {d.ia.nom}</span>}
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>
@@ -368,10 +361,51 @@ const PAGE_STYLE = `
 .rp-week-nav { display: flex; gap: 4px; align-items: center; background: #fff; border-radius: 10px; padding: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
 .rp-week-nav button { width: 26px; height: 26px; border-radius: 7px; font-size: 13px; border: none; background: none; cursor: pointer; color: #4338CA; }
 .rp-week-nav span { font-size: 12px; font-weight: 800; padding: 0 8px; color: #4338CA; }
+
 .rp-section { background: #fff; border-radius: 18px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(20,20,43,0.06), 0 1px 2px rgba(20,20,43,0.04); }
-.rp-section-title { font-size: 14px; font-weight: 800; color: #1F2430; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.rp-section-title { font-size: 14px; font-weight: 800; color: #1F2430; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+.rp-section-icon { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; box-shadow: 0 3px 8px rgba(0,0,0,0.08); flex-shrink: 0; }
+
+/* Rôles */
+.rp-role-card { background: #fff; border: 1px solid #ECEDF2; border-radius: 14px; padding: 16px 18px; flex: 1 1 220px; }
+.rp-role-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.rp-role-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+.rp-role-label { font-size: 13px; font-weight: 800; color: #1F2430; margin-bottom: 3px; }
+.rp-role-desc { font-size: 11px; color: #8A8D9B; line-height: 1.4; }
+.rp-role-select { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #E5E7EB; background: #F9FAFB; color: #1F2430; font-weight: 700; font-size: 13px; cursor: pointer; }
+
+/* Tuiles de synthèse */
 .rp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 @media (max-width: 900px) { .rp-grid { grid-template-columns: 1fr; } }
+.rp-tile { background: #fff; border: 1px solid #ECEDF2; border-radius: 14px; padding: 16px 16px 14px; }
+.rp-tile-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.rp-tile-icon { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+.rp-tile-label { font-size: 11px; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: 0.3px; flex: 1; }
+.rp-tile-value-row { display: flex; align-items: flex-end; gap: 10px; }
+.rp-tile-value { font-size: 25px; font-weight: 800; color: #1F2430; letter-spacing: -0.5px; line-height: 1; }
+.rp-tile-sub { font-size: 10.5px; color: #9CA3AF; margin-top: 5px; }
+.rp-tile-detail { border-top: 1px solid #F0F0F3; margin-top: 12px; padding-top: 10px; }
+.rp-tile-detail-row { padding: 7px 9px; margin-bottom: 5px; border-radius: 8px; }
+.rp-tile-detail-meta { font-size: 10px; color: #9CA3AF; }
+.rp-tile-warning { font-size: 10.5px; color: #92400E; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 7px 9px; margin-bottom: 8px; line-height: 1.4; }
+.rp-tile-empty { text-align: center; font-size: 12px; color: #9CA3AF; padding: 6px 0; font-style: italic; }
+.rp-pill { font-size: 10px; font-weight: 600; color: #4B5563; background: #fff; border: 1px solid #E5E7EB; border-radius: 20px; padding: 2px 8px; }
+
+/* Décisions */
+.rp-add-form { background: #F9FAFB; border: 1px solid #ECEDF2; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+.rp-segment { display: inline-flex; background: #F0F1F4; border-radius: 9px; padding: 3px; gap: 2px; margin-bottom: 10px; }
+.rp-segment-btn { padding: 6px 14px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; background: none; color: #6B7280; }
+.rp-segment-btn.active { background: #fff; color: #1F2430; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+.rp-form-input { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #E5E7EB; font-size: 13px; }
+.rp-submit-btn { padding: 8px 16px; border-radius: 8px; border: none; color: #fff; font-weight: 700; font-size: 12px; }
+.rp-decision-row { background: #fff; border: 1px solid #ECEDF2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.rp-decision-owner { font-size: 11px; font-weight: 700; margin-bottom: 3px; }
+.rp-decision-text { font-size: 13px; color: #1F2430; }
+.rp-decision-badge { font-size: 10px; font-weight: 700; border-radius: 6px; padding: 3px 8px; flex-shrink: 0; white-space: nowrap; }
+.rp-decision-delete { width: 26px; height: 26px; border-radius: 7px; border: none; background: #F3F4F6; color: #9CA3AF; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+.rp-decision-delete:hover { background: #FEE2E2; color: #B91C1C; }
+.rp-decision-statut-btn { padding: 5px 10px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+.rp-empty { text-align: center; font-size: 12px; color: #9CA3AF; padding: 10px 0; font-style: italic; }
 `
 
 export default function ReunionPrep() {
@@ -478,6 +512,14 @@ export default function ReunionPrep() {
     else setDecisionsThis(updater)
   }
 
+  // Suppression d'une décision (ex: entrée de test) — demande d'Antho, après avoir testé avec une
+  // fausse décision ("Karim" / "test") qu'il ne pouvait pas retirer.
+  const deleteDecision = async (id, isPrev) => {
+    await supabase.from('decisions_reunion').delete().eq('id', id)
+    if (isPrev) setDecisionsPrev(ds => ds.filter(d => d.id !== id))
+    else setDecisionsThis(ds => ds.filter(d => d.id !== id))
+  }
+
   const updatePresentationStatut = async (id, statut_suivi) => {
     setPresentationsWindow(ps => ps.map(p => (p.id === id ? { ...p, statut_suivi } : p)))
     await supabase.from('details_resultats').update({ statut_suivi }).eq('id', id)
@@ -558,7 +600,10 @@ export default function ReunionPrep() {
 
       {/* Rôles de la semaine */}
       <div className="rp-section">
-        <div className="rp-section-title">🎭 Rôles de la semaine — rotation automatique, modifiable</div>
+        <div className="rp-section-title">
+          <span className="rp-section-icon" style={{ background: 'linear-gradient(135deg,#818CF8,#4338CA)' }}>🎭</span>
+          Rôles de la semaine — rotation automatique, modifiable
+        </div>
         <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
           {ROLES.map(role => (
             <RoleCard key={role.id} role={role} assigned={roles[role.id]} pool={iaList} onChange={reassignRole} />
@@ -566,42 +611,22 @@ export default function ReunionPrep() {
         </div>
       </div>
 
-      {/* Décisions de cette semaine */}
-      <div className="rp-section">
-        <div className="rp-section-title">📝 Décisions de la semaine (S{selectedWeek})</div>
-        <AddDecisionForm pool={iaList} onAdd={addDecision} />
-        {decisionsThis.length === 0 ? (
-          <div style={{ textAlign: 'center', fontSize: 12, color: '#8A8D9B', padding: '10px 0', fontStyle: 'italic' }}>Aucune décision notée pour l'instant cette semaine.</div>
-        ) : decisionsThis.map(d => (
-          <DecisionRow key={d.id} d={d} iaById={iaById} onStatutChange={(id, s) => updateDecisionStatut(id, s, false)} />
-        ))}
-      </div>
-
-      {/* Décisions de la semaine précédente — à vérifier */}
-      {selectedWeek > 1 && (
-        <div className="rp-section">
-          <div className="rp-section-title">🔍 Décisions de S{selectedWeek - 1} — ont-elles été tenues ?</div>
-          {decisionsPrev.length === 0 ? (
-            <div style={{ textAlign: 'center', fontSize: 12, color: '#8A8D9B', padding: '10px 0', fontStyle: 'italic' }}>Aucune décision n'avait été notée la semaine précédente.</div>
-          ) : decisionsPrev.map(d => (
-            <DecisionRow key={d.id} d={d} iaById={iaById} onStatutChange={(id, s) => updateDecisionStatut(id, s, true)} />
-          ))}
-        </div>
-      )}
-
       {/* Synthèse Commerce */}
       <div className="rp-section">
-        <div className="rp-section-title">💼 Synthèse Commerce — S{selectedWeek}</div>
+        <div className="rp-section-title">
+          <span className="rp-section-icon" style={{ background: 'linear-gradient(135deg,#8B5CF6,#6D28D9)' }}>💼</span>
+          Synthèse Commerce — S{selectedWeek}
+        </div>
         <div className="rp-grid">
-          <SynthCard icon="📅" label="RDV réalisés" value={rdv} previous={rdvPrev} color="#6D28D9" bg="#EDE9FE" breakdown={byIa('total_rdv')} />
-          <SynthCard icon="🎉" label="Signatures" value={signatures} previous={signaturesPrev} color="#9D174D" bg="#FCE7F3" breakdown={byIa('signatures')} />
+          <SynthCard icon="📅" label="RDV réalisés" value={rdv} previous={rdvPrev} color="#6D28D9" breakdown={byIa('total_rdv')} />
+          <SynthCard icon="🎉" label="Signatures" value={signatures} previous={signaturesPrev} color="#9D174D" breakdown={byIa('signatures')} />
           <SynthCardPresentationsDetail value={prezRealisees} previous={prezRealiseesPrev}
             sublabel={`Annoncées en S${selectedWeek - 1} : ${prezAnnonceesSemPrec} · ${prezAnnonceesSemPrec > 0 ? Math.round((prezRealisees / prezAnnonceesSemPrec) * 100) + '% réalisé' : 'aucune annonce'}`}
             items={presentationsWindow.filter(p => p.semaine === selectedWeek)} loading={presentationsLoading} onStatutChange={updatePresentationStatut} />
-          <SynthCard icon="🔀" label="Pipe équipe" value={pipeActuel} previous={pipePrec} color="#854D0E" bg="#FEF9C3" breakdown={pipeByIa} />
+          <SynthCard icon="🔀" label="Pipe équipe" value={pipeActuel} previous={pipePrec} color="#854D0E" breakdown={pipeByIa} />
           <SynthCard icon="📋" label={`Prez à monter annoncées (S${selectedWeek})`} value={prezAMonterCetteSemaine} previous={prezAMonterPrec}
-            sublabel="Objectif de présentations pour la suite" color="#374151" bg="#F3F4F6" breakdown={byIa('presentations_a_monter')} />
-          <SynthCard icon="📤" label="Positionnements ITC" value={weekPositionnements.length} previous={prevPositionnements.length} color="#4338CA" bg="#E0E7FF" breakdown={positionnementsByIa} />
+            sublabel="Objectif de présentations pour la suite" color="#374151" breakdown={byIa('presentations_a_monter')} />
+          <SynthCard icon="📤" label="Positionnements ITC" value={weekPositionnements.length} previous={prevPositionnements.length} color="#4338CA" breakdown={positionnementsByIa} />
           <SynthCardPositionnementsItc value={weekPositionnements.length} previous={prevPositionnements.length} items={positionnementsByItc} />
           <SynthCardPresentationsEnAttente selectedWeek={selectedWeek}
             items={presentationsWindow.filter(p => p.statut_suivi === 'en_attente')} loading={presentationsLoading} onStatutChange={updatePresentationStatut} />
@@ -610,15 +635,47 @@ export default function ReunionPrep() {
 
       {/* Synthèse Recrutement */}
       <div className="rp-section">
-        <div className="rp-section-title">👥 Synthèse Recrutement — S{selectedWeek}</div>
+        <div className="rp-section-title">
+          <span className="rp-section-icon" style={{ background: 'linear-gradient(135deg,#34D399,#0F6E56)' }}>👥</span>
+          Synthèse Recrutement — S{selectedWeek}
+        </div>
         <div className="rp-grid">
-          <SynthCard icon="🗣" label="Entretiens" value={entretiens} previous={entretiensPrev} color="#534AB7" bg="#EEEDFE" breakdown={byCr('nb_entretiens')} />
-          <SynthCard icon="✔️" label="Candidats validés" value={candidatsValides} previous={candidatsValidesPrev} color="#085041" bg="#E1F5EE" breakdown={byCr('nb_candidats_valides')} />
-          <SynthCard icon="📤" label="CV envoyés" value={cvEnvoyes} previous={cvEnvoyesPrev} color="#0C447C" bg="#E6F1FB" breakdown={byCr('nb_cv_envoyes')} />
-          <SynthCard icon="✅" label="Présentations" value={presentationsCr} previous={presentationsCrPrev} color="#633806" bg="#FAEEDA" breakdown={byCr('nb_presentations')} />
-          <SynthCard icon="🎉" label="Signatures" value={signaturesCr} previous={signaturesCrPrev} color="#72243E" bg="#FBEAF0" breakdown={byCr('nb_signatures')} />
+          <SynthCard icon="🗣" label="Entretiens" value={entretiens} previous={entretiensPrev} color="#534AB7" breakdown={byCr('nb_entretiens')} />
+          <SynthCard icon="✔️" label="Candidats validés" value={candidatsValides} previous={candidatsValidesPrev} color="#085041" breakdown={byCr('nb_candidats_valides')} />
+          <SynthCard icon="📤" label="CV envoyés" value={cvEnvoyes} previous={cvEnvoyesPrev} color="#0C447C" breakdown={byCr('nb_cv_envoyes')} />
+          <SynthCard icon="✅" label="Présentations" value={presentationsCr} previous={presentationsCrPrev} color="#633806" breakdown={byCr('nb_presentations')} />
+          <SynthCard icon="🎉" label="Signatures" value={signaturesCr} previous={signaturesCrPrev} color="#72243E" breakdown={byCr('nb_signatures')} />
         </div>
       </div>
+
+      {/* Décisions de cette semaine */}
+      <div className="rp-section">
+        <div className="rp-section-title">
+          <span className="rp-section-icon" style={{ background: 'linear-gradient(135deg,#22D3EE,#0E7490)' }}>📝</span>
+          Décisions de la semaine (S{selectedWeek})
+        </div>
+        <AddDecisionForm pool={iaList} onAdd={addDecision} />
+        {decisionsThis.length === 0 ? (
+          <div className="rp-empty">Aucune décision notée pour l'instant cette semaine.</div>
+        ) : decisionsThis.map(d => (
+          <DecisionRow key={d.id} d={d} iaById={iaById} onStatutChange={(id, s) => updateDecisionStatut(id, s, false)} onDelete={id => deleteDecision(id, false)} />
+        ))}
+      </div>
+
+      {/* Décisions de la semaine précédente — à vérifier */}
+      {selectedWeek > 1 && (
+        <div className="rp-section">
+          <div className="rp-section-title">
+            <span className="rp-section-icon" style={{ background: 'linear-gradient(135deg,#94A3B8,#475569)' }}>🔍</span>
+            Décisions de S{selectedWeek - 1} — ont-elles été tenues ?
+          </div>
+          {decisionsPrev.length === 0 ? (
+            <div className="rp-empty">Aucune décision n'avait été notée la semaine précédente.</div>
+          ) : decisionsPrev.map(d => (
+            <DecisionRow key={d.id} d={d} iaById={iaById} onStatutChange={(id, s) => updateDecisionStatut(id, s, true)} onDelete={id => deleteDecision(id, true)} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
