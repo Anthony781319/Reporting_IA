@@ -362,7 +362,7 @@ const PAGE_STYLE = `
 .rp-week-nav button { width: 26px; height: 26px; border-radius: 7px; font-size: 13px; border: none; background: none; cursor: pointer; color: #4338CA; }
 .rp-week-nav span { font-size: 12px; font-weight: 800; padding: 0 8px; color: #4338CA; }
 
-.rp-section { background: #fff; border-radius: 18px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(20,20,43,0.06), 0 1px 2px rgba(20,20,43,0.04); }
+.rp-section { background: #EAEBEF; border-radius: 18px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(20,20,43,0.06), 0 1px 2px rgba(20,20,43,0.04); }
 .rp-section-title { font-size: 14px; font-weight: 800; color: #1F2430; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
 .rp-section-icon { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; box-shadow: 0 3px 8px rgba(0,0,0,0.08); flex-shrink: 0; }
 
@@ -380,7 +380,7 @@ const PAGE_STYLE = `
 .rp-tile { background: #fff; border: 2px solid #1F2430; border-radius: 14px; padding: 16px 16px 14px; }
 .rp-tile-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .rp-tile-icon { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
-.rp-tile-label { font-size: 11px; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: 0.3px; flex: 1; }
+.rp-tile-label { font-size: 11px; font-weight: 800; color: #1F2430; text-transform: uppercase; letter-spacing: 0.3px; flex: 1; }
 .rp-tile-value-row { display: flex; align-items: flex-end; gap: 10px; }
 .rp-tile-value { font-size: 25px; font-weight: 800; color: #1F2430; letter-spacing: -0.5px; line-height: 1; }
 .rp-tile-sub { font-size: 10.5px; color: #9CA3AF; margin-top: 5px; }
