@@ -443,29 +443,28 @@ function PanneauCommerce({ saisies, iaList, p1Data, positionnements, rdvProgramm
     .filter(d => d.score > 0).sort((a, b) => b.score - a.score).slice(0, 5)
 
   return (
-    <div style={{ height: '100%', overflowY: 'auto', padding: '16px 14px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-        <div style={{ fontSize: 15, fontWeight: 800, color: '#6D28D9' }}>💼 Commerce</div>
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-          <button onClick={onRefresh} style={{ padding: '3px 8px', background: '#EDE9FE', border: '1px solid #C4B5FD', borderRadius: 7, fontSize: 11, cursor: 'pointer', color: '#6D28D9' }}>🔄</button>
-          <button onClick={() => setSelectedWeek(w => Math.max(1, w - 1))} style={{ padding: '3px 8px', background: '#EDE9FE', border: '1px solid #C4B5FD', borderRadius: 7, fontSize: 13, cursor: 'pointer', color: '#6D28D9' }}>‹</button>
-          <span style={{ fontSize: 11, fontWeight: 700, color: '#6D28D9' }}>S{selectedWeek}</span>
-          <button onClick={() => setSelectedWeek(w => Math.min(semaine, w + 1))} disabled={selectedWeek === semaine} style={{ padding: '3px 8px', background: '#EDE9FE', border: '1px solid #C4B5FD', borderRadius: 7, fontSize: 13, cursor: selectedWeek === semaine ? 'default' : 'pointer', color: '#6D28D9', opacity: selectedWeek === semaine ? 0.4 : 1 }}>›</button>
+    <div className="dm-section dm-commerce">
+      <div className="dm-section-head">
+        <div className="dm-section-title"><span className="dm-section-icon">💼</span>Commerce</div>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <button onClick={onRefresh} className="dm-icon-btn">🔄</button>
+          <div className="dm-week-nav">
+            <button onClick={() => setSelectedWeek(w => Math.max(1, w - 1))}>‹</button>
+            <span>S{selectedWeek}</span>
+            <button onClick={() => setSelectedWeek(w => Math.min(semaine, w + 1))} disabled={selectedWeek === semaine} style={{ opacity: selectedWeek === semaine ? 0.4 : 1 }}>›</button>
+          </div>
         </div>
       </div>
 
-      <div style={{ display: 'flex', background: '#F5F3FF', borderRadius: 10, padding: 3, marginBottom: 14, border: '1px solid #DDD6FE' }}>
+      <div className="dm-toggle">
         {[['equipe', '📊 Équipe'], ['focus', '👤 Focus IA']].map(([id, label]) => (
-          <button key={id} onClick={() => setView(id)} style={{ flex: 1, padding: '8px 0', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: view === id ? 700 : 400, background: view === id ? '#6D28D9' : 'transparent', color: view === id ? '#fff' : '#6D28D9', cursor: 'pointer', transition: 'all 0.2s' }}>
-            {label}
-          </button>
+          <button key={id} onClick={() => setView(id)} className={view === id ? 'dm-active' : ''}>{label}</button>
         ))}
       </div>
 
       {view === 'equipe' ? (
         <>
-          <SectionTitle title="KPIs semaine" color="#6D28D9" icon="📊" />
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 16 }}>
+          <div className="dm-kpi-grid">
             <RdvKpiCard value={sum(weekData, 'total_rdv')} previous={p('total_rdv')} semaine={selectedWeek} annee={annee} iaList={iaList} key={`rdv-${selectedWeek}-${refreshKey}`} />
             <RdvProgrammesKpiCard items={rdvProgrammes} iaList={iaList} key={`rdvprog-${refreshKey}`} />
             <ContactsRepetesKpiCard rdvDetailsAnnuel={rdvDetailsAnnuel} iaList={iaList} annee={annee} key={`repeats-${refreshKey}`} />
@@ -483,45 +482,49 @@ function PanneauCommerce({ saisies, iaList, p1Data, positionnements, rdvProgramm
             <P1KpiCard value={validP1.length} previous={selectedWeek > 1 ? prevValidP1.length : undefined} data={validP1} recurringIds={recurringP1Ids} key={`p1kpi-${selectedWeek}`} />
           </div>
 
-          <SectionTitle title="Tendance 6 semaines" color="#1E40AF" icon="📈" />
-          <div style={{ background: '#DBEAFE', borderRadius: 12, padding: '12px', marginBottom: 16 }}>
-            <ResponsiveContainer width="100%" height={120}>
-              <LineChart data={weekTrend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" />
-                <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#1E40AF' }} />
-                <YAxis tick={{ fontSize: 10, fill: '#1E40AF' }} />
-                <Tooltip />
-                <Line type="monotone" dataKey="RDV" stroke="#6D28D9" strokeWidth={2} dot={{ r: 2 }} />
-                <Line type="monotone" dataKey="Signatures" stroke="#9D174D" strokeWidth={2} dot={{ r: 2 }} strokeDasharray="2 2" />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+          <div className="dm-row-split">
+            <div className="dm-panel-sub">
+              <div className="dm-sub-title">📈 Tendance 6 semaines</div>
+              <ResponsiveContainer width="100%" height={120}>
+                <LineChart data={weekTrend}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" />
+                  <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#1E40AF' }} />
+                  <YAxis tick={{ fontSize: 10, fill: '#1E40AF' }} />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="RDV" stroke="#6D28D9" strokeWidth={2} dot={{ r: 2 }} />
+                  <Line type="monotone" dataKey="Signatures" stroke="#9D174D" strokeWidth={2} dot={{ r: 2 }} strokeDasharray="2 2" />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
 
-          <SectionTitle title={`Classement S${selectedWeek}`} color="#9D174D" icon="🏆" />
-          <Podium ranking={ranking} accentColor="#BE185D" bgGradient="linear-gradient(180deg,#FFF1F2,#FCE7F3)" borderColor="#FECDD3" />
+            <div className="dm-panel-sub">
+              <div className="dm-sub-title">🏆 Classement S{selectedWeek}</div>
+              <Podium ranking={ranking} accentColor="#BE185D" bgGradient="linear-gradient(180deg,#FFF1F2,#FCE7F3)" borderColor="#FECDD3" />
+            </div>
 
-          <SectionTitle title={`P1 actifs S${selectedWeek}`} color="#6D28D9" icon="🎯" />
-          <div style={{ background: '#EDE9FE', borderRadius: 12, padding: 12, marginBottom: 16 }}>
-            <div style={{ display: 'flex', gap: 4, alignItems: 'flex-end', height: 40, marginBottom: 10, paddingBottom: 8, borderBottom: '1px solid #C4B5FD' }}>
-              {p1Trend.map(t => (
-                <div key={t.name} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }} title={`${t.P1} P1 déclaré(s)`}>
-                  <div style={{ width: '100%', maxWidth: 18, height: Math.max(3, Math.round((t.P1 / p1TrendMax) * 28)), background: t.name === 'S' + selectedWeek ? '#6D28D9' : '#C4B5FD', borderRadius: 3 }} />
-                  <div style={{ fontSize: 8, color: '#6D28D9', opacity: 0.7 }}>{t.name}</div>
+            <div className="dm-panel-sub">
+              <div className="dm-sub-title">🎯 P1 actifs S{selectedWeek}</div>
+              <div style={{ display: 'flex', gap: 4, alignItems: 'flex-end', height: 40, marginBottom: 10, paddingBottom: 8, borderBottom: '1px solid #EEE' }}>
+                {p1Trend.map(t => (
+                  <div key={t.name} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }} title={`${t.P1} P1 déclaré(s)`}>
+                    <div style={{ width: '100%', maxWidth: 18, height: Math.max(3, Math.round((t.P1 / p1TrendMax) * 28)), background: t.name === 'S' + selectedWeek ? '#6D28D9' : '#C4B5FD', borderRadius: 3 }} />
+                    <div style={{ fontSize: 8, color: '#6D28D9', opacity: 0.7 }}>{t.name}</div>
+                  </div>
+                ))}
+              </div>
+              {validP1.length === 0 ? (
+                <div style={{ textAlign: 'center', fontSize: 12, color: '#6D28D9', opacity: 0.6, padding: '10px 0', fontStyle: 'italic' }}>Aucun P1 déclaré cette semaine</div>
+              ) : validP1.map(p => (
+                <div key={p.id} style={{ background: '#FAFAFD', borderRadius: 8, padding: '8px 10px', marginBottom: 6, border: '1px solid #EEE' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: '#4C1D95' }}>{p.profil || p.description}</div>
+                    {recurringP1Ids.has(p.id) && <span style={{ fontSize: 9, fontWeight: 700, color: '#92400E', background: '#FEF3C7', borderRadius: 5, padding: '1px 6px', flexShrink: 0 }}>🔁 récurrent</span>}
+                  </div>
+                  {p.client && <div style={{ fontSize: 11, color: '#6D28D9', marginTop: 2 }}>🏢 {p.client}</div>}
+                  {p.ia?.nom && <div style={{ fontSize: 10, color: '#7C3AED', opacity: 0.7, marginTop: 2 }}>👤 {p.ia.nom}</div>}
                 </div>
               ))}
             </div>
-            {validP1.length === 0 ? (
-              <div style={{ textAlign: 'center', fontSize: 12, color: '#6D28D9', opacity: 0.6, padding: '10px 0', fontStyle: 'italic' }}>Aucun P1 déclaré cette semaine</div>
-            ) : validP1.map(p => (
-              <div key={p.id} style={{ background: '#fff', borderRadius: 8, padding: '8px 10px', marginBottom: 6, border: '1.5px solid #C4B5FD' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: '#4C1D95' }}>{p.profil || p.description}</div>
-                  {recurringP1Ids.has(p.id) && <span style={{ fontSize: 9, fontWeight: 700, color: '#92400E', background: '#FEF3C7', borderRadius: 5, padding: '1px 6px', flexShrink: 0 }}>🔁 récurrent</span>}
-                </div>
-                {p.client && <div style={{ fontSize: 11, color: '#6D28D9', marginTop: 2 }}>🏢 {p.client}</div>}
-                {p.ia?.nom && <div style={{ fontSize: 10, color: '#7C3AED', opacity: 0.7, marginTop: 2 }}>👤 {p.ia.nom}</div>}
-              </div>
-            ))}
           </div>
         </>
       ) : (
@@ -558,7 +561,7 @@ function FocusIAMini({ saisies, iaList, p1Data, positionnements, rdvProgrammes, 
   const iaRdvDetailsAnnuel = selectedIa ? (rdvDetailsAnnuel || []).filter(r => r.ia_id === selectedIa.id) : []
 
   if (!selectedIa) return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 8 }}>
       {iaList.map((ia, i) => {
         const [bg, fg] = AVATAR_COLORS[i % AVATAR_COLORS.length]
         return (
@@ -598,7 +601,7 @@ function FocusIAMini({ saisies, iaList, p1Data, positionnements, rdvProgrammes, 
 
       {viewMode === 'semaine' ? (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 8, marginBottom: 14 }}>
             <RdvKpiCard value={sum(iaData, 'total_rdv')} previous={p('total_rdv')} semaine={selectedWeek} annee={annee} iaId={selectedIa.id} key={`rdv-${selectedWeek}-${selectedIa.id}-${refreshKey}`} />
             <RdvProgrammesKpiCard items={iaRdvProgrammes} iaList={null} key={`rdvprog-${selectedIa.id}-${refreshKey}`} />
             <ContactsRepetesKpiCard rdvDetailsAnnuel={iaRdvDetailsAnnuel} iaList={null} annee={annee} key={`repeats-${selectedIa.id}-${refreshKey}`} />
@@ -644,7 +647,7 @@ function FocusIAMini({ saisies, iaList, p1Data, positionnements, rdvProgrammes, 
           </div>
         </>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 8 }}>
           <KpiCard label="RDV total" value={sum(iaAnnuel, 'total_rdv')} color="#6D28D9" bg="#EDE9FE" />
           <KpiCard label="Solutions" value={sum(iaAnnuel, 'cv_envoyes')} color="#166534" bg="#DCFCE7" />
           <KpiCard label="Besoins" value={sum(iaAnnuel, 'besoins_detectes')} color="#9F1239" bg="#FFE4E6" />
@@ -809,23 +812,19 @@ function PanneauRecrutement({ semaine, setSemaine, entite = null }) {
   }).filter(r => r.score > 0).sort((a,b) => b.score - a.score)
 
   return (
-    <div style={{ height: '100%', overflowY: 'auto', padding: '16px 14px' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-        <div style={{ fontSize: 15, fontWeight: 800, color: '#0F6E56' }}>👥 Recrutement</div>
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-          <button onClick={() => setSemaine(s => Math.max(1, s-1))} style={{ padding: '3px 8px', background: '#E1F5EE', border: '1px solid #A7F3D0', borderRadius: 7, fontSize: 13, cursor: 'pointer', color: '#0F6E56' }}>‹</button>
-          <span style={{ fontSize: 11, fontWeight: 700, color: '#0F6E56' }}>S{semaine}</span>
-          <button onClick={() => setSemaine(s => Math.min(semaineCourante, s+1))} disabled={semaine === semaineCourante} style={{ padding: '3px 8px', background: '#E1F5EE', border: '1px solid #A7F3D0', borderRadius: 7, fontSize: 13, cursor: semaine === semaineCourante ? 'default' : 'pointer', color: '#0F6E56', opacity: semaine === semaineCourante ? 0.4 : 1 }}>›</button>
+    <div className="dm-section dm-recrutement">
+      <div className="dm-section-head">
+        <div className="dm-section-title"><span className="dm-section-icon">👥</span>Recrutement</div>
+        <div className="dm-week-nav">
+          <button onClick={() => setSemaine(s => Math.max(1, s-1))}>‹</button>
+          <span>S{semaine}</span>
+          <button onClick={() => setSemaine(s => Math.min(semaineCourante, s+1))} disabled={semaine === semaineCourante} style={{ opacity: semaine === semaineCourante ? 0.4 : 1 }}>›</button>
         </div>
       </div>
 
-      {/* Toggle Équipe / Focus CR */}
-      <div style={{ display: 'flex', background: '#E8F5F2', borderRadius: 10, padding: 3, marginBottom: 14, border: '1px solid #A7F3D0' }}>
+      <div className="dm-toggle">
         {[['equipe', '📊 Équipe'], ['focus', '👤 Focus CR']].map(([id, label]) => (
-          <button key={id} onClick={() => setView(id)} style={{ flex: 1, padding: '8px 0', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: view === id ? 700 : 400, background: view === id ? '#0F6E56' : 'transparent', color: view === id ? '#fff' : '#0F6E56', cursor: 'pointer', transition: 'all 0.2s' }}>
-            {label}
-          </button>
+          <button key={id} onClick={() => setView(id)} className={view === id ? 'dm-active' : ''}>{label}</button>
         ))}
       </div>
 
@@ -833,9 +832,7 @@ function PanneauRecrutement({ semaine, setSemaine, entite = null }) {
         <div style={{ textAlign: 'center', padding: 30, color: '#0F6E56', fontSize: 12 }}>Chargement...</div>
       ) : view === 'equipe' ? (
         <>
-          {/* KPIs équipe */}
-          <SectionTitle title="KPIs semaine" color="#0F6E56" icon="📊" />
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 16 }}>
+          <div className="dm-kpi-grid" style={{ gridTemplateColumns: 'repeat(5, 1fr)' }}>
             {RH_KPIS.map(k => {
               const presRows = allPres.filter(r => r.semaine === semaine)
               const sigRows  = allSigs.filter(r => r.semaine === semaine)
@@ -861,33 +858,35 @@ function PanneauRecrutement({ semaine, setSemaine, entite = null }) {
             })}
           </div>
 
-          {/* Tendance */}
-          <SectionTitle title="Tendance 6 semaines" color="#0F6E56" icon="📈" />
-          <div style={{ background: '#E1F5EE', borderRadius: 12, padding: '12px', marginBottom: 16 }}>
-            <div style={{ display: 'flex', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
-              {[['#534AB7','Entretiens'],['#633806','Présentations'],['#72243E','Signatures']].map(([c,l]) => (
-                <div key={l} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: c, fontWeight: 600 }}>
-                  <div style={{ width: 8, height: 8, borderRadius: 2, background: c }}></div>{l}
-                </div>
-              ))}
+          <div className="dm-row-split" style={{ gridTemplateColumns: '1.3fr 1fr' }}>
+            <div className="dm-panel-sub">
+              <div className="dm-sub-title">📈 Tendance 6 semaines</div>
+              <div style={{ display: 'flex', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
+                {[['#534AB7','Entretiens'],['#633806','Présentations'],['#72243E','Signatures']].map(([c,l]) => (
+                  <div key={l} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: c, fontWeight: 600 }}>
+                    <div style={{ width: 8, height: 8, borderRadius: 2, background: c }}></div>{l}
+                  </div>
+                ))}
+              </div>
+              <ResponsiveContainer width="100%" height={120}>
+                <LineChart data={trend}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" />
+                  <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#085041' }} />
+                  <YAxis tick={{ fontSize: 10, fill: '#085041' }} />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="Entretiens" stroke="#534AB7" strokeWidth={2} dot={{ r: 2 }} />
+                  <Line type="monotone" dataKey="Présentations" stroke="#633806" strokeWidth={2} dot={{ r: 2 }} strokeDasharray="4 3" />
+                  <Line type="monotone" dataKey="Signatures" stroke="#72243E" strokeWidth={2} dot={{ r: 2 }} strokeDasharray="2 2" />
+                </LineChart>
+              </ResponsiveContainer>
             </div>
-            <ResponsiveContainer width="100%" height={120}>
-              <LineChart data={trend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" />
-                <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#085041' }} />
-                <YAxis tick={{ fontSize: 10, fill: '#085041' }} />
-                <Tooltip />
-                <Line type="monotone" dataKey="Entretiens" stroke="#534AB7" strokeWidth={2} dot={{ r: 2 }} />
-                <Line type="monotone" dataKey="Présentations" stroke="#633806" strokeWidth={2} dot={{ r: 2 }} strokeDasharray="4 3" />
-                <Line type="monotone" dataKey="Signatures" stroke="#72243E" strokeWidth={2} dot={{ r: 2 }} strokeDasharray="2 2" />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
 
-          {/* Classement */}
-          <SectionTitle title={`Classement S${semaine}`} color="#0F6E56" icon="🏆" />
-          <div style={{ fontSize: 10, color: '#085041', opacity: 0.7, marginBottom: 8 }}>RDV=1pt · Prez=3pts · Sign=6pts</div>
-          <Podium ranking={ranking} accentColor="#0F6E56" bgGradient="linear-gradient(180deg,#F0FDF9,#E1F5EE)" borderColor="#A7F3D0" />
+            <div className="dm-panel-sub">
+              <div className="dm-sub-title">🏆 Classement S{semaine}</div>
+              <div style={{ fontSize: 10, color: '#085041', opacity: 0.7, marginBottom: 8 }}>RDV=1pt · Prez=3pts · Sign=6pts</div>
+              <Podium ranking={ranking} accentColor="#0F6E56" bgGradient="linear-gradient(180deg,#F0FDF9,#E1F5EE)" borderColor="#A7F3D0" />
+            </div>
+          </div>
         </>
       ) : (
         <FocusCR allReportings={allReportings} allPres={allPres} allSigs={allSigs} allRdv={allRdv} allCv={allCv} crList={crList} semaine={semaine} annee={annee} key={semaine} />
@@ -930,7 +929,7 @@ function FocusCR({ allReportings, allPres, allSigs, allRdv, allCv, crList, semai
   }) : []
 
   if (!selectedCR) return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 8 }}>
       {crList.map((cr, i) => {
         const [bg, fg] = CR_COLORS[i % CR_COLORS.length]
         return (
@@ -975,7 +974,7 @@ function FocusCR({ allReportings, allPres, allSigs, allRdv, allCv, crList, semai
 
       {viewMode === 'semaine' ? (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 8, marginBottom: 14 }}>
             {RH_KPIS.map(k => {
               if (k.key === 'nb_entretiens') return (
                 <KpiCardDetailRH key={k.key} label={k.label} value={stats[k.key]} color={k.color} bg={k.bg} previous={p(k.key)}
@@ -1016,7 +1015,7 @@ function FocusCR({ allReportings, allPres, allSigs, allRdv, allCv, crList, semai
           </div>
         </>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 8 }}>
           {RH_KPIS.map(k => {
             if (k.key === 'nb_entretiens') return (
               <KpiCardDetailRH key={k.key} label={k.label + ' (annuel)'} value={statsAnn[k.key]} color={k.color} bg={k.bg}
@@ -1200,6 +1199,52 @@ function ContactsRepetesKpiCard({ rdvDetailsAnnuel, iaList, annee }) {
 // ─────────────────────────────────────────────
 // COMPOSANT PRINCIPAL
 // ─────────────────────────────────────────────
+// Style du dashboard unifié (demande d'Antho : plus d'écran scindé en deux, un seul écran qui défile,
+// avec un rendu plus visuel — cartes blanches avec ombre légère, icônes par section, dégradés sur le
+// bouton réunion et les fonds de section). Les cartes KPI individuelles gardent leur fond coloré propre
+// à chaque indicateur (inchangé, logique de clic/dépli non touchée) ; seule une légère ombre leur est
+// ajoutée via ".dm-kpi-grid > div" pour qu'elles se détachent sur le nouveau fond gris clair.
+const DASHBOARD_STYLE = `
+.dm-root { background: #F3F4F7; border-radius: 18px; padding: 18px 18px 26px; }
+.dm-topbar { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+.dm-btn-reunion { display: flex; align-items: center; gap: 7px; padding: 9px 18px; background: linear-gradient(135deg,#6366F1,#4338CA); color: #fff; border: none; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 10px rgba(67,56,202,0.25); }
+
+.dm-section { margin-bottom: 24px; border-radius: 20px; padding: 20px 20px 22px; }
+.dm-commerce { background: linear-gradient(160deg, #F5F3FF 0%, #FBFAFF 55%); border: 1px solid #ECE8FF; }
+.dm-recrutement { background: linear-gradient(160deg, #F0FBF7 0%, #FBFEFD 55%); border: 1px solid #DFF5EC; }
+
+.dm-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+.dm-section-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 10px; color: #1F2430; }
+.dm-section-icon { width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 3px 8px rgba(0,0,0,0.08); flex-shrink: 0; }
+.dm-commerce .dm-section-icon { background: linear-gradient(135deg,#8B5CF6,#6D28D9); }
+.dm-recrutement .dm-section-icon { background: linear-gradient(135deg,#34D399,#0F6E56); }
+
+.dm-week-nav { display: flex; gap: 4px; align-items: center; background: #fff; border-radius: 10px; padding: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
+.dm-week-nav button { width: 24px; height: 24px; border-radius: 7px; font-size: 13px; border: none; background: none; cursor: pointer; }
+.dm-week-nav span { font-size: 12px; font-weight: 800; padding: 0 8px; }
+.dm-commerce .dm-week-nav span, .dm-commerce .dm-week-nav button { color: #6D28D9; }
+.dm-recrutement .dm-week-nav span, .dm-recrutement .dm-week-nav button { color: #0F6E56; }
+
+.dm-icon-btn { padding: 4px 9px; border: none; background: #fff; border-radius: 8px; font-size: 12px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
+
+.dm-toggle { display: inline-flex; background: #fff; border-radius: 11px; padding: 3px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
+.dm-toggle button { padding: 8px 18px; border: none; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer; background: none; color: #666; }
+.dm-commerce .dm-toggle button.dm-active { background: linear-gradient(135deg,#8B5CF6,#6D28D9); color: #fff; font-weight: 700; }
+.dm-recrutement .dm-toggle button.dm-active { background: linear-gradient(135deg,#34D399,#0F6E56); color: #fff; font-weight: 700; }
+
+.dm-kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 18px; }
+.dm-kpi-grid > div { border-radius: 10px; box-shadow: 0 1px 3px rgba(20,20,43,0.07), 0 1px 2px rgba(20,20,43,0.04); overflow: hidden; }
+
+.dm-row-split { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; align-items: start; }
+.dm-panel-sub { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 1px 3px rgba(20,20,43,0.07), 0 1px 2px rgba(20,20,43,0.04); }
+.dm-sub-title { font-size: 12.5px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 7px; color: #2B2A3D; }
+
+@media (max-width: 1150px) {
+  .dm-kpi-grid { grid-template-columns: repeat(3, 1fr); }
+  .dm-row-split { grid-template-columns: 1fr; }
+}
+`
+
 export default function DashboardManager({ restrictedScope = null }) {
   const semaine = currentWeek()
   const annee = new Date().getFullYear()
@@ -1265,45 +1310,39 @@ export default function DashboardManager({ restrictedScope = null }) {
   const scopedRdvDetailsAnnuel = activeScope ? rdvDetailsAnnuel.filter(r => scopedIds.has(r.ia_id)) : rdvDetailsAnnuel
 
   return (
-    <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', height: 'calc(100vh - 110px)', overflow: 'hidden' }}>
+    <div className="dm-root">
+      <style>{DASHBOARD_STYLE}</style>
 
       {/* Bouton réunion — visible en vue complète (Anthony) et pour un périmètre qui garde le
           Recrutement (Sandra), pas pour un accès restreint par liste de membres (Romain) */}
       {(!activeScope || activeScope.showRecrutement) && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '8px 16px', borderBottom: '1px solid var(--color-border-tertiary)', background: 'var(--color-background-primary)', flexShrink: 0 }}>
-          <button onClick={() => setShowReunion(true)}
-            style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '7px 16px', background: '#4F46E5', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+        <div className="dm-topbar">
+          <button onClick={() => setShowReunion(true)} className="dm-btn-reunion">
             🗓 Préparer la réunion — S{selectedWeek - 1}
           </button>
         </div>
       )}
 
-      {/* Split panels (le panneau Recrutement ne concerne pas un accès manager restreint par liste de
-          membres comme Romain ; Sandra, elle, garde son propre Recrutement via showRecrutement) */}
-      <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
-        <div style={{ flex: 1, borderRight: (!activeScope || activeScope.showRecrutement) ? '2px solid var(--color-border-tertiary)' : 'none', overflow: 'hidden' }}>
-          <PanneauCommerce
-            saisies={scopedSaisies}
-            iaList={scopedIaList}
-            p1Data={scopedP1Data}
-            positionnements={scopedPositionnements}
-            rdvProgrammes={scopedRdvProgrammes}
-            rdvDetailsAnnuel={scopedRdvDetailsAnnuel}
-            selectedWeek={selectedWeek}
-            setSelectedWeek={setSelectedWeek}
-            semaine={semaine}
-            annee={annee}
-            refreshKey={refreshKey}
-            onRefresh={() => { load(); setRefreshKey(k => k + 1) }}
-            scopedIds={activeScope ? scopedIds : null}
-          />
-        </div>
-        {(!activeScope || activeScope.showRecrutement) && (
-          <div style={{ flex: 1, overflow: 'hidden' }}>
-            <PanneauRecrutement semaine={selectedWeek} setSemaine={setSelectedWeek} entite={activeScope ? activeScope.entite : null} />
-          </div>
-        )}
-      </div>
+      {/* Dashboard unifié : Commerce et Recrutement empilés en pleine largeur, un seul défilement
+          (demande d'Antho — avant : deux panneaux scindés avec scroll indépendant) */}
+      <PanneauCommerce
+        saisies={scopedSaisies}
+        iaList={scopedIaList}
+        p1Data={scopedP1Data}
+        positionnements={scopedPositionnements}
+        rdvProgrammes={scopedRdvProgrammes}
+        rdvDetailsAnnuel={scopedRdvDetailsAnnuel}
+        selectedWeek={selectedWeek}
+        setSelectedWeek={setSelectedWeek}
+        semaine={semaine}
+        annee={annee}
+        refreshKey={refreshKey}
+        onRefresh={() => { load(); setRefreshKey(k => k + 1) }}
+        scopedIds={activeScope ? scopedIds : null}
+      />
+      {(!activeScope || activeScope.showRecrutement) && (
+        <PanneauRecrutement semaine={selectedWeek} setSemaine={setSelectedWeek} entite={activeScope ? activeScope.entite : null} />
+      )}
 
       {/* Modale réunion */}
       {showReunion && (
