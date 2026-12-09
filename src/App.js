@@ -15,6 +15,7 @@ import ProspectionSaisie from './pages/ProspectionSaisie'
 import ChallengeItc from './pages/ChallengeItc'
 import Intercontrats from './pages/Intercontrats'
 import Prod2027 from './pages/Prod2027'
+import ReunionPrep from './pages/ReunionPrep'
 import './App.css'
 
 const ADMIN_PASSWORD = 'go'
@@ -42,10 +43,11 @@ export default function App() {
   const [challengeDashboardDirect, setChallengeDashboardDirect] = useState(false)
   const [isIntercontrats, setIsIntercontrats] = useState(false)
   const [isProd2027, setIsProd2027] = useState(false)
+  const [isReunion, setIsReunion] = useState(false)
   const [tab, setTab] = useState('saisie')
 
    const resetRoles = () => {
-    setIsManager(false); setIsTeamManager(false); setIsAdminOnly(false); setIsP1(false); setIsCR(false); setIsRH(false); setIsContacts(false); setIsProspection(false); setIsStephaneManager(false); setIsChallengeItc(false); setChallengeDashboardDirect(false); setIsIntercontrats(false); setIsProd2027(false)
+    setIsManager(false); setIsTeamManager(false); setIsAdminOnly(false); setIsP1(false); setIsCR(false); setIsRH(false); setIsContacts(false); setIsProspection(false); setIsStephaneManager(false); setIsChallengeItc(false); setChallengeDashboardDirect(false); setIsIntercontrats(false); setIsProd2027(false); setIsReunion(false)
   }
 
   const handleLogin = (ia, password, initialTab) => {
@@ -68,6 +70,9 @@ export default function App() {
     }
     if (initialTab === 'intercontrats') {
       resetRoles(); setUser(ia); setIsIntercontrats(true); setTab('intercontrats'); return true
+    }
+    if (initialTab === 'reunion') {
+      resetRoles(); setUser(ia); setIsReunion(true); setTab('reunion'); return true
     }
     if (ia.nom === 'Anthony' && initialTab === 'prod-2027') {
       if (password !== PROD2027_PASSWORD) return false
@@ -131,8 +136,9 @@ export default function App() {
   ]
   const challengeItcTabs = [{ id: 'challenge-itc', icon: 'ti-rocket', label: 'Challenge ITC' }]
   const intercontratsTabs = [{ id: 'intercontrats', icon: 'ti-list-details', label: 'Intercontrats' }]
+  const reunionTabs = [{ id: 'reunion', icon: 'ti-calendar-event', label: 'Préparer la réunion' }]
 
-  const tabs = isTeamManager ? teamManagerTabs : isManager ? managerTabs : isAdminOnly ? adminOnlyTabs : isProd2027 ? prod2027Tabs : isP1 ? p1Tabs : isCR ? crTabs : isRH ? rhTabs : isContacts ? contactsTabs : isProspection ? prospectionTabs : isChallengeItc ? challengeItcTabs : isIntercontrats ? intercontratsTabs : userTabs
+  const tabs = isTeamManager ? teamManagerTabs : isManager ? managerTabs : isAdminOnly ? adminOnlyTabs : isProd2027 ? prod2027Tabs : isP1 ? p1Tabs : isCR ? crTabs : isRH ? rhTabs : isContacts ? contactsTabs : isProspection ? prospectionTabs : isChallengeItc ? challengeItcTabs : isIntercontrats ? intercontratsTabs : isReunion ? reunionTabs : userTabs
 
   const managerScope = isTeamManager ? ROMAIN_TEAM : isStephaneManager ? STEPHANE_TEAM : null
 
@@ -152,11 +158,12 @@ export default function App() {
     if (isProspection) return 'Prospection du lundi'
     if (isChallengeItc) return 'Challenge ITC'
     if (isIntercontrats) return 'Intercontrats disponibles'
+    if (isReunion) return 'Préparer la réunion'
     return 'Reporting'
   }
 
   return (
-    <div className={`app${tab === 'p1' || tab === 'challenge-itc' || tab === 'intercontrats' || tab === 'saisie-cr' || tab === 'prod-2027' ? ' wide' : ''}`}>
+    <div className={`app${tab === 'p1' || tab === 'challenge-itc' || tab === 'intercontrats' || tab === 'saisie-cr' || tab === 'prod-2027' || tab === 'reunion' ? ' wide' : ''}`}>
       <div className="nav">
         <div className="nav-title">
           <i className="ti ti-chart-bar" aria-hidden="true"></i>
@@ -199,6 +206,7 @@ export default function App() {
         {tab === 'challenge-itc'          && <ChallengeItc iaId={user.id} iaName={user.nom} startOnDashboard={challengeDashboardDirect} />}
         {tab === 'intercontrats'          && <Intercontrats />}
         {tab === 'prod-2027'              && <Prod2027 />}
+        {tab === 'reunion'                && <ReunionPrep />}
       </div>
     </div>
   )
