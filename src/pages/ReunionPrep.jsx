@@ -367,7 +367,7 @@ const PAGE_STYLE = `
 .rp-section-icon { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; box-shadow: 0 3px 8px rgba(0,0,0,0.08); flex-shrink: 0; }
 
 /* Rôles */
-.rp-role-card { background: #fff; border: 1px solid #ECEDF2; border-radius: 14px; padding: 16px 18px; flex: 1 1 220px; }
+.rp-role-card { background: #fff; border: 2px solid #1F2430; border-radius: 14px; padding: 16px 18px; flex: 1 1 220px; }
 .rp-role-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
 .rp-role-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
 .rp-role-label { font-size: 13px; font-weight: 800; color: #1F2430; margin-bottom: 3px; }
@@ -377,7 +377,7 @@ const PAGE_STYLE = `
 /* Tuiles de synthèse */
 .rp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 @media (max-width: 900px) { .rp-grid { grid-template-columns: 1fr; } }
-.rp-tile { background: #fff; border: 1px solid #ECEDF2; border-radius: 14px; padding: 16px 16px 14px; }
+.rp-tile { background: #fff; border: 2px solid #1F2430; border-radius: 14px; padding: 16px 16px 14px; }
 .rp-tile-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .rp-tile-icon { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
 .rp-tile-label { font-size: 11px; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: 0.3px; flex: 1; }
@@ -392,13 +392,13 @@ const PAGE_STYLE = `
 .rp-pill { font-size: 10px; font-weight: 600; color: #4B5563; background: #fff; border: 1px solid #E5E7EB; border-radius: 20px; padding: 2px 8px; }
 
 /* Décisions */
-.rp-add-form { background: #F9FAFB; border: 1px solid #ECEDF2; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+.rp-add-form { background: #F9FAFB; border: 2px solid #1F2430; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
 .rp-segment { display: inline-flex; background: #F0F1F4; border-radius: 9px; padding: 3px; gap: 2px; margin-bottom: 10px; }
 .rp-segment-btn { padding: 6px 14px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; background: none; color: #6B7280; }
 .rp-segment-btn.active { background: #fff; color: #1F2430; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
 .rp-form-input { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #E5E7EB; font-size: 13px; }
 .rp-submit-btn { padding: 8px 16px; border-radius: 8px; border: none; color: #fff; font-weight: 700; font-size: 12px; }
-.rp-decision-row { background: #fff; border: 1px solid #ECEDF2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.rp-decision-row { background: #fff; border: 2px solid #1F2430; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
 .rp-decision-owner { font-size: 11px; font-weight: 700; margin-bottom: 3px; }
 .rp-decision-text { font-size: 13px; color: #1F2430; }
 .rp-decision-badge { font-size: 10px; font-weight: 700; border-radius: 6px; padding: 3px 8px; flex-shrink: 0; white-space: nowrap; }
