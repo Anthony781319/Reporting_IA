@@ -8,6 +8,7 @@ const PORTALS = [
   { id: 'prospection',  icon: '🏆', label: 'Prospection du lundi', desc: 'Séance de prospection en direct', bg: '#DCFCE7', color: '#16A34A' },
   { id: 'challenge-itc', icon: '🚀', label: 'Challenge ITC',    desc: '1er nov → 31 déc : positionnements & push ITC', bg: '#FFF7ED', color: '#C2410C' },
   { id: 'intercontrats', icon: '📋', label: 'Intercontrats disponibles', desc: 'ITC actuel et à venir — ouverture directe, sans mot de passe', bg: '#CCFBF1', color: '#0F766E' },
+  { id: 'reunion',      icon: '🗓️', label: 'Préparer la réunion', desc: 'Rôles, décisions & synthèse équipe — ouverture directe, sans mot de passe', bg: '#FFE4F3', color: '#9D174D' },
   { id: 'prod-2027',    icon: '📈', label: 'Prod 2027',         desc: 'Effectif 2027 — statuts & historique', bg: '#E0E7FF', color: '#4338CA' },
   { id: 'admin',        icon: '⚙️', label: 'Admin',             desc: "Gestion de l'équipe",              bg: '#F3E8FF', color: '#7C3AED' },
 ]
@@ -219,7 +220,7 @@ export default function Login({ onLogin }) {
         </div>
         <div style={{ width: '100%', maxWidth: 800, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
           {PORTALS.map(p => (
-            <div key={p.id} onClick={() => p.id === 'intercontrats' ? onLogin({ nom: 'Intercontrats' }, '', 'intercontrats') : setPortal(p.id)}
+            <div key={p.id} onClick={() => p.id === 'intercontrats' ? onLogin({ nom: 'Intercontrats' }, '', 'intercontrats') : p.id === 'reunion' ? onLogin({ nom: 'Réunion' }, '', 'reunion') : setPortal(p.id)}
               style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 10, padding: '20px 14px', borderRadius: 16, cursor: 'pointer', border: '1.5px solid ' + p.color + '40', background: p.bg, transition: 'all 0.15s' }}>
               <div style={{ fontSize: 24, width: 52, height: 52, borderRadius: 14, background: p.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{p.icon}</div>
               <div>
