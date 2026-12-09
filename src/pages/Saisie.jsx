@@ -638,6 +638,72 @@ const P1EntryCard = ({ p, onRemove }) => {
   )
 }
 
+const DECISIONS_COLOR = '#0E7490'
+const DECISIONS_ACCENT_LIGHT = '#E0F2FE'
+const DECISIONS_ACCENT_RING = 'rgba(14,116,144,0.18)'
+
+// Bloc "Mes décisions" : les décisions prises en réunion d'agence (module "Préparer la réunion",
+// rôle "Push décision") et rattachées à cette personne (ou collectives, remontées à toute l'équipe)
+// apparaissent ici tant qu'elles sont "en_attente", pour que chacun puisse dire si son engagement a
+// été tenu. Dès que la personne clique Fait/Pas fait, la décision sort de cette liste (demande d'Antho).
+function MesDecisions({ iaId }) {
+  const [decisions, setDecisions] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [updatingId, setUpdatingId] = useState(null)
+
+  useEffect(() => {
+    if (!iaId) return
+    let cancelled = false
+    const load = async () => {
+      setLoading(true)
+      const { data } = await supabase
+        .from('decisions_reunion')
+        .select('*')
+        .or(`ia_id.eq.${iaId},type.eq.collective`)
+        .eq('statut', 'en_attente')
+        .order('annee')
+        .order('semaine')
+      if (!cancelled) { setDecisions(data || []); setLoading(false) }
+    }
+    load()
+    return () => { cancelled = true }
+  }, [iaId])
+
+  const updateStatut = async (id, statut) => {
+    setUpdatingId(id)
+    await supabase.from('decisions_reunion').update({ statut }).eq('id', id)
+    setDecisions(d => d.filter(x => x.id !== id))
+    setUpdatingId(null)
+  }
+
+  if (loading || decisions.length === 0) return null
+
+  return (
+    <div style={{ marginBottom: 24 }}>
+      <PremiumPanel accent={DECISIONS_COLOR} accentLight={DECISIONS_ACCENT_LIGHT} accentRing={DECISIONS_ACCENT_RING}>
+        <PremiumSectionHeader icon="ti-notes" title="Mes décisions (réunion d'agence)" />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '4px 2px 2px' }}>
+          {decisions.map(d => (
+            <div key={d.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '10px 12px', background: DECISIONS_ACCENT_LIGHT, borderRadius: 10 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 13, fontWeight: 500 }}>
+                  {d.type === 'collective' && <span style={{ fontSize: 11, fontWeight: 700, color: DECISIONS_COLOR, marginRight: 6 }}>👥 ÉQUIPE</span>}
+                  {d.texte}
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--color-text-secondary)', marginTop: 2 }}>Semaine {d.semaine} — {d.annee}</div>
+              </div>
+              <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                <button disabled={updatingId === d.id} onClick={() => updateStatut(d.id, 'fait')} style={{ fontSize: 12, fontWeight: 600, padding: '6px 10px', borderRadius: 8, border: 'none', background: '#DCFCE7', color: '#15803D', cursor: 'pointer' }}>✅ Fait</button>
+                <button disabled={updatingId === d.id} onClick={() => updateStatut(d.id, 'pas_fait')} style={{ fontSize: 12, fontWeight: 600, padding: '6px 10px', borderRadius: 8, border: 'none', background: '#FEE2E2', color: '#B91C1C', cursor: 'pointer' }}>❌ Pas fait</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </PremiumPanel>
+    </div>
+  )
+}
+
 export default function Saisie({ iaId, iaName, managerMode = false }) {
   const semaine = currentWeek()
   const annee = new Date().getFullYear()
@@ -880,6 +946,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
         <div>
           <div style={{ marginBottom: 24 }}>
             <PremiumStyles />
+            {!managerMode && <MesDecisions iaId={iaId} />}
             <div className="rdv-panel">
               <div className="rdv-section-header" style={{ justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
