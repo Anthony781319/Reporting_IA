@@ -425,38 +425,44 @@ export default function Login({ onLogin }) {
 
   if (portal === 'recrutement') {
     const crList = iaList.filter(ia => ia.type === 'cr' && ia.statut !== 'ancien' && ia.entite !== 'sandra').map(ia => ia.nom)
+    const people = [...crList.map((nom, i) => ({ key: nom, label: nom, initials: nom.slice(0, 2).toUpperCase(), color: CARD_COLORS[i % CARD_COLORS.length].border })),
+      { key: 'P1 of the week', label: 'P1 of the week', initials: 'P1', color: '#5F5E5A' }]
+    const sel = people.find(p => p.key === selected)
     return (
-      <div style={loginWrap}>
-        <BackButton onClick={handleBack} />
-        <Header icon="👥" title="Recrutement" />
-        <div style={{ width: '100%', maxWidth: 640 }}>
-          <div style={labelStyle}>Je suis...</div>
-          {loading ? <Loader /> : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 10, marginBottom: 16 }}>
-              {crList.map((cr, i) => {
-                const c = CARD_COLORS[i % CARD_COLORS.length]
-                const isSelected = selected === cr
-                return (
-                  <div key={cr} onClick={() => { setSelected(cr); setError('') }}
-                    style={{ borderRadius: 12, padding: '16px 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, cursor: 'pointer', background: c.bg, border: '1.5px solid ' + (isSelected ? c.border : c.bg), outline: isSelected ? '2.5px solid ' + c.border : 'none', transition: 'all 0.15s' }}>
-                    <div style={{ width: 40, height: 40, borderRadius: '50%', background: c.avatarBg, color: c.avatarText, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 600 }}>
-                      {cr.slice(0, 2).toUpperCase()}
-                    </div>
-                    <div style={{ fontSize: 12, fontWeight: 500, color: c.nameColor, textAlign: 'center', lineHeight: 1.2 }}>{cr}</div>
-                  </div>
-                )
-              })}
-              <div onClick={() => { setSelected('P1 of the week'); setError('') }}
-                style={{ borderRadius: 12, padding: '16px 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, cursor: 'pointer', background: '#F1EFE8', border: '1.5px solid ' + (selected === 'P1 of the week' ? '#5F5E5A' : '#F1EFE8'), outline: selected === 'P1 of the week' ? '2.5px solid #5F5E5A' : 'none', transition: 'all 0.15s' }}>
-                <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#5F5E5A', color: '#F1EFE8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 600 }}>P1</div>
-                <div style={{ fontSize: 12, fontWeight: 500, color: '#444441', textAlign: 'center', lineHeight: 1.2 }}>P1 of the week</div>
-              </div>
-            </div>
-          )}
-          <PasswordField show={!!selected} value={password} onChange={v => { setPassword(v); setError('') }} onEnter={handleSubmitCR} />
-          {error && <ErrorMsg msg={error} />}
-          <SubmitBtn disabled={!selected} onClick={handleSubmitCR} />
+      <div className="lp-root">
+        <style>{LP_CSS}</style>
+        <div className="lp-orb a" />
+        <div className="lp-orb b" />
+        <button className="lp-back" onClick={handleBack}>← Retour</button>
+        <div className="lp-head" style={{ marginBottom: 32 }}>
+          <div className="lp-badge"><span className="dot" /> 👥 Recrutement</div>
+          <div className="lp-title">Qui es-tu ?</div>
+          <div className="lp-sub">Choisis ton prénom, puis entre ton mot de passe.</div>
         </div>
+        {loading ? <div className="lp-hint">Chargement…</div> : (
+          <div className="lp-people">
+            {people.map((p, i) => {
+              const isSelected = selected === p.key
+              return (
+                <button key={p.key} className={`lp-person${isSelected ? ' sel' : selected ? ' dim' : ''}`} onClick={() => { setSelected(p.key); setError('') }}
+                  style={{ '--c': p.color, animationDelay: (0.04 + i * 0.03) + 's' }}>
+                  {isSelected && <span className="lp-check">✓</span>}
+                  <div className="lp-avatar">{p.initials}</div>
+                  <div className="lp-name">{p.label}</div>
+                </button>
+              )
+            })}
+          </div>
+        )}
+        {sel ? (
+          <div className="lp-panel" key={sel.key} style={{ '--c': sel.color }}>
+            <div className="lp-panel-label">Mot de passe de {sel.label}</div>
+            <input className="lp-input" type="password" value={password} autoFocus placeholder="Entre ton mot de passe"
+              onChange={e => { setPassword(e.target.value); setError('') }} onKeyDown={e => e.key === 'Enter' && handleSubmitCR()} />
+            {error && <div className="lp-error">⚠️ {error}</div>}
+            <button className="lp-submit" onClick={handleSubmitCR}>Se connecter →</button>
+          </div>
+        ) : (!loading && <div className="lp-hint">👆 Clique sur ton prénom pour commencer</div>)}
       </div>
     )
   }
