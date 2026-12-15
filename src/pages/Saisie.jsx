@@ -295,6 +295,13 @@ const RDV_OBJET_OPTIONS = [
 ]
 const OBJET_COLORS = { prospect: '#534AB7', decouverte: '#0F6E56', client: '#BA7517', presentation: '#993556' }
 
+// Comparaison souple de noms de client ("BPCE IT" ~ "bpce", "Rexel " ~ "REXEL") pour le garde-fou homonymes
+const normClient = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '')
+const memeClientTest = (a, b) => {
+  const x = normClient(a), y = normClient(b)
+  return !!x && !!y && (x.startsWith(y) || y.startsWith(x))
+}
+
 const emptyRdv = { client: '', entite: '', nom: '', prenom: '', fonction: '', date_meeting: '', objet_meeting: '', compte_rendu: '', email: '', telephone: '' }
 
 const RDV_COLOR = '#534AB7'
@@ -798,28 +805,44 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
     load()
   }, [iaId, selectedWeek])
 
-  // Recherche de contacts existants pendant la saisie du nom (avec un petit délai pour ne pas spammer la base)
+  // Recherche de contacts existants pendant la saisie du nom (avec un petit délai pour ne pas spammer la base).
+  // Garde-fou homonymes : les contacts déjà vus chez le client saisi remontent en premier ; les homonymes
+  // vus chez un autre client restent visibles mais grisés, et les choisir demande une confirmation.
   useEffect(() => {
     const term = newRdv.nom.trim()
     if (selectedContactId || term.length < 2) { setContactSuggestions([]); return }
     const timeout = setTimeout(async () => {
-      const { data: matches } = await supabase.from('contacts').select('*').ilike('nom', `%${term}%`).limit(5)
+      const { data: matches } = await supabase.from('contacts').select('*').ilike('nom', `%${term}%`).limit(10)
       if (!matches || matches.length === 0) { setContactSuggestions([]); return }
       const ids = matches.map(c => c.id)
       const { data: history } = await supabase.from('rdv_details').select('contact_id, client, date_meeting').in('contact_id', ids).order('date_meeting', { ascending: false })
+      const clientSaisi = newRdv.client
       const withHistory = matches.map(c => {
-        const last = (history || []).find(h => h.contact_id === c.id)
-        return { ...c, lastClient: last?.client, lastDate: last?.date_meeting }
+        const rdvs = (history || []).filter(h => h.contact_id === c.id)
+        const last = rdvs[0]
+        const clients = [...new Set(rdvs.map(h => (h.client || '').trim()).filter(Boolean))]
+        const memeClient = !normClient(clientSaisi) || clients.length === 0 || clients.some(cl => memeClientTest(cl, clientSaisi))
+        return { ...c, lastClient: last?.client, lastDate: last?.date_meeting, clients, memeClient }
       })
+      withHistory.sort((x, y) => (y.memeClient ? 1 : 0) - (x.memeClient ? 1 : 0))
       setContactSuggestions(withHistory)
     }, 300)
     return () => clearTimeout(timeout)
-  }, [newRdv.nom, selectedContactId])
+  }, [newRdv.nom, newRdv.client, selectedContactId])
 
-  const pickContact = (c) => {
+  const [pendingContact, setPendingContact] = useState(null)
+
+  const applyContact = (c) => {
     setSelectedContactId(c.id)
     setNewRdv(r => ({ ...r, nom: c.nom, prenom: c.prenom || '', email: c.email || '', telephone: c.telephone || '' }))
     setContactSuggestions([])
+    setPendingContact(null)
+  }
+
+  const pickContact = (c) => {
+    // Contact vu uniquement chez un autre client : on demande confirmation avant de lier l'historique
+    if (!c.memeClient) { setPendingContact(c); return }
+    applyContact(c)
   }
 
   const set = key => val => setForm(f => ({ ...f, [key]: val }))
@@ -1009,18 +1032,31 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                     <div className="rdv-field">
                       <label className="rdv-field-label">Nom *</label>
                       <input className="rdv-input" type="text" placeholder="Nom" value={newRdv.nom} autoComplete="off"
-                        onChange={e => { setNewRdv(r => ({ ...r, nom: e.target.value })); setSelectedContactId(null) }} />
+                        onChange={e => { setNewRdv(r => ({ ...r, nom: e.target.value })); setSelectedContactId(null); setPendingContact(null) }} />
                       {selectedContactId && (
                         <div style={{ fontSize: 10.5, color: '#0F6E56', marginTop: 5, fontWeight: 600 }}>✓ Contact déjà connu, historique lié</div>
                       )}
-                      {!selectedContactId && contactSuggestions.length > 0 && (
+                      {!selectedContactId && pendingContact && (
+                        <div style={{ marginTop: 6, padding: '10px 12px', borderRadius: 8, background: '#FFF7ED', border: '1px solid #FDBA74', fontSize: 12, color: '#7C2D12' }}>
+                          <div style={{ fontWeight: 600, marginBottom: 6 }}>
+                            {[pendingContact.prenom, pendingContact.nom].filter(Boolean).join(' ')} a été vu chez {pendingContact.clients.join(', ')}, tu saisis un RDV chez {newRdv.client.trim()}. C'est la même personne ?
+                          </div>
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                            <button type="button" onClick={() => applyContact(pendingContact)} style={{ fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 6, border: '1px solid #FDBA74', background: '#fff', color: '#7C2D12', cursor: 'pointer' }}>Oui, il a changé de société</button>
+                            <button type="button" onClick={() => { setPendingContact(null); setContactSuggestions([]) }} style={{ fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 6, border: 'none', background: '#0F6E56', color: '#fff', cursor: 'pointer' }}>Non, nouveau contact</button>
+                          </div>
+                        </div>
+                      )}
+                      {!selectedContactId && !pendingContact && contactSuggestions.length > 0 && (
                         <div className="rdv-suggestions">
                           {contactSuggestions.map(c => (
-                            <div key={c.id} className="rdv-suggestion-item" onClick={() => pickContact(c)}>
-                              <div style={{ fontWeight: 600, color: RDV_TITLE }}>{[c.prenom, c.nom].filter(Boolean).join(' ')}</div>
+                            <div key={c.id} className="rdv-suggestion-item" onClick={() => pickContact(c)} style={c.memeClient ? undefined : { opacity: 0.55 }}>
+                              <div style={{ fontWeight: 600, color: RDV_TITLE }}>
+                                {[c.prenom, (c.nom || '').toUpperCase()].filter(Boolean).join(' ')}{c.lastClient ? ' · ' + c.lastClient.trim() : ''}
+                              </div>
                               {c.lastClient && (
-                                <div style={{ fontSize: 11, color: '#9CA3AF', marginTop: 2 }}>
-                                  déjà vu chez {c.lastClient}{c.lastDate ? ' le ' + new Date(c.lastDate).toLocaleDateString('fr-FR') : ''}
+                                <div style={{ fontSize: 11, color: c.memeClient ? '#9CA3AF' : '#B45309', marginTop: 2 }}>
+                                  {c.memeClient ? 'déjà vu' : '⚠ autre client — vu'} chez {c.clients.join(', ')}{c.lastDate ? ' (dernier RDV le ' + new Date(c.lastDate).toLocaleDateString('fr-FR') + ')' : ''}
                                 </div>
                               )}
                             </div>
