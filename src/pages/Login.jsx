@@ -211,23 +211,61 @@ export default function Login({ onLogin }) {
   }
 
   if (space === 'infra' && !portal) {
+    const openPortal = (p) => p.id === 'intercontrats' ? onLogin({ nom: 'Intercontrats' }, '', 'intercontrats') : p.id === 'reunion' ? onLogin({ nom: 'Réunion' }, '', 'reunion') : setPortal(p.id)
+    const hour = new Date().getHours()
+    const hello = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir'
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 24, position: 'relative' }}>
-        <div style={{ marginBottom: 32, textAlign: 'center' }}>
-          <div style={{ fontSize: 36, marginBottom: 8 }}>🏠</div>
-          <div style={{ fontSize: 22, fontWeight: 600, marginTop: 10 }}>INFRA</div>
-          <div style={{ fontSize: 13, color: 'var(--color-text-muted)', marginTop: 6 }}>Quel est ton espace ?</div>
+      <div className="lp-root">
+        <style>{`
+          .lp-root { min-height: 100vh; position: relative; overflow: hidden; color: #fff; padding: 56px 24px 48px; display: flex; flex-direction: column; align-items: center;
+            background: radial-gradient(60% 50% at 85% 0%, rgba(124,58,237,0.55) 0%, rgba(124,58,237,0) 70%), radial-gradient(50% 45% at 0% 100%, rgba(37,99,235,0.35) 0%, rgba(37,99,235,0) 70%), linear-gradient(160deg, #0B0E2A 0%, #17164A 45%, #2E2A7A 100%); }
+          .lp-orb { position: absolute; border-radius: 50%; filter: blur(2px); pointer-events: none; }
+          .lp-orb.a { width: 420px; height: 420px; right: -140px; top: -160px; background: radial-gradient(circle, rgba(167,139,250,0.35), rgba(167,139,250,0) 70%); animation: lpFloat 12s ease-in-out infinite; }
+          .lp-orb.b { width: 360px; height: 360px; left: -120px; bottom: -140px; background: radial-gradient(circle, rgba(96,165,250,0.28), rgba(96,165,250,0) 70%); animation: lpFloat 14s ease-in-out infinite reverse; }
+          @keyframes lpFloat { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-18px, 22px); } }
+          .lp-head { position: relative; z-index: 1; text-align: center; margin-bottom: 40px; animation: lpIn .5s ease-out both; }
+          .lp-badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; backdrop-filter: blur(6px); }
+          .lp-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 4px rgba(52,211,153,0.25); }
+          .lp-title { font-size: clamp(34px, 5vw, 52px); font-weight: 800; letter-spacing: -0.035em; margin-top: 18px; line-height: 1.05;
+            background: linear-gradient(90deg, #FFFFFF 0%, #DDD6FE 60%, #A5B4FC 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+          .lp-sub { font-size: 16px; color: rgba(255,255,255,0.70); margin-top: 12px; font-weight: 500; }
+          .lp-grid { position: relative; z-index: 1; width: 100%; max-width: 1040px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+          .lp-card { position: relative; overflow: hidden; display: flex; align-items: center; gap: 16px; padding: 20px 20px; border-radius: 22px; cursor: pointer; text-align: left;
+            background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.13); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease; animation: lpIn .5s ease-out both; color: #fff; font-family: inherit; }
+          .lp-card::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .2s ease;
+            background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--c) 45%, transparent), transparent 60%); }
+          .lp-card:hover { transform: translateY(-4px); background: rgba(255,255,255,0.11); border-color: color-mix(in srgb, var(--c) 70%, #ffffff); box-shadow: 0 22px 40px -22px var(--c); }
+          .lp-card:hover::before { opacity: 1; }
+          .lp-card > * { position: relative; }
+          .lp-icon { width: 56px; height: 56px; border-radius: 17px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 26px;
+            background: linear-gradient(135deg, color-mix(in srgb, var(--c) 80%, #ffffff), var(--c) 50%, color-mix(in srgb, var(--c) 60%, #000000)); box-shadow: 0 12px 22px -10px var(--c), inset 0 1px 0 rgba(255,255,255,0.35); }
+          .lp-label { font-size: 17px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; }
+          .lp-desc { font-size: 13px; color: rgba(255,255,255,0.65); margin-top: 4px; line-height: 1.35; }
+          .lp-arrow { margin-left: auto; font-size: 18px; color: rgba(255,255,255,0.35); transition: transform .2s ease, color .2s ease; }
+          .lp-card:hover .lp-arrow { color: #fff; transform: translateX(3px); }
+          .lp-foot { position: relative; z-index: 1; margin-top: 36px; font-size: 12.5px; color: rgba(255,255,255,0.45); }
+          @keyframes lpIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+          @media (max-width: 900px) { .lp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+          @media (max-width: 560px) { .lp-root { padding-top: 36px; } .lp-grid { grid-template-columns: 1fr; } }
+        `}</style>
+        <div className="lp-orb a" />
+        <div className="lp-orb b" />
+        <div className="lp-head">
+          <div className="lp-badge"><span className="dot" /> Infra · Reporting IA</div>
+          <div className="lp-title">{hello} 👋<br />Quel est ton espace ?</div>
+          <div className="lp-sub">Commerce, recrutement, pilotage : tout ton suivi au même endroit.</div>
         </div>
-        <div style={{ width: '100%', maxWidth: 800, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-          {PORTALS.map(p => (
-            <div key={p.id} onClick={() => p.id === 'intercontrats' ? onLogin({ nom: 'Intercontrats' }, '', 'intercontrats') : p.id === 'reunion' ? onLogin({ nom: 'Réunion' }, '', 'reunion') : setPortal(p.id)}
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 10, padding: '20px 14px', borderRadius: 16, cursor: 'pointer', border: '1.5px solid ' + p.color + '40', background: p.bg, transition: 'all 0.15s' }}>
-              <div style={{ fontSize: 24, width: 52, height: 52, borderRadius: 14, background: p.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{p.icon}</div>
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 600, color: p.color, lineHeight: 1.25 }}>{p.label}</div>
-                <div style={{ fontSize: 11, color: p.color + 'AA', marginTop: 3, lineHeight: 1.3 }}>{p.desc}</div>
+        <div className="lp-grid">
+          {PORTALS.map((p, i) => (
+            <button key={p.id} className="lp-card" onClick={() => openPortal(p)} style={{ '--c': p.color, animationDelay: (0.05 + i * 0.04) + 's' }}>
+              <div className="lp-icon">{p.icon}</div>
+              <div style={{ minWidth: 0 }}>
+                <div className="lp-label">{p.label}</div>
+                <div className="lp-desc">{p.desc}</div>
               </div>
-            </div>
+              <span className="lp-arrow">→</span>
+            </button>
           ))}
         </div>
       </div>
