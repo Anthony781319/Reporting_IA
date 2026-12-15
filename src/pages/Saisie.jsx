@@ -863,11 +863,11 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
     if (rdvAdvanceTick === 0) return
     const target = rdvFurthestStep()
     setRdvStep(cur => (target > cur ? target : cur))
-  }, [rdvAdvanceTick]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [rdvAdvanceTick])
   // À l'ouverture de la fenêtre, on rouvre directement jusqu'où le formulaire est déjà rempli
   useEffect(() => {
     if (addRdvOpen) setRdvStep(rdvFurthestStep())
-  }, [addRdvOpen]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [addRdvOpen])
   // Le curseur saute dans le premier champ du bloc qui vient de s'ouvrir
   useEffect(() => {
     if (!addRdvOpen) return
