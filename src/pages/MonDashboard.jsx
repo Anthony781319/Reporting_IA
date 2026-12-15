@@ -28,11 +28,11 @@ const OBJET_LABELS = { prospect: 'Prospect', decouverte: 'Découverte', client: 
 const OBJET_COLORS = { prospect: '#534AB7', decouverte: '#0F6E56', client: '#BA7517', presentation: '#993556' }
 
 const KPIS = [
-  { key: 'total_rdv',       label: 'RDV réalisés',     color: '#534AB7', icon: 'ti-calendar-event' },
-  { key: 'presentations',   label: 'Présentations',    color: '#1E40AF', icon: 'ti-presentation' },
-  { key: 'signatures',      label: 'Signatures',       color: '#9D174D', icon: 'ti-writing-sign' },
-  { key: 'demarrages',      label: 'Démarrages',       color: '#065F46', icon: 'ti-rocket' },
-  { key: 'fins_de_mission', label: 'Fins de mission',  color: '#92400E', icon: 'ti-flag' },
+  { key: 'total_rdv',       label: 'RDV réalisés',     color: '#534AB7', icon: 'ti-calendar-event', detail: null },
+  { key: 'presentations',   label: 'Présentations',    color: '#1E40AF', icon: 'ti-presentation',   detail: 'presentation' },
+  { key: 'signatures',      label: 'Signatures',       color: '#9D174D', icon: 'ti-writing-sign',   detail: 'signature' },
+  { key: 'demarrages',      label: 'Démarrages',       color: '#065F46', icon: 'ti-rocket',         detail: 'demarrage' },
+  { key: 'fins_de_mission', label: 'Fins de mission',  color: '#92400E', icon: 'ti-flag',           detail: 'fin_mission' },
 ]
 
 const DETAIL_TYPES = [
@@ -235,6 +235,7 @@ export default function MonDashboard({ iaId, iaName }) {
 // =====================================================================
 // 1. Tableau de bord
 function VueTableau({ data, iaId, annee }) {
+  const [focus, setFocus] = useState('signatures')
   const isCurrentYear = annee === new Date().getFullYear()
   const lastWeek = isCurrentYear ? currentWeek() : 52
 
@@ -281,8 +282,14 @@ function VueTableau({ data, iaId, annee }) {
   })
   const top = Object.values(topAccounts).map(a => ({ name: Object.entries(a.names).sort((x, y) => y[1] - x[1])[0][0], n: a.n, c: a.contacts.size })).sort((a, b) => b.n - a.n).slice(0, 8)
 
-  // Détails signatures de l'année
-  const mySign = data.details.filter(d => d.ia_id === iaId && d.annee === annee && d.type === 'signature')
+  // Détail de l'indicateur sélectionné (clic sur une tuile)
+  const focusKpi = KPIS.find(k => k.key === focus) || KPIS[2]
+  const sortDesc = (x, y) => (y || '').localeCompare(x || '')
+  const focusRdv = focusKpi.detail ? [] : [...myRdv].sort((a, b) => sortDesc(a.date_meeting, b.date_meeting))
+  const focusDetails = focusKpi.detail
+    ? data.details.filter(d => d.ia_id === iaId && d.annee === annee && d.type === focusKpi.detail).sort((a, b) => sortDesc(a.date_signature || a.date, b.date_signature || b.date))
+    : []
+  const focusCount = focusKpi.detail ? focusDetails.length : focusRdv.length
 
   if (mine.length === 0) return <Card><Empty>Aucune saisie trouvée pour {annee}.</Empty></Card>
 
@@ -293,7 +300,8 @@ function VueTableau({ data, iaId, annee }) {
           const v = totals[k.key], avg = teamAvg[k.key]
           const diff = avg ? Math.round(((v - avg) / avg) * 100) : null
           return (
-            <Card key={k.key} style={{ padding: '14px 16px', borderTop: '3px solid ' + k.color }}>
+            <div key={k.key} role="button" tabIndex={0} onClick={() => setFocus(k.key)} onKeyDown={e => { if (e.key === 'Enter') setFocus(k.key) }} title="Cliquer pour voir le détail"
+              style={{ cursor: 'pointer', background: focus === k.key ? k.color + '0F' : '#fff', border: '1px solid ' + (focus === k.key ? k.color : BORDER), borderTop: '3px solid ' + k.color, borderRadius: 14, padding: '14px 16px', boxShadow: focus === k.key ? '0 0 0 3px ' + k.color + '22' : '0 1px 2px rgba(16,24,40,0.05)', transition: 'all 0.15s' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: MUTED }}>
                 <i className={`ti ${k.icon}`} style={{ color: k.color, fontSize: 15 }} aria-hidden="true" /> {k.label}
               </div>
@@ -304,10 +312,24 @@ function VueTableau({ data, iaId, annee }) {
                   <span style={{ marginLeft: 6, fontWeight: 700, color: diff >= 0 ? '#0F6E56' : '#B42318' }}>{diff >= 0 ? '+' : ''}{diff}%</span>
                 )}
               </div>
-            </Card>
+              <div style={{ fontSize: 11, color: focus === k.key ? k.color : '#98A2B3', marginTop: 6, fontWeight: 600 }}>
+                {focus === k.key ? '▼ détail affiché ci-dessous' : 'Voir le détail →'}
+              </div>
+            </div>
           )
         })}
       </div>
+
+      <Card style={{ borderLeft: '4px solid ' + focusKpi.color }}>
+        <CardTitle icon={focusKpi.icon} right={focusCount !== totals[focusKpi.key] ? <span style={{ fontSize: 11.5, color: MUTED }}>{totals[focusKpi.key]} déclaré{totals[focusKpi.key] > 1 ? 's' : ''} dans les compteurs · {focusCount} détaillé{focusCount > 1 ? 's' : ''}</span> : null}>
+          {focusKpi.label} {annee} ({focusCount})
+        </CardTitle>
+        {focusCount === 0 && <Empty>Aucun détail saisi pour cet indicateur en {annee}.</Empty>}
+        <div style={{ maxHeight: 420, overflowY: 'auto' }}>
+          {focusRdv.map(r => <RdvRow key={r.id} r={r} />)}
+          {focusDetails.map(d => <DetailRow key={d.id} d={d} color={focusKpi.color} />)}
+        </div>
+      </Card>
 
       <Card>
         <CardTitle icon="ti-chart-line" right={<span style={{ fontSize: 12, color: MUTED }}>{weeksActive} semaine{weeksActive > 1 ? 's' : ''} avec des RDV</span>}>Semaine par semaine — {annee}</CardTitle>
@@ -356,10 +378,6 @@ function VueTableau({ data, iaId, annee }) {
         </Card>
       </div>
 
-      <Card>
-        <CardTitle icon="ti-writing-sign">Mes signatures {annee} ({mySign.length})</CardTitle>
-        {mySign.length === 0 ? <Empty>Aucune signature détaillée.</Empty> : [...mySign].sort((a, b) => (b.date_signature || b.date || '').localeCompare(a.date_signature || a.date || '')).map(d => <DetailRow key={d.id} d={d} color="#9D174D" />)}
-      </Card>
     </div>
   )
 }
@@ -456,7 +474,6 @@ function VueHistorique({ data, iaId, annee }) {
 // =====================================================================
 // 3. Comptes & contacts (mini-CRM lié au compte client)
 function VueComptes({ data, iaId }) {
-  const [scope, setScope] = useState('mine')
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState(null)
 
@@ -488,7 +505,7 @@ function VueComptes({ data, iaId }) {
 
   const q = norm(search)
   const list = Object.values(accounts)
-    .filter(a => scope === 'all' || a.mine)
+    .filter(a => a.mine)
     .filter(a => !q || norm(a.name).includes(q) || a.key.includes(q) || a.rdv.some(r => norm(r.nom).includes(q) || norm(r.prenom + r.nom).includes(q)))
     .sort((a, b) => (b.last || '').localeCompare(a.last || '') || b.rdv.length - a.rdv.length)
 
@@ -497,15 +514,11 @@ function VueComptes({ data, iaId }) {
   return (
     <div className="md-crm">
       <Card style={{ padding: 12 }}>
-        <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
-          {[['mine', 'Mes comptes'], ['all', 'Tous les comptes']].map(([id, label]) => (
-            <button key={id} className="md-btn" style={scope === id ? { background: ACCENT, color: '#fff', borderColor: ACCENT } : undefined} onClick={() => setScope(id)}>{label}</button>
-          ))}
-        </div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: TITLE, textTransform: 'uppercase', letterSpacing: '0.04em', margin: '2px 2px 10px' }}>Mes comptes</div>
         <input className="md-input" placeholder="Rechercher un client ou un contact…" value={search} onChange={e => setSearch(e.target.value)} />
         <div style={{ fontSize: 11.5, color: MUTED, margin: '8px 2px' }}>{list.length} compte{list.length > 1 ? 's' : ''}</div>
         <div style={{ maxHeight: 560, overflowY: 'auto' }}>
-          {list.length === 0 && <Empty>Aucun compte trouvé{scope === 'mine' ? ' — essaie « Tous les comptes »' : ''}.</Empty>}
+          {list.length === 0 && <Empty>Aucun compte trouvé.</Empty>}
           {list.map(a => {
             const nbContacts = new Set(a.rdv.map(r => r.contact_id || norm(r.prenom) + norm(r.nom))).size
             return (
