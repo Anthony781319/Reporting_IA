@@ -866,6 +866,10 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
       }
       contactId = newContact.id
     }
+    // Contact existant sans prénom : on complète sa fiche avec le prénom saisi (sans écraser un prénom déjà renseigné)
+    if (selectedContactId && newRdv.prenom.trim()) {
+      await supabase.from('contacts').update({ prenom: newRdv.prenom.trim() }).eq('id', selectedContactId).or('prenom.is.null,prenom.eq.')
+    }
 
     // email/telephone ne concernent que le contact, pas la table rdv_details
     const { email, telephone, ...rdvFields } = newRdv
