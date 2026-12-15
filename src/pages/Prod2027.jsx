@@ -352,6 +352,7 @@ function BudgetTab() {
   }
 
   const ecartColor = (v) => (v === null || v === undefined ? TEXT_SECONDARY : v < 0 ? '#B91C1C' : v > 0 ? '#0F6E56' : TEXT_SECONDARY)
+  const ecartColorInverse = (v) => (v === null || v === undefined ? TEXT_SECONDARY : v < 0 ? '#0F6E56' : v > 0 ? '#B91C1C' : TEXT_SECONDARY)
 
   return (
     <div>
@@ -428,7 +429,7 @@ function BudgetTab() {
               <BudgetRow label="Budget ITC (avec coûts)" values={monthly.map(m => m.budgetItc)}
                 editable fige={fige} editingMois={editingCell?.champ === 'budget_itc' ? editingCell.mois : null} editValue={editValue}
                 setEditValue={setEditValue} onStartEdit={startEdit('budget_itc')} onSaveEdit={saveEdit} />
-              <BudgetRow label="Écart ITC vs Budget" values={monthly.map(m => m.ecartItc)} bold cellColor={ecartColor} />
+              <BudgetRow label="Écart ITC vs Budget" values={monthly.map(m => m.ecartItc)} bold cellColor={ecartColorInverse} />
             </tbody>
           </table>
         </div>
