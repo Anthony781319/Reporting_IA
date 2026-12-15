@@ -1,4 +1,5 @@
 @import url('https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -143,3 +144,28 @@ input:focus, select:focus {
 }
 
 button { font-family: inherit; }
+
+/* ---------------------------------------------------------------------------------------------
+   Habillage "v2" (Ma saisie, Mon dashboard, landing INFRA) : police Plus Jakarta Sans, barre du haut
+   et onglets en verre dépoli sur fond doux. Ne s'applique qu'aux écrans qui contiennent ces pages. */
+.saisie-v2, .md-root, .lp-root, .app:has(.saisie-v2), .app:has(.md-root) {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.app:has(.saisie-v2) .nav, .app:has(.md-root) .nav,
+.app:has(.saisie-v2) .tabs-wrapper, .app:has(.md-root) .tabs-wrapper {
+  background: rgba(244,245,250,0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid #ECEEF4;
+}
+.app:has(.saisie-v2) .nav-title, .app:has(.md-root) .nav-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: #0B1023; }
+.app:has(.saisie-v2) .nav-avatar, .app:has(.md-root) .nav-avatar {
+  width: 36px; height: 36px; font-size: 12px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #6D63D8, #534AB7 55%, #3B3487); box-shadow: 0 8px 16px -8px #534AB7;
+}
+.app:has(.saisie-v2) .tabs-wrapper, .app:has(.md-root) .tabs-wrapper { padding: 10px 16px; }
+.app:has(.saisie-v2) .tabs-pill, .app:has(.md-root) .tabs-pill {
+  max-width: 460px; margin: 0 auto; background: #fff; border: 1px solid #ECEEF4; border-radius: 999px; padding: 5px; box-shadow: 0 10px 24px -18px rgba(16,24,40,0.45);
+}
+.app:has(.saisie-v2) .tab-pill, .app:has(.md-root) .tab-pill { flex-direction: row; justify-content: center; gap: 8px; border-radius: 999px; padding: 10px 14px; color: #667085; }
+.app:has(.saisie-v2) .tab-pill span, .app:has(.md-root) .tab-pill span { font-size: 14px; font-weight: 700; }
+.app:has(.saisie-v2) .tab-pill .ti, .app:has(.md-root) .tab-pill .ti { font-size: 18px; }
+.app:has(.saisie-v2) .tab-pill.active, .app:has(.md-root) .tab-pill.active {
+  color: #fff; background: linear-gradient(135deg, #6D63D8, #534AB7 55%, #3B3487); box-shadow: 0 10px 20px -10px #534AB7;
+}
