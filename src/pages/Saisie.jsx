@@ -30,7 +30,7 @@ const Section = ({ title, color, bg, icon, plain, children }) => (
           <i className={`ti ${icon}`} style={{ fontSize: 16, color: lighten(color, 0.3) }} aria-hidden="true" />
         </div>
       )}
-      <div style={{ fontSize: 14, fontWeight: 700, color: lighten(color, 0.35), textTransform: 'uppercase', letterSpacing: '0.06em' }}>{title}</div>
+      <div style={{ fontSize: 15, fontWeight: 700, color: lighten(color, 0.35), textTransform: 'uppercase', letterSpacing: '0.06em' }}>{title}</div>
     </div>
     {plain ? (
       <div>{children}</div>
@@ -46,7 +46,7 @@ const Section = ({ title, color, bg, icon, plain, children }) => (
 // valeur en anthracite, libellé gris — utilisé par Gestion du Pipe et Résultats.
 const Counter = ({ label, value, onChange }) => (
   <div className="ui-counter-tile">
-    <span style={{ fontSize: 12, fontWeight: 600, color: RDV_TEXT, textAlign: 'center' }}>{label}</span>
+    <span style={{ fontSize: 13, fontWeight: 600, color: RDV_TEXT, textAlign: 'center' }}>{label}</span>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       <button className="ui-counter-btn" onClick={() => onChange(Math.max(0, value - 1))}>−</button>
       <span style={{ fontSize: 19, fontWeight: 800, minWidth: 26, textAlign: 'center', color: RDV_TITLE }}>{value}</span>
@@ -195,8 +195,8 @@ const DetailAccordion = ({ type, count, iaId, semaine, annee, onCompletionChange
         style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', background: cfg.bg, cursor: 'pointer' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontSize: 16 }}>{cfg.icon}</span>
-          <span style={{ fontSize: 13, fontWeight: 700, color: cfg.color }}>Détail {cfg.label}</span>
-          <span style={{ padding: '2px 8px', borderRadius: 20, background: cfg.fill, color: '#fff', fontSize: 11, fontWeight: 700 }}>
+          <span style={{ fontSize: 14, fontWeight: 700, color: cfg.color }}>Détail {cfg.label}</span>
+          <span style={{ padding: '2px 8px', borderRadius: 20, background: cfg.fill, color: '#fff', fontSize: 12, fontWeight: 700 }}>
             {savedCount}/{count}
           </span>
         </div>
@@ -211,16 +211,16 @@ const DetailAccordion = ({ type, count, iaId, semaine, annee, onCompletionChange
             <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', background: '#fff', border: '1px solid #EEF0F5', borderRadius: 12, marginBottom: 6 }}>
               <i className="ti ti-user" style={{ fontSize: 16, color: cfg.color, flexShrink: 0 }} aria-hidden="true" />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 500, color: TEXT_STRONG, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.nom_prenom || '—'}</div>
+                <div style={{ fontSize: 14, fontWeight: 500, color: TEXT_STRONG, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.nom_prenom || '—'}</div>
                 <div style={{ display: 'flex', gap: 10, marginTop: 3, flexWrap: 'wrap' }}>
-                  {d.client && <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 11, color: cfg.color, opacity: 0.85 }}><i className="ti ti-building" style={{ fontSize: 12 }} aria-hidden="true" />{d.client}</span>}
-                  {d.tjm && <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 11, color: cfg.color, opacity: 0.85 }}><i className="ti ti-coin" style={{ fontSize: 12 }} aria-hidden="true" />{d.tjm}</span>}
-                  {d.date_signature && <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 11, color: cfg.color, opacity: 0.85 }}><i className="ti ti-signature" style={{ fontSize: 12 }} aria-hidden="true" />Signé le {new Date(d.date_signature).toLocaleDateString('fr-FR')}</span>}
-                  {d.date && <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 11, color: cfg.color, opacity: 0.85 }}><i className="ti ti-calendar" style={{ fontSize: 12 }} aria-hidden="true" />{type === 'signature' ? 'Démarrage envisagé ' : ''}{new Date(d.date).toLocaleDateString('fr-FR')}</span>}
+                  {d.client && <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, color: cfg.color, opacity: 0.85 }}><i className="ti ti-building" style={{ fontSize: 13 }} aria-hidden="true" />{d.client}</span>}
+                  {d.tjm && <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, color: cfg.color, opacity: 0.85 }}><i className="ti ti-coin" style={{ fontSize: 13 }} aria-hidden="true" />{d.tjm}</span>}
+                  {d.date_signature && <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, color: cfg.color, opacity: 0.85 }}><i className="ti ti-signature" style={{ fontSize: 13 }} aria-hidden="true" />Signé le {new Date(d.date_signature).toLocaleDateString('fr-FR')}</span>}
+                  {d.date && <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, color: cfg.color, opacity: 0.85 }}><i className="ti ti-calendar" style={{ fontSize: 13 }} aria-hidden="true" />{type === 'signature' ? 'Démarrage envisagé ' : ''}{new Date(d.date).toLocaleDateString('fr-FR')}</span>}
                 </div>
               </div>
               <button onClick={() => removeDetail(d.id)}
-                style={{ background: '#FEF2F2', border: 'none', borderRadius: 8, padding: '5px 9px', cursor: 'pointer', color: '#D92D20', fontSize: 12, flexShrink: 0 }}>✕</button>
+                style={{ background: '#FEF2F2', border: 'none', borderRadius: 8, padding: '5px 9px', cursor: 'pointer', color: '#D92D20', fontSize: 13, flexShrink: 0 }}>✕</button>
             </div>
           ))}
 
@@ -230,10 +230,10 @@ const DetailAccordion = ({ type, count, iaId, semaine, annee, onCompletionChange
           {(details.length < count || savedId) && (
             <div style={{ background: '#fff', borderRadius: 12, padding: 14, border: `1.5px dashed ${cfg.color}55` }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: cfg.color, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: cfg.color, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                   Fiche {savedCount + 1}/{count}
                 </div>
-                <div style={{ fontSize: 10.5, fontWeight: 600, color: cfg.color, opacity: 0.85 }}>
+                <div style={{ fontSize: 11.5, fontWeight: 600, color: cfg.color, opacity: 0.85 }}>
                   {saveState === 'saving' && '⏳ Enregistrement...'}
                   {saveState === 'saved' && '✓ Enregistré'}
                   {saveState === 'error' && '⚠️ Non enregistré'}
@@ -242,27 +242,27 @@ const DetailAccordion = ({ type, count, iaId, semaine, annee, onCompletionChange
               <div style={{ display: 'grid', gridTemplateColumns: fields.length > 2 ? '1fr 1fr' : '1fr', gap: 8 }}>
                 {fields.map(f => (
                   <div key={f.key}>
-                    <label style={{ display: 'block', fontSize: 11, color: cfg.color, opacity: 0.9, marginBottom: 4, fontWeight: 500 }}>{f.label}</label>
+                    <label style={{ display: 'block', fontSize: 12, color: cfg.color, opacity: 0.9, marginBottom: 4, fontWeight: 500 }}>{f.label}</label>
                     <input type={f.type || 'text'} placeholder={f.placeholder || f.label}
                       value={form[f.key] || ''}
                       onChange={e => handleFieldChange(f.key, e.target.value)}
                       onBlur={handleFieldBlur}
-                      style={{ padding: '8px 12px', borderRadius: 8, border: `1.5px solid #EAECF0`, background: '#F9FAFB', color: TEXT_STRONG, fontSize: 13, width: '100%', boxSizing: 'border-box' }}
+                      style={{ padding: '8px 12px', borderRadius: 8, border: `1.5px solid #EAECF0`, background: '#F9FAFB', color: TEXT_STRONG, fontSize: 14, width: '100%', boxSizing: 'border-box' }}
                     />
                   </div>
                 ))}
               </div>
               {savedId && (
                 <button onClick={finishEntry}
-                  style={{ marginTop: 10, width: '100%', padding: '9px', background: cfg.fill, color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+                  style={{ marginTop: 10, width: '100%', padding: '9px', background: cfg.fill, color: '#fff', border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
                   ✓ Fiche suivante
                 </button>
               )}
-              <div style={{ marginTop: 8, fontSize: 10.5, color: cfg.color, opacity: 0.7, fontStyle: 'italic' }}>
+              <div style={{ marginTop: 8, fontSize: 11.5, color: cfg.color, opacity: 0.7, fontStyle: 'italic' }}>
                 Ce que tu remplis ici s'enregistre automatiquement, même si tu fermes la page avant d'avoir tout rempli.
               </div>
               {error && (
-                <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', color: '#B42318', fontSize: 12 }}>
+                <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', color: '#B42318', fontSize: 13 }}>
                   ⚠️ {error}
                 </div>
               )}
@@ -270,7 +270,7 @@ const DetailAccordion = ({ type, count, iaId, semaine, annee, onCompletionChange
           )}
 
           {details.length >= count && details.length > 0 && !savedId && (
-            <div style={{ textAlign: 'center', padding: '8px', fontSize: 12, color: cfg.color, fontWeight: 600 }}>
+            <div style={{ textAlign: 'center', padding: '8px', fontSize: 13, color: cfg.color, fontWeight: 600 }}>
               ✅ Tous les détails sont renseignés
             </div>
           )}
@@ -304,7 +304,7 @@ const SaisieV2Styles = () => (
       box-shadow: 0 8px 16px -8px var(--accent, #534AB7);
     }
     .saisie-v2 .rdv-section-icon i, .saisie-v2 .ui-section-icon i { color: #fff !important; font-size: 18px !important; }
-    .saisie-v2 .rdv-section-title, .saisie-v2 .ui-section-title { font-size: 17px; font-weight: 800; text-transform: none; letter-spacing: -0.015em; color: var(--sv-ink); }
+    .saisie-v2 .rdv-section-title, .saisie-v2 .ui-section-title { font-size: 19px; font-weight: 800; text-transform: none; letter-spacing: -0.015em; color: var(--sv-ink); }
 
     .saisie-v2 .rdv-add-btn, .saisie-v2 .ui-add-btn {
       border-radius: 999px; padding: 10px 18px 10px 14px;
@@ -345,6 +345,18 @@ const SaisieV2Styles = () => (
     .saisie-v2 .ui-counter-btn:hover { background: var(--accent); color: #fff; }
     .saisie-v2 .ui-counter-btn:active { transform: scale(0.92); }
     .saisie-v2 .ui-total-footer { border-top: none; padding-top: 4px; }
+    .saisie-v2 .rdv-card2-client { font-size: 15.5px; letter-spacing: -0.01em; }
+    .saisie-v2 .rdv-card2-meta, .saisie-v2 .rdv-card2-cr { font-size: 13.5px; }
+    .saisie-v2 .rdv-card2-pill { font-size: 11px; padding: 3px 9px; }
+    .saisie-v2 .rdv-stat-tile .l { font-size: 12.5px; }
+    .saisie-v2 .rdv-stat-tile { width: auto; min-width: 140px; }
+    .saisie-v2 .rdv-list-title { font-size: 14px; font-weight: 700; }
+    .saisie-v2 .rdv-empty { font-size: 14px; }
+    .saisie-v2 .rdv-add-btn, .saisie-v2 .ui-add-btn { font-size: 14px; }
+    .saisie-v2 .ui-total-label { font-size: 14px; }
+    .saisie-v2 .ui-total-value { font-size: 24px; }
+    .saisie-v2 .rdv-field-label, .saisie-v2 .ui-field-label { font-size: 13px; }
+    .saisie-v2 .rdv-input, .saisie-v2 .ui-input { font-size: 14.5px; }
     .saisie-v2 .ui-total-strip { background: linear-gradient(90deg, var(--accent-light), #ffffff); border: 1px solid var(--sv-line); border-radius: 14px; padding: 12px 16px; }
 
     .sv-hero {
@@ -354,19 +366,19 @@ const SaisieV2Styles = () => (
     }
     .sv-hero::after { content: ''; position: absolute; width: 260px; height: 260px; right: -70px; bottom: -120px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.14), rgba(255,255,255,0) 70%); }
     .sv-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; position: relative; z-index: 1; }
-    .sv-hero-hello { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
-    .sv-hero-sub { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 4px; }
-    .sv-week { appearance: none; -webkit-appearance: none; background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 9px 36px 9px 16px; font-size: 13px; font-weight: 700; cursor: pointer; backdrop-filter: blur(6px);
+    .sv-hero-hello { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+    .sv-hero-sub { font-size: 14.5px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+    .sv-week { appearance: none; -webkit-appearance: none; background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 9px 36px 9px 16px; font-size: 14px; font-weight: 700; cursor: pointer; backdrop-filter: blur(6px);
       background-image: linear-gradient(45deg, transparent 50%, #fff 50%), linear-gradient(135deg, #fff 50%, transparent 50%); background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
     .sv-week option { color: #101828; }
     .sv-hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 20px; position: relative; z-index: 1; }
     .sv-hero-stat { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 12px 14px; backdrop-filter: blur(6px); }
-    .sv-hero-stat .v { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
-    .sv-hero-stat .l { font-size: 12px; color: rgba(255,255,255,0.72); margin-top: 3px; font-weight: 600; }
+    .sv-hero-stat .v { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+    .sv-hero-stat .l { font-size: 13px; color: rgba(255,255,255,0.72); margin-top: 3px; font-weight: 600; }
     @media (max-width: 640px) { .sv-hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sv-hero-hello { font-size: 20px; } }
 
     .sv-savebar { position: sticky; bottom: 14px; z-index: 30; margin-top: 8px; padding: 10px; border-radius: 20px; background: rgba(255,255,255,0.78); border: 1px solid var(--sv-line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 18px 40px -18px rgba(16,24,40,0.35); }
-    .sv-save-btn { width: 100%; height: 50px; border: none; border-radius: 14px; color: #fff; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer;
+    .sv-save-btn { width: 100%; height: 52px; border: none; border-radius: 14px; color: #fff; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer;
       background: linear-gradient(135deg, #534AB7 0%, #6D28D9 100%); box-shadow: 0 12px 24px -12px #534AB7; transition: transform .1s ease, filter .15s ease, background .3s ease; }
     .sv-save-btn:hover:not(:disabled) { filter: brightness(1.06); }
     .sv-save-btn:active:not(:disabled) { transform: scale(0.99); }
@@ -450,8 +462,8 @@ const RdvRecentList = ({ list, onRemove }) => {
   if (list.length === 0) {
     return (
       <div className="rdv-empty">
-        <div style={{ fontSize: 13, fontWeight: 600, color: RDV_TEXT }}>Aucun rendez-vous enregistré cette semaine</div>
-        <div style={{ fontSize: 12, marginTop: 2 }}>Ajoutez votre premier rendez-vous ci-dessus.</div>
+        <div style={{ fontSize: 14, fontWeight: 600, color: RDV_TEXT }}>Aucun rendez-vous enregistré cette semaine</div>
+        <div style={{ fontSize: 13, marginTop: 2 }}>Ajoutez votre premier rendez-vous ci-dessus.</div>
       </div>
     )
   }
@@ -566,8 +578,8 @@ function RdvProgrammesPanel({ iaId }) {
       <div className="rdv-list-title">RDV programmés{loaded ? ` (${list.length})` : ''}</div>
       {loaded && list.length === 0 && (
         <div className="rdv-empty">
-          <div style={{ fontSize: 13, fontWeight: 600, color: RDV_TEXT }}>Aucun RDV programmé sur les 2 prochaines semaines</div>
-          <div style={{ fontSize: 12, marginTop: 2 }}>Ajoutez votre premier RDV ci-dessus.</div>
+          <div style={{ fontSize: 14, fontWeight: 600, color: RDV_TEXT }}>Aucun RDV programmé sur les 2 prochaines semaines</div>
+          <div style={{ fontSize: 13, marginTop: 2 }}>Ajoutez votre premier RDV ci-dessus.</div>
         </div>
       )}
       {list.map(r => {
@@ -661,7 +673,7 @@ function RdvProgrammesPanel({ iaId }) {
               </button>
             </div>
             {error && (
-              <div style={{ marginTop: 10, padding: '8px 10px', borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: 12 }}>
+              <div style={{ marginTop: 10, padding: '8px 10px', borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: 13 }}>
                 ⚠️ {error}
               </div>
             )}
@@ -701,10 +713,10 @@ const P1EntryCard = ({ p, onRemove }) => {
       <div style={{ borderRadius: 12, overflow: 'hidden', border: `1.5px solid ${P1_COLOR}`, marginBottom: 8 }}>
         <div style={{ background: P1_COLOR, padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-            <span style={{ fontSize: 14 }}>🎯</span>
-            <span style={{ fontSize: 13, fontWeight: 600, color: '#fff' }}>{p.description}</span>
+            <span style={{ fontSize: 15 }}>🎯</span>
+            <span style={{ fontSize: 14, fontWeight: 600, color: '#fff' }}>{p.description}</span>
           </div>
-          {onRemove && <button onClick={onRemove} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.75)', fontSize: 14, lineHeight: 1, padding: 0, flexShrink: 0 }}>✕</button>}
+          {onRemove && <button onClick={onRemove} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.75)', fontSize: 15, lineHeight: 1, padding: 0, flexShrink: 0 }}>✕</button>}
         </div>
       </div>
     )
@@ -720,17 +732,17 @@ const P1EntryCard = ({ p, onRemove }) => {
     <div style={{ borderRadius: 12, overflow: 'hidden', border: `1.5px solid ${P1_COLOR}`, marginBottom: 8, background: '#fff' }}>
       <div style={{ padding: '12px 14px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 14, fontWeight: 700, color: '#26215C' }}>{p.profil}</div>
-          {p.client && <div style={{ fontSize: 12, color: P1_COLOR, fontWeight: 600, marginTop: 2 }}>🏢 {p.client}</div>}
+          <div style={{ fontSize: 15, fontWeight: 700, color: '#26215C' }}>{p.profil}</div>
+          {p.client && <div style={{ fontSize: 13, color: P1_COLOR, fontWeight: 600, marginTop: 2 }}>🏢 {p.client}</div>}
         </div>
-        {onRemove && <button onClick={onRemove} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#98A2B3', fontSize: 14, lineHeight: 1, padding: 0, flexShrink: 0 }}>✕</button>}
+        {onRemove && <button onClick={onRemove} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#98A2B3', fontSize: 15, lineHeight: 1, padding: 0, flexShrink: 0 }}>✕</button>}
       </div>
       {tiles.length > 0 && (
         <div style={{ padding: '0 14px 12px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
           {tiles.map(([label, value]) => (
             <div key={label} style={{ background: P1_ACCENT_LIGHT, borderRadius: 8, padding: '7px 10px', gridColumn: label.includes('Technologies') ? 'span 2' : undefined }}>
-              <div style={{ fontSize: 10, color: '#7F77DD', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</div>
-              <div style={{ fontSize: 12, fontWeight: 700, color: '#3C3489', marginTop: 2 }}>{value}</div>
+              <div style={{ fontSize: 11, color: '#7F77DD', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: '#3C3489', marginTop: 2 }}>{value}</div>
             </div>
           ))}
         </div>
@@ -787,15 +799,15 @@ function MesDecisions({ iaId }) {
           {decisions.map(d => (
             <div key={d.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '10px 12px', background: DECISIONS_ACCENT_LIGHT, borderRadius: 10 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 500 }}>
-                  {d.type === 'collective' && <span style={{ fontSize: 11, fontWeight: 700, color: DECISIONS_COLOR, marginRight: 6 }}>👥 ÉQUIPE</span>}
+                <div style={{ fontSize: 14, fontWeight: 500 }}>
+                  {d.type === 'collective' && <span style={{ fontSize: 12, fontWeight: 700, color: DECISIONS_COLOR, marginRight: 6 }}>👥 ÉQUIPE</span>}
                   {d.texte}
                 </div>
-                <div style={{ fontSize: 11, color: 'var(--color-text-secondary)', marginTop: 2 }}>Semaine {d.semaine} — {d.annee}</div>
+                <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginTop: 2 }}>Semaine {d.semaine} — {d.annee}</div>
               </div>
               <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-                <button disabled={updatingId === d.id} onClick={() => updateStatut(d.id, 'fait')} style={{ fontSize: 12, fontWeight: 600, padding: '6px 10px', borderRadius: 8, border: 'none', background: '#DCFCE7', color: '#15803D', cursor: 'pointer' }}>✅ Fait</button>
-                <button disabled={updatingId === d.id} onClick={() => updateStatut(d.id, 'pas_fait')} style={{ fontSize: 12, fontWeight: 600, padding: '6px 10px', borderRadius: 8, border: 'none', background: '#FEE2E2', color: '#B91C1C', cursor: 'pointer' }}>❌ Pas fait</button>
+                <button disabled={updatingId === d.id} onClick={() => updateStatut(d.id, 'fait')} style={{ fontSize: 13, fontWeight: 600, padding: '6px 10px', borderRadius: 8, border: 'none', background: '#DCFCE7', color: '#15803D', cursor: 'pointer' }}>✅ Fait</button>
+                <button disabled={updatingId === d.id} onClick={() => updateStatut(d.id, 'pas_fait')} style={{ fontSize: 13, fontWeight: 600, padding: '6px 10px', borderRadius: 8, border: 'none', background: '#FEE2E2', color: '#B91C1C', cursor: 'pointer' }}>❌ Pas fait</button>
               </div>
             </div>
           ))}
@@ -1093,7 +1105,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
   }
 
   if (!iaId) return (
-    <div style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--color-text-secondary)', fontSize: 14 }}>
+    <div style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--color-text-secondary)', fontSize: 15 }}>
       Va dans l'onglet <strong>Admin</strong> et selectionne ton nom pour commencer.
     </div>
   )
@@ -1129,7 +1141,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
             <div className="rdv-panel" style={{ '--accent': RDV_COLOR }}>
               <div className="rdv-section-header" style={{ justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div className="rdv-section-icon"><i className="ti ti-calendar-event" style={{ fontSize: 13, color: RDV_COLOR }} aria-hidden="true" /></div>
+                  <div className="rdv-section-icon"><i className="ti ti-calendar-event" style={{ fontSize: 14, color: RDV_COLOR }} aria-hidden="true" /></div>
                   <div className="rdv-section-title">RDV Commerciaux</div>
                 </div>
                 <button className="rdv-add-btn" onClick={() => setAddRdvOpen(true)}>
@@ -1204,16 +1216,16 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                       <input className="rdv-input" data-rdv-step-first="3" type="text" placeholder="Nom" value={newRdv.nom} autoComplete="off" onKeyDown={rdvValidateKey}
                         onChange={e => { setNewRdv(r => ({ ...r, nom: e.target.value })); setSelectedContactId(null); setPendingContact(null) }} />
                       {selectedContactId && (
-                        <div style={{ fontSize: 10.5, color: '#0F6E56', marginTop: 5, fontWeight: 600 }}>✓ Contact déjà connu, historique lié</div>
+                        <div style={{ fontSize: 11.5, color: '#0F6E56', marginTop: 5, fontWeight: 600 }}>✓ Contact déjà connu, historique lié</div>
                       )}
                       {!selectedContactId && pendingContact && (
-                        <div style={{ marginTop: 6, padding: '10px 12px', borderRadius: 8, background: '#FFF7ED', border: '1px solid #FDBA74', fontSize: 12, color: '#7C2D12' }}>
+                        <div style={{ marginTop: 6, padding: '10px 12px', borderRadius: 8, background: '#FFF7ED', border: '1px solid #FDBA74', fontSize: 13, color: '#7C2D12' }}>
                           <div style={{ fontWeight: 600, marginBottom: 6 }}>
                             {[pendingContact.prenom, pendingContact.nom].filter(Boolean).join(' ')} a été vu chez {pendingContact.clients.join(', ')}, tu saisis un RDV chez {newRdv.client.trim()}. C'est la même personne ?
                           </div>
                           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                            <button type="button" onClick={() => { applyContact(pendingContact); requestRdvAdvance(true) }} style={{ fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 6, border: '1px solid #FDBA74', background: '#fff', color: '#7C2D12', cursor: 'pointer' }}>Oui, il a changé de société</button>
-                            <button type="button" onClick={() => { setPendingContact(null); setContactSuggestions([]) }} style={{ fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 6, border: 'none', background: '#0F6E56', color: '#fff', cursor: 'pointer' }}>Non, nouveau contact</button>
+                            <button type="button" onClick={() => { applyContact(pendingContact); requestRdvAdvance(true) }} style={{ fontSize: 13, fontWeight: 600, padding: '5px 10px', borderRadius: 6, border: '1px solid #FDBA74', background: '#fff', color: '#7C2D12', cursor: 'pointer' }}>Oui, il a changé de société</button>
+                            <button type="button" onClick={() => { setPendingContact(null); setContactSuggestions([]) }} style={{ fontSize: 13, fontWeight: 600, padding: '5px 10px', borderRadius: 6, border: 'none', background: '#0F6E56', color: '#fff', cursor: 'pointer' }}>Non, nouveau contact</button>
                           </div>
                         </div>
                       )}
@@ -1225,7 +1237,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                                 {[c.prenom, (c.nom || '').toUpperCase()].filter(Boolean).join(' ')}{c.lastClient ? ' · ' + c.lastClient.trim() : ''}
                               </div>
                               {c.lastClient && (
-                                <div style={{ fontSize: 11, color: c.memeClient ? '#9CA3AF' : '#B45309', marginTop: 2 }}>
+                                <div style={{ fontSize: 12, color: c.memeClient ? '#9CA3AF' : '#B45309', marginTop: 2 }}>
                                   {c.memeClient ? 'déjà vu' : '⚠ autre client — vu'} chez {c.clients.join(', ')}{c.lastDate ? ' (dernier RDV le ' + new Date(c.lastDate).toLocaleDateString('fr-FR') + ')' : ''}
                                 </div>
                               )}
@@ -1260,7 +1272,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                       </div>
                     </div>
                     {needsContactInfo && newRdv.nom.trim() && (
-                      <div style={{ fontSize: 11.5, color: '#B45309', fontWeight: 600, marginTop: 10 }}>
+                      <div style={{ fontSize: 12.5, color: '#B45309', fontWeight: 600, marginTop: 10 }}>
                         ⚠️ Renseigne au moins un email ou un téléphone pour ce nouveau contact.
                       </div>
                     )}
@@ -1281,7 +1293,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                   </div>
                   </div>)}
                   {errorRdv && (
-                    <div style={{ marginTop: 10, padding: '8px 10px', borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: 12 }}>
+                    <div style={{ marginTop: 10, padding: '8px 10px', borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: 13 }}>
                       ⚠️ {errorRdv}
                     </div>
                   )}
@@ -1307,7 +1319,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                 <button className="ui-add-btn" onClick={() => setAddP1Open(true)}><i className="ti ti-plus" aria-hidden="true" /> Ajouter un P1</button>
               } />
               {p1List.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '14px 8px', color: '#344054', fontSize: 12.5 }}>Aucun P1 saisi pour cette semaine.</div>
+                <div style={{ textAlign: 'center', padding: '14px 8px', color: '#344054', fontSize: 13.5 }}>Aucun P1 saisi pour cette semaine.</div>
               ) : p1List.map(p => <P1EntryCard key={p.id} p={p} onRemove={() => removeP1(p.id)} />)}
             </PremiumPanel>
 
@@ -1378,7 +1390,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                     </button>
                   </div>
                   {errorP1 && (
-                    <div style={{ marginTop: 10, padding: '8px 10px', borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: 12 }}>
+                    <div style={{ marginTop: 10, padding: '8px 10px', borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: 13 }}>
                       ⚠️ {errorP1}
                     </div>
                   )}
@@ -1420,7 +1432,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
           </div>
 
           {saveBlockedMsg && (
-            <div style={{ marginBottom: 10, padding: '10px 12px', borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', color: '#B42318', fontSize: 12.5, fontWeight: 600 }}>
+            <div style={{ marginBottom: 10, padding: '10px 12px', borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', color: '#B42318', fontSize: 13.5, fontWeight: 600 }}>
               ⚠️ {saveBlockedMsg}
             </div>
           )}
