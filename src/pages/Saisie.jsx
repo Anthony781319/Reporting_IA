@@ -759,7 +759,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
   const totalPipe = form.besoins_sans_solution + form.attente_retour_prez + form.attente_retour
   // Pour un nouveau contact (pas encore rattaché), on exige au moins un email ou un téléphone
   const needsContactInfo = !selectedContactId && !newRdv.email.trim() && !newRdv.telephone.trim()
-  const rdvComplete = newRdv.client.trim() && newRdv.nom.trim() && newRdv.date_meeting && newRdv.objet_meeting && newRdv.compte_rendu.trim() && !needsContactInfo
+  const rdvComplete = newRdv.client.trim() && newRdv.nom.trim() && newRdv.prenom.trim() && newRdv.date_meeting && newRdv.objet_meeting && newRdv.compte_rendu.trim() && !needsContactInfo
 
   // Débloque la largeur du conteneur global (par défaut limité à 480px, pensé pour mobile)
   useEffect(() => {
@@ -1025,7 +1025,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                       )}
                     </div>
                     <div className="rdv-field">
-                      <label className="rdv-field-label">Prénom</label>
+                      <label className="rdv-field-label">Prénom *</label>
                       <input className="rdv-input" type="text" placeholder="Prénom" value={newRdv.prenom} onChange={e => setNewRdv(r => ({ ...r, prenom: e.target.value }))} />
                     </div>
                     <div className="rdv-field">
@@ -1056,7 +1056,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                     )}
                   </div>
 
-                  <label className="rdv-field-label">Compte rendu du RDV</label>
+                  <label className="rdv-field-label">Compte rendu du RDV *</label>
                   <textarea className="rdv-input" placeholder="Résumé rapide du rendez-vous, besoin identifié, prochaine étape…" value={newRdv.compte_rendu} onChange={e => setNewRdv(r => ({ ...r, compte_rendu: e.target.value }))} rows={3} />
 
                   <div className="rdv-cta-row">
