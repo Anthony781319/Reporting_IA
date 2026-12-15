@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../supabase'
 import { PremiumStyles, PremiumPanel, PremiumSectionHeader } from '../styles/PremiumUI'
+import { SaisieV2Styles } from './Saisie'
 
 const currentWeek = () => {
   const now = new Date()
@@ -207,27 +208,36 @@ export default function SaisieCR({ crNom, entite }) {
   const sigOk  = sigList.length === nbSignatures
 
   return (
-    <div style={{ padding: '24px 16px' }}>
+    <div className="saisie-v2" style={{ padding: '16px', maxWidth: 1240, margin: '0 auto' }}>
       <PremiumStyles />
+      <SaisieV2Styles />
 
       {toast && (
-        <div style={{ position: 'fixed', top: 20, right: 20, background: '#1a1a2e', color: '#fff', padding: '10px 18px', borderRadius: 10, fontSize: 13, zIndex: 999 }}>
+        <div style={{ position: 'fixed', top: 20, right: 20, background: '#1a1a2e', color: '#fff', padding: '10px 18px', borderRadius: 10, fontSize: 14, zIndex: 999 }}>
           {toast}
         </div>
       )}
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 }}>
-        <div>
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>👋 Bonjour {crNom}</h2>
-          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--color-text-secondary)' }}>{annee}</p>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button onClick={() => setSemaine(s => Math.max(1, s - 1))} style={btnNav}>←</button>
-          <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>Semaine {semaine}</div>
-            {semaine === semaineActuelle && <div style={{ fontSize: 10, color: '#534AB7', fontWeight: 500 }}>Semaine actuelle</div>}
+      <div className="sv-hero">
+        <div className="sv-hero-top">
+          <div>
+            <div className="sv-hero-hello">Bonjour {crNom} 👋</div>
+            <div className="sv-hero-sub">Ta semaine recrutement en un coup d'œil · {annee}</div>
           </div>
-          <button onClick={() => setSemaine(s => Math.min(52, s + 1))} style={btnNav}>→</button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <button onClick={() => setSemaine(s => Math.max(1, s - 1))} style={heroNav}>←</button>
+            <div style={{ textAlign: 'center', minWidth: 120 }}>
+              <div style={{ fontSize: 17, fontWeight: 800, letterSpacing: '-0.01em' }}>Semaine {semaine}</div>
+              {semaine === semaineActuelle && <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)', fontWeight: 600 }}>Semaine actuelle</div>}
+            </div>
+            <button onClick={() => setSemaine(s => Math.min(52, s + 1))} style={heroNav}>→</button>
+          </div>
+        </div>
+        <div className="sv-hero-stats">
+          <div className="sv-hero-stat"><div className="v">{nbEntretiens}</div><div className="l">Entretiens réalisés</div></div>
+          <div className="sv-hero-stat"><div className="v">{nbCvEnvoyes}</div><div className="l">CV envoyés</div></div>
+          <div className="sv-hero-stat"><div className="v">{nbPresentations}</div><div className="l">Présentations</div></div>
+          <div className="sv-hero-stat"><div className="v">{nbSignatures}</div><div className="l">Signatures</div></div>
         </div>
       </div>
 
@@ -248,7 +258,7 @@ export default function SaisieCR({ crNom, entite }) {
 
           <div className="rdv-stat-row">
             <div className="ui-counter-tile" style={{ width: 128, minHeight: 60, boxSizing: 'border-box' }}>
-              <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-text-secondary)' }}>Entretiens réalisés</span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)' }}>Entretiens réalisés</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <button className="ui-counter-btn" onClick={() => setNbEntretiens(Math.max(0, nbEntretiens - 1))}>−</button>
                 <span style={{ fontSize: 16, fontWeight: 800, minWidth: 20, textAlign: 'center' }}>{nbEntretiens}</span>
@@ -270,8 +280,8 @@ export default function SaisieCR({ crNom, entite }) {
           <div className="rdv-list-title">Détail des entretiens{rdvList.length > 0 ? ` (${rdvList.length})` : ''}</div>
           {rdvList.length === 0 ? (
             <div className="rdv-empty">
-              <div style={{ fontSize: 13, fontWeight: 600 }}>Aucun entretien détaillé cette semaine</div>
-              <div style={{ fontSize: 12, marginTop: 2 }}>Ajoutez le premier via le bouton ci-dessus.</div>
+              <div style={{ fontSize: 14, fontWeight: 600 }}>Aucun entretien détaillé cette semaine</div>
+              <div style={{ fontSize: 13, marginTop: 2 }}>Ajoutez le premier via le bouton ci-dessus.</div>
             </div>
           ) : rdvList.map(r => (
             <div key={r.id} className="rdv-card2">
@@ -313,7 +323,7 @@ export default function SaisieCR({ crNom, entite }) {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
                   <input type="checkbox" id="valide" checked={rdvForm.valide} onChange={e => setRdvForm({ ...rdvForm, valide: e.target.checked })} />
-                  <label htmlFor="valide" style={{ fontSize: 13 }}>Candidat validé</label>
+                  <label htmlFor="valide" style={{ fontSize: 14 }}>Candidat validé</label>
                 </div>
 
                 <div className="ui-cta-row">
@@ -337,7 +347,7 @@ export default function SaisieCR({ crNom, entite }) {
 
           <div className="rdv-stat-row">
             <div className="ui-counter-tile" style={{ width: 128, minHeight: 60, boxSizing: 'border-box' }}>
-              <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-text-secondary)' }}>CV envoyés</span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)' }}>CV envoyés</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <button className="ui-counter-btn" onClick={() => setNbCvEnvoyes(Math.max(0, nbCvEnvoyes - 1))}>−</button>
                 <span style={{ fontSize: 16, fontWeight: 800, minWidth: 20, textAlign: 'center' }}>{nbCvEnvoyes}</span>
@@ -355,8 +365,8 @@ export default function SaisieCR({ crNom, entite }) {
           <div className="rdv-list-title">Détail des CV{cvList.length > 0 ? ` (${cvList.length})` : ''}</div>
           {cvList.length === 0 ? (
             <div className="rdv-empty">
-              <div style={{ fontSize: 13, fontWeight: 600 }}>Aucun CV détaillé cette semaine</div>
-              <div style={{ fontSize: 12, marginTop: 2 }}>Ajoutez le premier via le bouton ci-dessus.</div>
+              <div style={{ fontSize: 14, fontWeight: 600 }}>Aucun CV détaillé cette semaine</div>
+              <div style={{ fontSize: 13, marginTop: 2 }}>Ajoutez le premier via le bouton ci-dessus.</div>
             </div>
           ) : cvList.map(c => (
             <div key={c.id} className="rdv-card2">
@@ -454,7 +464,7 @@ export default function SaisieCR({ crNom, entite }) {
 
           <div className="rdv-stat-row">
             <div className="ui-counter-tile" style={{ width: 128, minHeight: 60, boxSizing: 'border-box' }}>
-              <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-text-secondary)' }}>Présentations</span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)' }}>Présentations</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <button className="ui-counter-btn" onClick={() => setNbPresentations(Math.max(0, nbPresentations - 1))}>−</button>
                 <span style={{ fontSize: 16, fontWeight: 800, minWidth: 20, textAlign: 'center' }}>{nbPresentations}</span>
@@ -472,8 +482,8 @@ export default function SaisieCR({ crNom, entite }) {
           <div className="rdv-list-title">Détail des présentations{presList.length > 0 ? ` (${presList.length})` : ''}</div>
           {presList.length === 0 ? (
             <div className="rdv-empty">
-              <div style={{ fontSize: 13, fontWeight: 600 }}>Aucune présentation détaillée cette semaine</div>
-              <div style={{ fontSize: 12, marginTop: 2 }}>Ajoutez la première via le bouton ci-dessus.</div>
+              <div style={{ fontSize: 14, fontWeight: 600 }}>Aucune présentation détaillée cette semaine</div>
+              <div style={{ fontSize: 13, marginTop: 2 }}>Ajoutez la première via le bouton ci-dessus.</div>
             </div>
           ) : presList.map(p => (
             <div key={p.id} className="rdv-card2">
@@ -553,7 +563,7 @@ export default function SaisieCR({ crNom, entite }) {
 
           <div className="rdv-stat-row">
             <div className="ui-counter-tile" style={{ width: 128, minHeight: 60, boxSizing: 'border-box' }}>
-              <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-text-secondary)' }}>Signatures</span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)' }}>Signatures</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <button className="ui-counter-btn" onClick={() => setNbSignatures(Math.max(0, nbSignatures - 1))}>−</button>
                 <span style={{ fontSize: 16, fontWeight: 800, minWidth: 20, textAlign: 'center' }}>{nbSignatures}</span>
@@ -571,8 +581,8 @@ export default function SaisieCR({ crNom, entite }) {
           <div className="rdv-list-title">Détail des signatures{sigList.length > 0 ? ` (${sigList.length})` : ''}</div>
           {sigList.length === 0 ? (
             <div className="rdv-empty">
-              <div style={{ fontSize: 13, fontWeight: 600 }}>Aucune signature détaillée cette semaine</div>
-              <div style={{ fontSize: 12, marginTop: 2 }}>Ajoutez la première via le bouton ci-dessus.</div>
+              <div style={{ fontSize: 14, fontWeight: 600 }}>Aucune signature détaillée cette semaine</div>
+              <div style={{ fontSize: 13, marginTop: 2 }}>Ajoutez la première via le bouton ci-dessus.</div>
             </div>
           ) : sigList.map(s => (
             <div key={s.id} className="rdv-card2">
@@ -632,5 +642,6 @@ export default function SaisieCR({ crNom, entite }) {
   )
 }
 
-const warningBox = { background: '#FEF3C7', color: '#92400E', borderRadius: 8, padding: '10px 14px', fontSize: 12, marginBottom: 16, fontWeight: 500 }
-const btnNav = { padding: '8px 14px', background: 'var(--color-background-secondary)', border: '1px solid var(--color-border-tertiary)', borderRadius: 10, cursor: 'pointer', fontSize: 14 }
+const warningBox = { background: '#FEF3C7', color: '#92400E', borderRadius: 8, padding: '10px 14px', fontSize: 13, marginBottom: 16, fontWeight: 500 }
+const heroNav = { width: 40, height: 40, borderRadius: 999, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.12)', color: '#fff', fontSize: 17, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }
+const btnNav = { padding: '8px 14px', background: 'var(--color-background-secondary)', border: '1px solid var(--color-border-tertiary)', borderRadius: 10, cursor: 'pointer', fontSize: 15 }
