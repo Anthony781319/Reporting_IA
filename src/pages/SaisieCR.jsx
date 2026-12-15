@@ -62,7 +62,16 @@ export default function SaisieCR({ crNom, entite }) {
     })
   }, [])
 
+  // Garde-fou anti-écrasement : la sauvegarde automatique ne doit écrire QUE les compteurs de la semaine
+  // effectivement chargée. Sans ça, au changement de semaine, l'auto-save partait avec les compteurs de
+  // la semaine précédente (encore à l'écran) et les écrivait dans la nouvelle semaine : toutes les
+  // semaines finissaient avec les mêmes valeurs (ou à 0 en revenant depuis une semaine vide).
+  const weekKey = `${crNom}|${semaine}|${annee}`
+  const [loadedKey, setLoadedKey] = useState(null)
+
   useEffect(() => {
+    let cancelled = false
+    setLoadedKey(null)
     const load = async () => {
       setRdvList([]); setPresList([]); setSigList([]); setCvList([])
       setAddRdvOpen(false); setAddPresOpen(false); setAddSigOpen(false); setAddCvOpen(false)
@@ -74,6 +83,7 @@ export default function SaisieCR({ crNom, entite }) {
         supabase.from('cr_signatures').select('*').eq('cr_nom', crNom).eq('semaine', semaine).eq('annee', annee),
         supabase.from('cr_cv_proposes').select('*').eq('cr_nom', crNom).eq('semaine', semaine).eq('annee', annee),
       ])
+      if (cancelled) return
       if (rep) {
         setNbEntretiens(rep.nb_entretiens || 0)
         setNbCvEnvoyes(rep.nb_cv_envoyes || 0)
@@ -86,12 +96,15 @@ export default function SaisieCR({ crNom, entite }) {
       if (pres) setPresList(pres)
       if (sig) setSigList(sig)
       if (cv) setCvList(cv)
+      setLoadedKey(`${crNom}|${semaine}|${annee}`)
     }
     load()
+    return () => { cancelled = true }
   }, [crNom, semaine, annee])
 
   // Sauvegarde automatique du reporting global chaque fois que les compteurs ou candidats validés changent
   useEffect(() => {
+    if (loadedKey !== weekKey) return
     const save = async () => {
       await supabase.from('cr_reporting').upsert({
         cr_nom: crNom, semaine, annee,
@@ -103,7 +116,7 @@ export default function SaisieCR({ crNom, entite }) {
       }, { onConflict: 'cr_nom,semaine,annee' })
     }
     save()
-  }, [nbEntretiens, nbCandidatsValides, nbCvEnvoyes, nbPresentations, nbSignatures, crNom, semaine, annee])
+  }, [nbEntretiens, nbCandidatsValides, nbCvEnvoyes, nbPresentations, nbSignatures, loadedKey]) // eslint-disable-line
 
   // Les fenêtres d'ajout ne se ferment plus toutes seules après un enregistrement réussi (seul le ✕ ou
   // un clic sur le fond les ferme) — même principe que RDV Commerciaux/programmés côté Commerce, pour
