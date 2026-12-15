@@ -285,7 +285,7 @@ const DetailAccordion = ({ type, count, iaId, semaine, annee, onCompletionChange
 // couleur de la section, pastilles d'icône en dégradé, tuile héro colorée, compteurs façon "stepper"
 // et barre d'enregistrement collante en verre dépoli. Tout est scopé sous .saisie-v2 : l'espace
 // Recrutement (SaisieCR.jsx), qui partage PremiumStyles, n'est pas touché.
-const SaisieV2Styles = () => (
+export const SaisieV2Styles = () => (
   <style>{`
     .saisie-v2 { --sv-ink: #0B1023; --sv-muted: #667085; --sv-line: #ECEEF4; }
     body:has(.saisie-v2), .app:has(.saisie-v2) { background: #F4F5FA; }
