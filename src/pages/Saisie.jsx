@@ -19,7 +19,7 @@ const lighten = (hex, amt) => {
   return `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`
 }
 
-const TEXT_STRONG = '#F5F4F8'
+const TEXT_STRONG = '#101828'
 const TEXT_MUTED = '#ACA9BA'
 
 const Section = ({ title, color, bg, icon, plain, children }) => (
@@ -75,10 +75,10 @@ const DETAIL_FIELDS = {
 
 // color = teinte claire (texte/icônes sur fond sombre), fill = teinte saturée (pastilles pleines + texte blanc), bg = fond sombre de la ligne/du header
 const DETAIL_CONFIG = {
-  signature:    { label: 'Signatures',       color: '#F472A8', fill: '#9D174D', bg: '#2A1520', icon: '✍️' },
-  presentation: { label: 'Présentations',    color: '#7CA8F0', fill: '#1E40AF', bg: '#141F35', icon: '📋' },
-  demarrage:    { label: 'Démarrages',       color: '#4ED8A8', fill: '#065F46', bg: '#0F241D', icon: '🚀' },
-  fin_mission:  { label: 'Fins de mission',  color: '#F0B860', fill: '#92400E', bg: '#2A1D10', icon: '🏁' },
+  signature:    { label: 'Signatures',       color: '#BE185D', fill: '#BE185D', bg: '#FDF2F8', icon: '✍️' },
+  presentation: { label: 'Présentations',    color: '#1D4ED8', fill: '#1D4ED8', bg: '#EFF6FF', icon: '📋' },
+  demarrage:    { label: 'Démarrages',       color: '#047857', fill: '#047857', bg: '#ECFDF5', icon: '🚀' },
+  fin_mission:  { label: 'Fins de mission',  color: '#B45309', fill: '#B45309', bg: '#FFFBEB', icon: '🏁' },
 }
 
 const DetailAccordion = ({ type, count, iaId, semaine, annee, onCompletionChange }) => {
@@ -189,7 +189,7 @@ const DetailAccordion = ({ type, count, iaId, semaine, annee, onCompletionChange
   if (count === 0) return null
 
   return (
-    <div style={{ marginTop: 10, borderRadius: 12, overflow: 'hidden', border: `1.5px solid ${cfg.color}50` }}>
+    <div style={{ marginTop: 12, borderRadius: 18, overflow: 'hidden', border: `1px solid ${cfg.color}30`, boxShadow: '0 1px 2px rgba(16,24,40,0.04), 0 12px 32px -14px rgba(16,24,40,0.12)' }}>
       {/* Header accordion */}
       <div onClick={() => setOpen(o => !o)}
         style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', background: cfg.bg, cursor: 'pointer' }}>
@@ -208,7 +208,7 @@ const DetailAccordion = ({ type, count, iaId, semaine, annee, onCompletionChange
 
           {/* Liste des détails existants */}
           {details.map(d => (
-            <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', background: 'rgba(255,255,255,0.05)', borderRadius: 10, marginBottom: 6 }}>
+            <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', background: '#fff', border: '1px solid #EEF0F5', borderRadius: 12, marginBottom: 6 }}>
               <i className="ti ti-user" style={{ fontSize: 16, color: cfg.color, flexShrink: 0 }} aria-hidden="true" />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: 500, color: TEXT_STRONG, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.nom_prenom || '—'}</div>
@@ -220,7 +220,7 @@ const DetailAccordion = ({ type, count, iaId, semaine, annee, onCompletionChange
                 </div>
               </div>
               <button onClick={() => removeDetail(d.id)}
-                style={{ background: 'rgba(248,113,113,0.15)', border: 'none', borderRadius: 6, padding: '4px 8px', cursor: 'pointer', color: '#F87171', fontSize: 12, flexShrink: 0 }}>✕</button>
+                style={{ background: '#FEF2F2', border: 'none', borderRadius: 8, padding: '5px 9px', cursor: 'pointer', color: '#D92D20', fontSize: 12, flexShrink: 0 }}>✕</button>
             </div>
           ))}
 
@@ -228,7 +228,7 @@ const DetailAccordion = ({ type, count, iaId, semaine, annee, onCompletionChange
               Reste affiché tant qu'une fiche est en cours de saisie (savedId), même si le total est déjà
               atteint côté "nom + client", pour laisser remplir les champs optionnels (TJM, dates...). */}
           {(details.length < count || savedId) && (
-            <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: 10, padding: 12, border: `1px dashed ${cfg.color}50` }}>
+            <div style={{ background: '#fff', borderRadius: 12, padding: 14, border: `1.5px dashed ${cfg.color}55` }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                 <div style={{ fontSize: 11, fontWeight: 700, color: cfg.color, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                   Fiche {savedCount + 1}/{count}
@@ -247,7 +247,7 @@ const DetailAccordion = ({ type, count, iaId, semaine, annee, onCompletionChange
                       value={form[f.key] || ''}
                       onChange={e => handleFieldChange(f.key, e.target.value)}
                       onBlur={handleFieldBlur}
-                      style={{ padding: '8px 12px', borderRadius: 8, border: `1px solid ${cfg.color}40`, background: 'rgba(255,255,255,0.06)', color: TEXT_STRONG, fontSize: 13, width: '100%', boxSizing: 'border-box' }}
+                      style={{ padding: '8px 12px', borderRadius: 8, border: `1.5px solid #EAECF0`, background: '#F9FAFB', color: TEXT_STRONG, fontSize: 13, width: '100%', boxSizing: 'border-box' }}
                     />
                   </div>
                 ))}
@@ -262,7 +262,7 @@ const DetailAccordion = ({ type, count, iaId, semaine, annee, onCompletionChange
                 Ce que tu remplis ici s'enregistre automatiquement, même si tu fermes la page avant d'avoir tout rempli.
               </div>
               {error && (
-                <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 8, background: 'rgba(220,38,38,0.15)', border: '1px solid rgba(248,113,113,0.4)', color: '#FCA5A5', fontSize: 12 }}>
+                <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', color: '#B42318', fontSize: 12 }}>
                   ⚠️ {error}
                 </div>
               )}
@@ -279,6 +279,100 @@ const DetailAccordion = ({ type, count, iaId, semaine, annee, onCompletionChange
     </div>
   )
 }
+
+// ---------------------------------------------------------------------------------------------
+// Habillage "v2" de Ma saisie : cartes blanches flottantes sur fond doux, liseré dégradé de la
+// couleur de la section, pastilles d'icône en dégradé, tuile héro colorée, compteurs façon "stepper"
+// et barre d'enregistrement collante en verre dépoli. Tout est scopé sous .saisie-v2 : l'espace
+// Recrutement (SaisieCR.jsx), qui partage PremiumStyles, n'est pas touché.
+const SaisieV2Styles = () => (
+  <style>{`
+    .saisie-v2 { --sv-ink: #0B1023; --sv-muted: #667085; --sv-line: #ECEEF4; }
+    body:has(.saisie-v2), .app:has(.saisie-v2) { background: #F4F5FA; }
+    .saisie-v2 .rdv-panel, .saisie-v2 .ui-panel {
+      position: relative; overflow: hidden; background: #fff; border: 1px solid var(--sv-line); border-radius: 22px;
+      padding: 22px 24px 24px; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 18px 40px -22px rgba(16,24,40,0.18);
+    }
+    .saisie-v2 .rdv-panel::before, .saisie-v2 .ui-panel::before {
+      content: ''; position: absolute; inset: 0 0 auto 0; height: 4px;
+      background: linear-gradient(90deg, var(--accent, #534AB7), color-mix(in srgb, var(--accent, #534AB7) 35%, #ffffff));
+    }
+    .saisie-v2 .rdv-section-header, .saisie-v2 .ui-section-header { margin-bottom: 16px; gap: 12px; }
+    .saisie-v2 .rdv-section-icon, .saisie-v2 .ui-section-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent, #534AB7), color-mix(in srgb, var(--accent, #534AB7) 70%, #000000));
+      box-shadow: 0 8px 16px -8px var(--accent, #534AB7);
+    }
+    .saisie-v2 .rdv-section-icon i, .saisie-v2 .ui-section-icon i { color: #fff !important; font-size: 18px !important; }
+    .saisie-v2 .rdv-section-title, .saisie-v2 .ui-section-title { font-size: 17px; font-weight: 800; text-transform: none; letter-spacing: -0.015em; color: var(--sv-ink); }
+
+    .saisie-v2 .rdv-add-btn, .saisie-v2 .ui-add-btn {
+      border-radius: 999px; padding: 10px 18px 10px 14px;
+      background: linear-gradient(135deg, var(--accent, #534AB7), color-mix(in srgb, var(--accent, #534AB7) 72%, #000000));
+      box-shadow: 0 10px 20px -10px var(--accent, #534AB7); transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .saisie-v2 .rdv-add-btn:hover, .saisie-v2 .ui-add-btn:hover { filter: none; transform: translateY(-1px); box-shadow: 0 14px 24px -10px var(--accent, #534AB7); }
+
+    .saisie-v2 .rdv-stat-row { gap: 12px; margin-bottom: 18px; }
+    .saisie-v2 .rdv-stat-tile {
+      width: 140px; min-height: 72px; border-radius: 16px; background: #F8F9FC; border: 1px solid var(--sv-line);
+      box-shadow: none; padding: 12px 16px; transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .saisie-v2 .rdv-stat-tile:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -14px rgba(16,24,40,0.35); }
+    .saisie-v2 .rdv-stat-tile .v { font-size: 26px; letter-spacing: -0.02em; }
+    .saisie-v2 .rdv-stat-tile.hero {
+      border: none; color: #fff;
+      background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent, #534AB7) 55%, #ffffff) 0%, var(--accent, #534AB7) 45%, color-mix(in srgb, var(--accent, #534AB7) 60%, #000000) 100%);
+      box-shadow: 0 14px 26px -14px var(--accent, #534AB7);
+    }
+    .saisie-v2 .rdv-stat-tile.hero .v, .saisie-v2 .rdv-stat-tile.hero .l { color: #fff; }
+    .saisie-v2 .rdv-stat-arrow { color: #D0D5DD; }
+
+    .saisie-v2 .rdv-list-title { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--sv-muted); margin: 6px 0 10px; }
+    .saisie-v2 .rdv-card2 { background: #FBFBFD; border: 1px solid var(--sv-line); box-shadow: none; border-radius: 14px; padding: 12px 14px; transition: box-shadow .15s ease, transform .15s ease, background .15s ease; }
+    .saisie-v2 .rdv-card2:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 12px 24px -16px rgba(16,24,40,0.35); }
+    .saisie-v2 .rdv-empty { border: 1.5px dashed #E4E7EC; border-radius: 16px; background: #FBFBFD; padding: 22px 12px; }
+
+    .saisie-v2 .ui-counter-tile {
+      background: #F8F9FC; border: 1px solid var(--sv-line); border-radius: 18px; box-shadow: none; padding: 16px 10px 14px; gap: 10px;
+      transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .saisie-v2 .ui-counter-tile:hover { background: #fff; border-color: color-mix(in srgb, var(--accent) 40%, #ffffff); box-shadow: 0 12px 24px -18px var(--accent); }
+    .saisie-v2 .ui-counter-btn {
+      width: 34px; height: 34px; border-radius: 11px; border: none; background: var(--accent-light); color: var(--accent);
+      font-size: 18px; transition: background .15s ease, color .15s ease, transform .05s ease;
+    }
+    .saisie-v2 .ui-counter-btn:hover { background: var(--accent); color: #fff; }
+    .saisie-v2 .ui-counter-btn:active { transform: scale(0.92); }
+    .saisie-v2 .ui-total-footer { border-top: none; padding-top: 4px; }
+    .saisie-v2 .ui-total-strip { background: linear-gradient(90deg, var(--accent-light), #ffffff); border: 1px solid var(--sv-line); border-radius: 14px; padding: 12px 16px; }
+
+    .sv-hero {
+      position: relative; overflow: hidden; border-radius: 24px; padding: 24px 26px; margin-bottom: 22px; color: #fff;
+      background: radial-gradient(90% 140% at 100% 0%, #7C3AED 0%, rgba(124,58,237,0) 55%), linear-gradient(135deg, #111436 0%, #2E2A7A 55%, #534AB7 100%);
+      box-shadow: 0 24px 48px -28px rgba(46,42,122,0.8);
+    }
+    .sv-hero::after { content: ''; position: absolute; width: 260px; height: 260px; right: -70px; bottom: -120px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.14), rgba(255,255,255,0) 70%); }
+    .sv-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; position: relative; z-index: 1; }
+    .sv-hero-hello { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .sv-hero-sub { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+    .sv-week { appearance: none; -webkit-appearance: none; background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 9px 36px 9px 16px; font-size: 13px; font-weight: 700; cursor: pointer; backdrop-filter: blur(6px);
+      background-image: linear-gradient(45deg, transparent 50%, #fff 50%), linear-gradient(135deg, #fff 50%, transparent 50%); background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+    .sv-week option { color: #101828; }
+    .sv-hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 20px; position: relative; z-index: 1; }
+    .sv-hero-stat { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 12px 14px; backdrop-filter: blur(6px); }
+    .sv-hero-stat .v { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+    .sv-hero-stat .l { font-size: 12px; color: rgba(255,255,255,0.72); margin-top: 3px; font-weight: 600; }
+    @media (max-width: 640px) { .sv-hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sv-hero-hello { font-size: 20px; } }
+
+    .sv-savebar { position: sticky; bottom: 14px; z-index: 30; margin-top: 8px; padding: 10px; border-radius: 20px; background: rgba(255,255,255,0.78); border: 1px solid var(--sv-line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 18px 40px -18px rgba(16,24,40,0.35); }
+    .sv-save-btn { width: 100%; height: 50px; border: none; border-radius: 14px; color: #fff; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer;
+      background: linear-gradient(135deg, #534AB7 0%, #6D28D9 100%); box-shadow: 0 12px 24px -12px #534AB7; transition: transform .1s ease, filter .15s ease, background .3s ease; }
+    .sv-save-btn:hover:not(:disabled) { filter: brightness(1.06); }
+    .sv-save-btn:active:not(:disabled) { transform: scale(0.99); }
+    .sv-save-btn.saved { background: linear-gradient(135deg, #0F6E56 0%, #12A37F 100%); box-shadow: 0 12px 24px -12px #0F6E56; }
+  `}</style>
+)
 
 const emptyForm = {
   besoins_detectes: 0, rdv_candidats: 0, cv_envoyes: 0,
@@ -1005,15 +1099,24 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
   )
 
   return (
-    <div style={{ padding: '16px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-        <div>
-          <div style={{ fontSize: 15, fontWeight: 500 }}>Bonjour {iaName} 👋</div>
-          <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginTop: 2 }}>{annee}</div>
+    <div className="saisie-v2" style={{ padding: '16px', maxWidth: 1240, margin: '0 auto' }}>
+      <SaisieV2Styles />
+      <div className="sv-hero">
+        <div className="sv-hero-top">
+          <div>
+            <div className="sv-hero-hello">Bonjour {iaName} 👋</div>
+            <div className="sv-hero-sub">Ta semaine en un coup d'œil · {annee}</div>
+          </div>
+          <select className="sv-week" value={selectedWeek} onChange={e => setSelectedWeek(parseInt(e.target.value))}>
+            {allowedWeeks.map(w => <option key={w.value} value={w.value}>{w.label}</option>)}
+          </select>
         </div>
-        <select value={selectedWeek} onChange={e => setSelectedWeek(parseInt(e.target.value))} style={{ fontSize: 12, padding: '6px 10px', borderRadius: 8 }}>
-          {allowedWeeks.map(w => <option key={w.value} value={w.value}>{w.label}</option>)}
-        </select>
+        <div className="sv-hero-stats">
+          <div className="sv-hero-stat"><div className="v">{totalRdv}</div><div className="l">RDV cette semaine</div></div>
+          <div className="sv-hero-stat"><div className="v">{totalPipe}</div><div className="l">Pipe en cours</div></div>
+          <div className="sv-hero-stat"><div className="v">{form.signatures}</div><div className="l">Signatures</div></div>
+          <div className="sv-hero-stat"><div className="v">{form.demarrages}</div><div className="l">Démarrages</div></div>
+        </div>
       </div>
 
       {loading ? (
@@ -1023,7 +1126,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
           <div style={{ marginBottom: 24 }}>
             <PremiumStyles />
             {!managerMode && <MesDecisions iaId={iaId} />}
-            <div className="rdv-panel">
+            <div className="rdv-panel" style={{ '--accent': RDV_COLOR }}>
               <div className="rdv-section-header" style={{ justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div className="rdv-section-icon"><i className="ti ti-calendar-event" style={{ fontSize: 13, color: RDV_COLOR }} aria-hidden="true" /></div>
@@ -1317,14 +1420,15 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
           </div>
 
           {saveBlockedMsg && (
-            <div style={{ marginBottom: 10, padding: '10px 12px', borderRadius: 8, background: 'rgba(220,38,38,0.12)', border: '1px solid rgba(248,113,113,0.4)', color: '#F87171', fontSize: 12.5, fontWeight: 500 }}>
+            <div style={{ marginBottom: 10, padding: '10px 12px', borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', color: '#B42318', fontSize: 12.5, fontWeight: 600 }}>
               ⚠️ {saveBlockedMsg}
             </div>
           )}
-          <button onClick={handleSave} disabled={saving}
-            style={{ width: '100%', padding: 13, background: saved ? '#0F6E56' : '#534AB7', color: saved ? '#E1F5EE' : '#EEEDFE', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 500, cursor: 'pointer', transition: 'background 0.3s' }}>
-            {saving ? 'Enregistrement...' : saved ? 'Semaine enregistree !' : 'Enregistrer la semaine ' + selectedWeek}
-          </button>
+          <div className="sv-savebar">
+            <button onClick={handleSave} disabled={saving} className={`sv-save-btn${saved ? ' saved' : ''}`}>
+              {saving ? 'Enregistrement...' : saved ? '✓ Semaine enregistrée !' : 'Enregistrer la semaine ' + selectedWeek}
+            </button>
+          </div>
         </div>
       )}
     </div>
