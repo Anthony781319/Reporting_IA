@@ -16,6 +16,7 @@ import ChallengeItc from './pages/ChallengeItc'
 import Intercontrats from './pages/Intercontrats'
 import Prod2027 from './pages/Prod2027'
 import ReunionPrep from './pages/ReunionPrep'
+import MonDashboard from './pages/MonDashboard'
 import './App.css'
 
 const ADMIN_PASSWORD = 'go'
@@ -125,7 +126,10 @@ export default function App() {
   ]
   const adminOnlyTabs = [{ id: 'admin', icon: 'ti-settings', label: 'Admin' }]
   const prod2027Tabs = [{ id: 'prod-2027', icon: 'ti-users', label: 'Prod 2027' }]
-  const userTabs = [{ id: 'saisie', icon: 'ti-edit', label: 'Ma saisie' }]
+  const userTabs = [
+    { id: 'saisie',        icon: 'ti-edit',             label: 'Ma saisie' },
+    { id: 'mon-dashboard', icon: 'ti-layout-dashboard', label: 'Mon dashboard' },
+  ]
   const p1Tabs   = [{ id: 'p1',           icon: 'ti-target',    label: 'P1 of the week' }]
   const crTabs   = [{ id: 'saisie-cr',    icon: 'ti-edit',      label: 'Mon reporting' }]
   const rhTabs   = [{ id: 'dashboard-rh', icon: 'ti-chart-bar', label: 'Dashboard RH' }]
@@ -207,6 +211,7 @@ export default function App() {
         {tab === 'intercontrats'          && <Intercontrats />}
         {tab === 'prod-2027'              && <Prod2027 />}
         {tab === 'reunion'                && <ReunionPrep />}
+        {tab === 'mon-dashboard'          && <MonDashboard iaId={user.id} iaName={user.nom} />}
       </div>
     </div>
   )
