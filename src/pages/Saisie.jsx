@@ -843,7 +843,38 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
     // Contact vu uniquement chez un autre client : on demande confirmation avant de lier l'historique
     if (!c.memeClient) { setPendingContact(c); return }
     applyContact(c)
+    requestRdvAdvance()
   }
+
+  // Saisie guidée "Ajouter un rendez-vous" : les blocs s'ouvrent un par un (1 client → 2 objet/date →
+  // 3 contact → 4 compte rendu). Un bloc suivant ne s'ouvre que quand le BM valide le champ (Entrée,
+  // Tab ou clic ailleurs) et que le bloc en cours est complet. Les blocs déjà ouverts restent ouverts.
+  const [rdvStep, setRdvStep] = useState(1)
+  const [rdvAdvanceTick, setRdvAdvanceTick] = useState(0)
+  const requestRdvAdvance = () => setRdvAdvanceTick(t => t + 1)
+  const rdvStepDone = (step) => {
+    if (step === 1) return !!newRdv.client.trim()
+    if (step === 2) return !!(newRdv.objet_meeting && newRdv.date_meeting)
+    if (step === 3) return !!(newRdv.nom.trim() && newRdv.prenom.trim() && !needsContactInfo && !pendingContact)
+    return false
+  }
+  const rdvFurthestStep = () => { let st = 1; while (st < 4 && rdvStepDone(st)) st++; return st }
+  useEffect(() => {
+    if (rdvAdvanceTick === 0) return
+    const target = rdvFurthestStep()
+    setRdvStep(cur => (target > cur ? target : cur))
+  }, [rdvAdvanceTick]) // eslint-disable-line react-hooks/exhaustive-deps
+  // À l'ouverture de la fenêtre, on rouvre directement jusqu'où le formulaire est déjà rempli
+  useEffect(() => {
+    if (addRdvOpen) setRdvStep(rdvFurthestStep())
+  }, [addRdvOpen]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Le curseur saute dans le premier champ du bloc qui vient de s'ouvrir
+  useEffect(() => {
+    if (!addRdvOpen) return
+    const t = setTimeout(() => document.querySelector(`[data-rdv-step-first="${rdvStep}"]`)?.focus(), 60)
+    return () => clearTimeout(t)
+  }, [rdvStep, addRdvOpen])
+  const rdvValidateKey = (e) => { if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') { e.preventDefault(); requestRdvAdvance() } }
 
   const set = key => val => setForm(f => ({ ...f, [key]: val }))
 
@@ -901,6 +932,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
       setRdvList(l => [...l, data])
       setNewRdv(emptyRdv)
       setSelectedContactId(null)
+      setRdvStep(1)
     } else {
       setErrorRdv(err?.message ? `Erreur d'enregistrement : ${err.message}` : "Erreur d'enregistrement, réessaie ou préviens ton manager.")
     }
@@ -1004,34 +1036,52 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                     <button className="rdv-modal-close" onClick={() => setAddRdvOpen(false)} aria-label="Fermer"><i className="ti ti-x" aria-hidden="true" /></button>
                   </div>
 
-                  {/* Ligne 1 : contexte du rendez-vous */}
-                  <div className="rdv-grid-1">
+                  <style>{`
+                    @keyframes rdvReveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+                    .rdv-reveal { animation: rdvReveal 0.35s ease-out both; }
+                    .rdv-step-hint { font-size: 11.5px; color: #9CA3AF; margin: 2px 0 4px; }
+                  `}</style>
+
+                  {/* Bloc 1 : client */}
+                  <div className="rdv-grid-3" style={{ marginBottom: 12 }}>
                     <div className="rdv-field">
                       <label className="rdv-field-label">Client *</label>
-                      <input className="rdv-input" type="text" placeholder="Ex: BNP Paribas, RATP (raison sociale)" value={newRdv.client} onChange={e => setNewRdv(r => ({ ...r, client: e.target.value }))} />
+                      <input className="rdv-input" data-rdv-step-first="1" type="text" placeholder="Ex: BNP Paribas, RATP (raison sociale)" value={newRdv.client}
+                        onChange={e => setNewRdv(r => ({ ...r, client: e.target.value }))} onBlur={requestRdvAdvance} onKeyDown={rdvValidateKey} />
                     </div>
                     <div className="rdv-field">
                       <label className="rdv-field-label">Entité / BU</label>
-                      <input className="rdv-input" type="text" placeholder="Ex: ITGP, TSI..." value={newRdv.entite} onChange={e => setNewRdv(r => ({ ...r, entite: e.target.value }))} />
+                      <input className="rdv-input" type="text" placeholder="Ex: ITGP, TSI..." value={newRdv.entite}
+                        onChange={e => setNewRdv(r => ({ ...r, entite: e.target.value }))} onBlur={requestRdvAdvance} onKeyDown={rdvValidateKey} />
                     </div>
+                  </div>
+                  {rdvStep === 1 && <div className="rdv-step-hint">Renseigne le client puis appuie sur Entrée pour continuer.</div>}
+
+                  {/* Bloc 2 : objet + date */}
+                  {rdvStep >= 2 && (
+                  <div className="rdv-grid-3 rdv-reveal" style={{ marginBottom: 12 }}>
                     <div className="rdv-field">
                       <label className="rdv-field-label">Objet du meeting *</label>
-                      <select className="rdv-input" value={newRdv.objet_meeting} onChange={e => setNewRdv(r => ({ ...r, objet_meeting: e.target.value }))}>
+                      <select className="rdv-input" data-rdv-step-first="2" value={newRdv.objet_meeting}
+                        onChange={e => setNewRdv(r => ({ ...r, objet_meeting: e.target.value }))} onBlur={requestRdvAdvance} onKeyDown={rdvValidateKey}>
                         <option value="">Choisir...</option>
                         {RDV_OBJET_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                       </select>
                     </div>
                     <div className="rdv-field">
                       <label className="rdv-field-label">Date du meeting *</label>
-                      <input className="rdv-input" type="date" value={newRdv.date_meeting} onChange={e => setNewRdv(r => ({ ...r, date_meeting: e.target.value }))} />
+                      <input className="rdv-input" type="date" value={newRdv.date_meeting}
+                        onChange={e => setNewRdv(r => ({ ...r, date_meeting: e.target.value }))} onBlur={requestRdvAdvance} onKeyDown={rdvValidateKey} />
                     </div>
                   </div>
+                  )}
 
-                  {/* Ligne 2 : identité du contact */}
+                  {/* Bloc 3 : identité du contact */}
+                  {rdvStep >= 3 && (<div className="rdv-reveal">
                   <div className="rdv-grid-2">
                     <div className="rdv-field">
                       <label className="rdv-field-label">Nom *</label>
-                      <input className="rdv-input" type="text" placeholder="Nom" value={newRdv.nom} autoComplete="off"
+                      <input className="rdv-input" data-rdv-step-first="3" type="text" placeholder="Nom" value={newRdv.nom} autoComplete="off" onKeyDown={rdvValidateKey}
                         onChange={e => { setNewRdv(r => ({ ...r, nom: e.target.value })); setSelectedContactId(null); setPendingContact(null) }} />
                       {selectedContactId && (
                         <div style={{ fontSize: 10.5, color: '#0F6E56', marginTop: 5, fontWeight: 600 }}>✓ Contact déjà connu, historique lié</div>
@@ -1042,7 +1092,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                             {[pendingContact.prenom, pendingContact.nom].filter(Boolean).join(' ')} a été vu chez {pendingContact.clients.join(', ')}, tu saisis un RDV chez {newRdv.client.trim()}. C'est la même personne ?
                           </div>
                           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                            <button type="button" onClick={() => applyContact(pendingContact)} style={{ fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 6, border: '1px solid #FDBA74', background: '#fff', color: '#7C2D12', cursor: 'pointer' }}>Oui, il a changé de société</button>
+                            <button type="button" onClick={() => { applyContact(pendingContact); requestRdvAdvance() }} style={{ fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 6, border: '1px solid #FDBA74', background: '#fff', color: '#7C2D12', cursor: 'pointer' }}>Oui, il a changé de société</button>
                             <button type="button" onClick={() => { setPendingContact(null); setContactSuggestions([]) }} style={{ fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 6, border: 'none', background: '#0F6E56', color: '#fff', cursor: 'pointer' }}>Non, nouveau contact</button>
                           </div>
                         </div>
@@ -1066,11 +1116,11 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                     </div>
                     <div className="rdv-field">
                       <label className="rdv-field-label">Prénom *</label>
-                      <input className="rdv-input" type="text" placeholder="Prénom" value={newRdv.prenom} onChange={e => setNewRdv(r => ({ ...r, prenom: e.target.value }))} />
+                      <input className="rdv-input" type="text" placeholder="Prénom" value={newRdv.prenom} onChange={e => setNewRdv(r => ({ ...r, prenom: e.target.value }))} onBlur={requestRdvAdvance} onKeyDown={rdvValidateKey} />
                     </div>
                     <div className="rdv-field">
                       <label className="rdv-field-label">Fonction</label>
-                      <input className="rdv-input" type="text" placeholder="Ex: DRH, Directeur IT..." value={newRdv.fonction} onChange={e => setNewRdv(r => ({ ...r, fonction: e.target.value }))} />
+                      <input className="rdv-input" type="text" placeholder="Ex: DRH, Directeur IT..." value={newRdv.fonction} onChange={e => setNewRdv(r => ({ ...r, fonction: e.target.value }))} onBlur={requestRdvAdvance} onKeyDown={rdvValidateKey} />
                     </div>
                   </div>
 
@@ -1082,11 +1132,11 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                     <div className="rdv-grid-3">
                       <div className="rdv-field">
                         <label className="rdv-field-label">Email</label>
-                        <input className="rdv-input" type="email" placeholder="prenom.nom@client.com" value={newRdv.email} onChange={e => setNewRdv(r => ({ ...r, email: e.target.value }))} />
+                        <input className="rdv-input" type="email" placeholder="prenom.nom@client.com" value={newRdv.email} onChange={e => setNewRdv(r => ({ ...r, email: e.target.value }))} onBlur={requestRdvAdvance} onKeyDown={rdvValidateKey} />
                       </div>
                       <div className="rdv-field">
                         <label className="rdv-field-label">Téléphone</label>
-                        <input className="rdv-input" type="tel" placeholder="06 12 34 56 78" value={newRdv.telephone} onChange={e => setNewRdv(r => ({ ...r, telephone: e.target.value }))} />
+                        <input className="rdv-input" type="tel" placeholder="06 12 34 56 78" value={newRdv.telephone} onChange={e => setNewRdv(r => ({ ...r, telephone: e.target.value }))} onBlur={requestRdvAdvance} onKeyDown={rdvValidateKey} />
                       </div>
                     </div>
                     {needsContactInfo && newRdv.nom.trim() && (
@@ -1096,8 +1146,12 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                     )}
                   </div>
 
+                  </div>)}
+
+                  {/* Bloc 4 : compte rendu + enregistrement */}
+                  {rdvStep >= 4 && (<div className="rdv-reveal">
                   <label className="rdv-field-label">Compte rendu du RDV *</label>
-                  <textarea className="rdv-input" placeholder="Résumé rapide du rendez-vous, besoin identifié, prochaine étape…" value={newRdv.compte_rendu} onChange={e => setNewRdv(r => ({ ...r, compte_rendu: e.target.value }))} rows={3} />
+                  <textarea className="rdv-input" data-rdv-step-first="4" placeholder="Résumé rapide du rendez-vous, besoin identifié, prochaine étape…" value={newRdv.compte_rendu} onChange={e => setNewRdv(r => ({ ...r, compte_rendu: e.target.value }))} rows={3} />
 
                   <div className="rdv-cta-row">
                     <span className="rdv-required-note">* Champs obligatoires</span>
@@ -1105,6 +1159,7 @@ export default function Saisie({ iaId, iaName, managerMode = false }) {
                       {savingRdv ? 'Enregistrement...' : 'Enregistrer le RDV'}
                     </button>
                   </div>
+                  </div>)}
                   {errorRdv && (
                     <div style={{ marginTop: 10, padding: '8px 10px', borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: 12 }}>
                       ⚠️ {errorRdv}
