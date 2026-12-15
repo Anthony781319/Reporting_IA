@@ -31,6 +31,70 @@ const CARD_COLORS = [
   { bg: '#F1EFE8', border: '#5F5E5A', avatarBg: '#5F5E5A', avatarText: '#F1EFE8', nameColor: '#444441' },
 ]
 
+// Habillage "v2" (fond sombre, cartes en verre dépoli) partagé par la landing INFRA et l'écran Le Commerce
+const LP_CSS = `
+          .lp-root { min-height: 100vh; position: relative; overflow: hidden; color: #fff; padding: 56px 24px 48px; display: flex; flex-direction: column; align-items: center;
+            background: radial-gradient(60% 50% at 85% 0%, rgba(124,58,237,0.55) 0%, rgba(124,58,237,0) 70%), radial-gradient(50% 45% at 0% 100%, rgba(37,99,235,0.35) 0%, rgba(37,99,235,0) 70%), linear-gradient(160deg, #0B0E2A 0%, #17164A 45%, #2E2A7A 100%); }
+          .lp-orb { position: absolute; border-radius: 50%; filter: blur(2px); pointer-events: none; }
+          .lp-orb.a { width: 420px; height: 420px; right: -140px; top: -160px; background: radial-gradient(circle, rgba(167,139,250,0.35), rgba(167,139,250,0) 70%); animation: lpFloat 12s ease-in-out infinite; }
+          .lp-orb.b { width: 360px; height: 360px; left: -120px; bottom: -140px; background: radial-gradient(circle, rgba(96,165,250,0.28), rgba(96,165,250,0) 70%); animation: lpFloat 14s ease-in-out infinite reverse; }
+          @keyframes lpFloat { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-18px, 22px); } }
+          .lp-head { position: relative; z-index: 1; text-align: center; margin-bottom: 40px; animation: lpIn .5s ease-out both; }
+          .lp-badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; backdrop-filter: blur(6px); }
+          .lp-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 4px rgba(52,211,153,0.25); }
+          .lp-title { font-size: clamp(34px, 5vw, 52px); font-weight: 800; letter-spacing: -0.035em; margin-top: 18px; line-height: 1.05;
+            background: linear-gradient(90deg, #FFFFFF 0%, #DDD6FE 60%, #A5B4FC 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+          .lp-sub { font-size: 16px; color: rgba(255,255,255,0.70); margin-top: 12px; font-weight: 500; }
+          .lp-grid { position: relative; z-index: 1; width: 100%; max-width: 1040px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+          .lp-card { position: relative; overflow: hidden; display: flex; align-items: center; gap: 16px; padding: 20px 20px; border-radius: 22px; cursor: pointer; text-align: left;
+            background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.13); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease; animation: lpIn .5s ease-out both; color: #fff; font-family: inherit; }
+          .lp-card::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .2s ease;
+            background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--c) 45%, transparent), transparent 60%); }
+          .lp-card:hover { transform: translateY(-4px); background: rgba(255,255,255,0.11); border-color: color-mix(in srgb, var(--c) 70%, #ffffff); box-shadow: 0 22px 40px -22px var(--c); }
+          .lp-card:hover::before { opacity: 1; }
+          .lp-card > * { position: relative; }
+          .lp-icon { width: 56px; height: 56px; border-radius: 17px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 26px;
+            background: linear-gradient(135deg, color-mix(in srgb, var(--c) 80%, #ffffff), var(--c) 50%, color-mix(in srgb, var(--c) 60%, #000000)); box-shadow: 0 12px 22px -10px var(--c), inset 0 1px 0 rgba(255,255,255,0.35); }
+          .lp-label { font-size: 17px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; }
+          .lp-desc { font-size: 13px; color: rgba(255,255,255,0.65); margin-top: 4px; line-height: 1.35; }
+          .lp-arrow { margin-left: auto; font-size: 18px; color: rgba(255,255,255,0.35); transition: transform .2s ease, color .2s ease; }
+          .lp-card:hover .lp-arrow { color: #fff; transform: translateX(3px); }
+          .lp-foot { position: relative; z-index: 1; margin-top: 36px; font-size: 12.5px; color: rgba(255,255,255,0.45); }
+          @keyframes lpIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+          @media (max-width: 900px) { .lp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+          @media (max-width: 560px) { .lp-root { padding-top: 36px; } .lp-grid { grid-template-columns: 1fr; } }
+          .lp-back { position: absolute; top: 22px; left: 22px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; cursor: pointer;
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: rgba(255,255,255,0.85); font-size: 14px; font-weight: 700; font-family: inherit; backdrop-filter: blur(6px); transition: background .15s ease; }
+          .lp-back:hover { background: rgba(255,255,255,0.16); color: #fff; }
+          .lp-people { position: relative; z-index: 1; width: 100%; max-width: 760px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+          .lp-person { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 10px 18px; border-radius: 22px; cursor: pointer; color: #fff; font-family: inherit;
+            background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.13); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease; animation: lpIn .5s ease-out both; }
+          .lp-person:hover { transform: translateY(-4px); background: rgba(255,255,255,0.11); border-color: color-mix(in srgb, var(--c) 70%, #ffffff); box-shadow: 0 22px 40px -22px var(--c); }
+          .lp-person.sel { background: rgba(255,255,255,0.14); border: 1.5px solid color-mix(in srgb, var(--c) 60%, #ffffff); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 35%, transparent), 0 24px 44px -20px var(--c); transform: translateY(-4px); }
+          .lp-person.dim { opacity: 0.55; }
+          .lp-avatar { width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; letter-spacing: 0.02em; color: #fff;
+            background: linear-gradient(135deg, color-mix(in srgb, var(--c) 75%, #ffffff), var(--c) 50%, color-mix(in srgb, var(--c) 60%, #000000)); box-shadow: 0 12px 22px -10px var(--c), inset 0 1px 0 rgba(255,255,255,0.35); }
+          .lp-name { font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; }
+          .lp-check { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; background: #34D399; color: #062; font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px rgba(52,211,153,0.3); }
+          .lp-panel { position: relative; z-index: 1; width: 100%; max-width: 440px; margin-top: 26px; padding: 18px; border-radius: 22px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); animation: lpIn .35s ease-out both; }
+          .lp-panel-label { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.75); margin-bottom: 8px; }
+          .lp-input { width: 100%; box-sizing: border-box; height: 50px; padding: 0 16px; border-radius: 14px; font-size: 15px; font-family: inherit; color: #fff;
+            background: rgba(255,255,255,0.08) !important; border: 1.5px solid rgba(255,255,255,0.22) !important; outline: none; transition: border-color .15s ease, box-shadow .15s ease; }
+          .lp-input::placeholder { color: rgba(255,255,255,0.45); }
+          .lp-input:focus { border-color: color-mix(in srgb, var(--c) 70%, #ffffff) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 30%, transparent) !important; }
+          .lp-submit { width: 100%; height: 52px; margin-top: 12px; border: none; border-radius: 14px; cursor: pointer; color: #fff; font-size: 16px; font-weight: 800; font-family: inherit; letter-spacing: -0.01em;
+            background: linear-gradient(135deg, color-mix(in srgb, var(--c) 75%, #ffffff), var(--c) 50%, color-mix(in srgb, var(--c) 65%, #000000)); box-shadow: 0 14px 28px -14px var(--c); transition: transform .1s ease, filter .15s ease; }
+          .lp-submit:hover:not(:disabled) { filter: brightness(1.08); }
+          .lp-submit:active:not(:disabled) { transform: scale(0.99); }
+          .lp-submit:disabled { background: rgba(255,255,255,0.10); color: rgba(255,255,255,0.45); box-shadow: none; cursor: default; }
+          .lp-error { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(239,68,68,0.15); border: 1px solid rgba(248,113,113,0.4); color: #FECACA; font-size: 13.5px; font-weight: 600; }
+          .lp-hint { position: relative; z-index: 1; margin-top: 22px; font-size: 14px; color: rgba(255,255,255,0.55); }
+          @media (max-width: 640px) { .lp-people { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+          @media (max-width: 420px) { .lp-people { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+`
+
 const loginWrap = { minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 24, position: 'relative' }
 const labelStyle = { fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 10, fontWeight: 500 }
 
@@ -216,39 +280,7 @@ export default function Login({ onLogin }) {
     const hello = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir'
     return (
       <div className="lp-root">
-        <style>{`
-          .lp-root { min-height: 100vh; position: relative; overflow: hidden; color: #fff; padding: 56px 24px 48px; display: flex; flex-direction: column; align-items: center;
-            background: radial-gradient(60% 50% at 85% 0%, rgba(124,58,237,0.55) 0%, rgba(124,58,237,0) 70%), radial-gradient(50% 45% at 0% 100%, rgba(37,99,235,0.35) 0%, rgba(37,99,235,0) 70%), linear-gradient(160deg, #0B0E2A 0%, #17164A 45%, #2E2A7A 100%); }
-          .lp-orb { position: absolute; border-radius: 50%; filter: blur(2px); pointer-events: none; }
-          .lp-orb.a { width: 420px; height: 420px; right: -140px; top: -160px; background: radial-gradient(circle, rgba(167,139,250,0.35), rgba(167,139,250,0) 70%); animation: lpFloat 12s ease-in-out infinite; }
-          .lp-orb.b { width: 360px; height: 360px; left: -120px; bottom: -140px; background: radial-gradient(circle, rgba(96,165,250,0.28), rgba(96,165,250,0) 70%); animation: lpFloat 14s ease-in-out infinite reverse; }
-          @keyframes lpFloat { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-18px, 22px); } }
-          .lp-head { position: relative; z-index: 1; text-align: center; margin-bottom: 40px; animation: lpIn .5s ease-out both; }
-          .lp-badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; backdrop-filter: blur(6px); }
-          .lp-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 4px rgba(52,211,153,0.25); }
-          .lp-title { font-size: clamp(34px, 5vw, 52px); font-weight: 800; letter-spacing: -0.035em; margin-top: 18px; line-height: 1.05;
-            background: linear-gradient(90deg, #FFFFFF 0%, #DDD6FE 60%, #A5B4FC 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-          .lp-sub { font-size: 16px; color: rgba(255,255,255,0.70); margin-top: 12px; font-weight: 500; }
-          .lp-grid { position: relative; z-index: 1; width: 100%; max-width: 1040px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-          .lp-card { position: relative; overflow: hidden; display: flex; align-items: center; gap: 16px; padding: 20px 20px; border-radius: 22px; cursor: pointer; text-align: left;
-            background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.13); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-            transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease; animation: lpIn .5s ease-out both; color: #fff; font-family: inherit; }
-          .lp-card::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .2s ease;
-            background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--c) 45%, transparent), transparent 60%); }
-          .lp-card:hover { transform: translateY(-4px); background: rgba(255,255,255,0.11); border-color: color-mix(in srgb, var(--c) 70%, #ffffff); box-shadow: 0 22px 40px -22px var(--c); }
-          .lp-card:hover::before { opacity: 1; }
-          .lp-card > * { position: relative; }
-          .lp-icon { width: 56px; height: 56px; border-radius: 17px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 26px;
-            background: linear-gradient(135deg, color-mix(in srgb, var(--c) 80%, #ffffff), var(--c) 50%, color-mix(in srgb, var(--c) 60%, #000000)); box-shadow: 0 12px 22px -10px var(--c), inset 0 1px 0 rgba(255,255,255,0.35); }
-          .lp-label { font-size: 17px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; }
-          .lp-desc { font-size: 13px; color: rgba(255,255,255,0.65); margin-top: 4px; line-height: 1.35; }
-          .lp-arrow { margin-left: auto; font-size: 18px; color: rgba(255,255,255,0.35); transition: transform .2s ease, color .2s ease; }
-          .lp-card:hover .lp-arrow { color: #fff; transform: translateX(3px); }
-          .lp-foot { position: relative; z-index: 1; margin-top: 36px; font-size: 12.5px; color: rgba(255,255,255,0.45); }
-          @keyframes lpIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-          @media (max-width: 900px) { .lp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-          @media (max-width: 560px) { .lp-root { padding-top: 36px; } .lp-grid { grid-template-columns: 1fr; } }
-        `}</style>
+        <style>{LP_CSS}</style>
         <div className="lp-orb a" />
         <div className="lp-orb b" />
         <div className="lp-head">
@@ -274,33 +306,44 @@ export default function Login({ onLogin }) {
 
   if (portal === 'ia') {
     const filteredList = iaList.filter(ia => ia.nom !== 'Anthony' && ia.nom !== 'P1 of the week' && ia.statut !== 'ancien' && ia.type !== 'cr' && ia.entite !== 'sandra')
+    const colorOf = (i) => CARD_COLORS[i % CARD_COLORS.length].border
+    const selIndex = selected ? filteredList.findIndex(ia => ia.id === selected.id) : -1
+    const selColor = selIndex >= 0 ? colorOf(selIndex) : '#534AB7'
     return (
-      <div style={loginWrap}>
-        <BackButton onClick={handleBack} />
-        <Header icon="💼" title="Le Commerce" />
-        <div style={{ width: '100%', maxWidth: 400 }}>
-          <div style={labelStyle}>Je suis...</div>
-          {loading ? <Loader /> : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10, marginBottom: 16 }}>
-              {filteredList.map((ia, i) => {
-                const c = CARD_COLORS[i % CARD_COLORS.length]
-                const isSelected = selected && selected.id === ia.id
-                return (
-                  <div key={ia.id} onClick={() => { setSelected(ia); setError('') }}
-                    style={{ borderRadius: 12, padding: '16px 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, cursor: 'pointer', background: c.bg, border: '1.5px solid ' + (isSelected ? c.border : c.bg), outline: isSelected ? '2.5px solid ' + c.border : 'none', transition: 'all 0.15s' }}>
-                    <div style={{ width: 40, height: 40, borderRadius: '50%', background: c.avatarBg, color: c.avatarText, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 600 }}>
-                      {ia.nom.slice(0, 2).toUpperCase()}
-                    </div>
-                    <div style={{ fontSize: 12, fontWeight: 500, color: c.nameColor, textAlign: 'center', lineHeight: 1.2 }}>{ia.nom}</div>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-          <PasswordField show={!!selected} value={password} onChange={v => { setPassword(v); setError('') }} onEnter={handleSubmitIA} />
-          {error && <ErrorMsg msg={error} />}
-          <SubmitBtn disabled={!selected} onClick={handleSubmitIA} color={selected ? CARD_COLORS[filteredList.findIndex(ia => ia.id === (selected && selected.id)) % CARD_COLORS.length].border : undefined} />
+      <div className="lp-root">
+        <style>{LP_CSS}</style>
+        <div className="lp-orb a" />
+        <div className="lp-orb b" />
+        <button className="lp-back" onClick={handleBack}>← Retour</button>
+        <div className="lp-head" style={{ marginBottom: 32 }}>
+          <div className="lp-badge"><span className="dot" /> 💼 Le Commerce</div>
+          <div className="lp-title">Qui es-tu ?</div>
+          <div className="lp-sub">Choisis ton prénom, puis entre ton mot de passe.</div>
         </div>
+        {loading ? <div className="lp-hint">Chargement…</div> : (
+          <div className="lp-people">
+            {filteredList.map((ia, i) => {
+              const isSelected = selected && selected.id === ia.id
+              return (
+                <button key={ia.id} className={`lp-person${isSelected ? ' sel' : selected ? ' dim' : ''}`} onClick={() => { setSelected(ia); setError('') }}
+                  style={{ '--c': colorOf(i), animationDelay: (0.04 + i * 0.03) + 's' }}>
+                  {isSelected && <span className="lp-check">✓</span>}
+                  <div className="lp-avatar">{ia.nom.slice(0, 2).toUpperCase()}</div>
+                  <div className="lp-name">{ia.nom}</div>
+                </button>
+              )
+            })}
+          </div>
+        )}
+        {selected ? (
+          <div className="lp-panel" key={selected.id} style={{ '--c': selColor }}>
+            <div className="lp-panel-label">Mot de passe de {selected.nom}</div>
+            <input className="lp-input" type="password" value={password} autoFocus placeholder="Entre ton mot de passe"
+              onChange={e => { setPassword(e.target.value); setError('') }} onKeyDown={e => e.key === 'Enter' && handleSubmitIA()} />
+            {error && <div className="lp-error">⚠️ {error}</div>}
+            <button className="lp-submit" onClick={handleSubmitIA}>Se connecter →</button>
+          </div>
+        ) : (!loading && <div className="lp-hint">👆 Clique sur ton prénom pour commencer</div>)}
       </div>
     )
   }
