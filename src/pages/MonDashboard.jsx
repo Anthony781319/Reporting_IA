@@ -80,15 +80,15 @@ const buildAccountResolver = (rawNames) => {
 }
 
 // ---------- petits composants ----------
-const Card = ({ children, style }) => (
-  <div style={{ background: '#fff', border: '1px solid ' + BORDER, borderRadius: 14, padding: '16px 18px', boxShadow: '0 1px 2px rgba(16,24,40,0.05)', ...style }}>{children}</div>
+const Card = ({ children, style, accent, className }) => (
+  <div className={'md-card' + (accent ? ' md-card-accent' : '') + (className ? ' ' + className : '')} style={{ '--accent': accent || ACCENT, ...style }}>{children}</div>
 )
 
 const CardTitle = ({ icon, children, right }) => (
-  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      {icon && <div style={{ width: 26, height: 26, borderRadius: 8, background: ACCENT_LIGHT, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><i className={`ti ${icon}`} style={{ fontSize: 14, color: ACCENT }} aria-hidden="true" /></div>}
-      <div style={{ fontSize: 13, fontWeight: 700, color: TITLE, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{children}</div>
+  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      {icon && <div className="md-chip"><i className={`ti ${icon}`} aria-hidden="true" /></div>}
+      <div style={{ fontSize: 17, fontWeight: 800, color: '#0B1023', letterSpacing: '-0.015em' }}>{children}</div>
     </div>
     {right}
   </div>
@@ -184,30 +184,68 @@ export default function MonDashboard({ iaId, iaName }) {
   }
 
   return (
-    <div style={{ padding: 16, maxWidth: 1200, margin: '0 auto' }}>
+    <div className="md-root" style={{ padding: 16, maxWidth: 1240, margin: '0 auto' }}>
       <style>{`
-        .md-tabs { display: inline-flex; background: #F2F4F7; border-radius: 12px; padding: 4px; gap: 2px; flex-wrap: wrap; }
-        .md-tab { border: none; background: transparent; padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; color: ${MUTED}; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        body:has(.md-root), .app:has(.md-root) { background: #F4F5FA; }
+        .md-card { position: relative; overflow: hidden; background: #fff; border: 1px solid #ECEEF4; border-radius: 22px; padding: 20px 22px 22px;
+          box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 18px 40px -22px rgba(16,24,40,0.18); }
+        .md-card-accent::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px;
+          background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 35%, #ffffff)); }
+        .md-chip { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+          background: linear-gradient(135deg, var(--accent, ${ACCENT}), color-mix(in srgb, var(--accent, ${ACCENT}) 70%, #000000)); box-shadow: 0 8px 16px -8px var(--accent, ${ACCENT}); }
+        .md-chip i { color: #fff; font-size: 18px; }
+        .md-hero { position: relative; overflow: hidden; border-radius: 24px; padding: 24px 26px; margin-bottom: 22px; color: #fff;
+          background: radial-gradient(90% 140% at 100% 0%, #7C3AED 0%, rgba(124,58,237,0) 55%), linear-gradient(135deg, #111436 0%, #2E2A7A 55%, #534AB7 100%);
+          box-shadow: 0 24px 48px -28px rgba(46,42,122,0.8); }
+        .md-hero::after { content: ''; position: absolute; width: 260px; height: 260px; right: -70px; bottom: -120px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.14), rgba(255,255,255,0) 70%); }
+        .md-hero > * { position: relative; z-index: 1; }
+        .md-hero-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+        .md-hero-sub { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+        .md-hero .md-tabs { background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); backdrop-filter: blur(6px); }
+        .md-hero .md-tab { color: rgba(255,255,255,0.75); }
+        .md-hero .md-tab:hover { color: #fff; }
+        .md-hero .md-tab.active { background: #fff; color: ${ACCENT}; box-shadow: 0 6px 16px -8px rgba(0,0,0,0.5); }
+        .md-year { appearance: none; -webkit-appearance: none; background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 9px 34px 9px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+          background-image: linear-gradient(45deg, transparent 50%, #fff 50%), linear-gradient(135deg, #fff 50%, transparent 50%); background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+        .md-year option { color: #101828; }
+        .md-kpi { cursor: pointer; position: relative; overflow: hidden; border-radius: 18px; padding: 16px 16px 14px; background: #fff; border: 1px solid #ECEEF4;
+          box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 14px 30px -22px rgba(16,24,40,0.25); transition: transform .15s ease, box-shadow .15s ease; }
+        .md-kpi:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -18px var(--accent); }
+        .md-kpi .k-label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: ${MUTED}; }
+        .md-kpi .k-label i { color: var(--accent); font-size: 16px; }
+        .md-kpi .k-value { font-size: 34px; font-weight: 800; color: #0B1023; letter-spacing: -0.03em; margin: 6px 0 2px; line-height: 1.1; }
+        .md-kpi .k-sub { font-size: 11.5px; color: ${MUTED}; }
+        .md-kpi .k-cta { font-size: 11px; font-weight: 700; margin-top: 8px; color: #98A2B3; }
+        .md-kpi.active { border: none; color: #fff;
+          background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 55%, #ffffff) 0%, var(--accent) 45%, color-mix(in srgb, var(--accent) 60%, #000000) 100%);
+          box-shadow: 0 18px 32px -16px var(--accent); }
+        .md-kpi.active .k-label, .md-kpi.active .k-label i, .md-kpi.active .k-value, .md-kpi.active .k-sub, .md-kpi.active .k-cta { color: #fff; }
+        .md-kpi.active .k-sub span { color: #fff !important; background: rgba(255,255,255,0.18); padding: 1px 6px; border-radius: 6px; }
+        .md-tabs { display: inline-flex; background: #F2F4F7; border-radius: 999px; padding: 4px; gap: 2px; flex-wrap: wrap; }
+        .md-tab { border: none; background: transparent; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; color: ${MUTED}; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all .15s ease; }
         .md-tab.active { background: #fff; color: ${ACCENT}; box-shadow: 0 1px 3px rgba(16,24,40,0.12); }
         .md-grid-kpi { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
         .md-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
         .md-crm { display: grid; grid-template-columns: 340px 1fr; gap: 14px; align-items: start; }
-        .md-input { width: 100%; box-sizing: border-box; border: 1px solid #D0D5DD; border-radius: 10px; padding: 9px 12px; font-size: 13px; outline: none; }
+        .md-input { width: 100%; box-sizing: border-box; border: 1.5px solid #ECEEF4; background: #F8F9FC; border-radius: 12px; padding: 11px 14px; font-size: 13.5px; outline: none; }
         .md-input:focus { border-color: ${ACCENT}; box-shadow: 0 0 0 3px ${ACCENT_LIGHT}; }
-        .md-list-item { padding: 9px 10px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; }
-        .md-list-item:hover { background: #F9FAFB; }
-        .md-list-item.active { background: ${ACCENT_LIGHT}; border-color: ${ACCENT}40; }
-        .md-weekchip { border: 1px solid ${BORDER}; background: #fff; border-radius: 8px; min-width: 40px; padding: 4px 6px; cursor: pointer; text-align: center; }
-        .md-weekchip.active { background: ${ACCENT}; border-color: ${ACCENT}; color: #fff; }
-        .md-btn { border: 1px solid #D0D5DD; background: #fff; border-radius: 9px; padding: 6px 10px; cursor: pointer; font-size: 13px; color: ${TEXT}; }
+        .md-list-item { padding: 11px 12px; border-radius: 14px; cursor: pointer; border: 1px solid transparent; margin-bottom: 4px; transition: all .15s ease; }
+        .md-list-item:hover { background: #F8F9FC; border-color: #ECEEF4; }
+        .md-list-item.active { background: linear-gradient(135deg, ${ACCENT_LIGHT}, #fff); border-color: ${ACCENT}55; box-shadow: 0 10px 20px -16px ${ACCENT}; }
+        .md-weekchip { border: 1px solid #ECEEF4; background: #F8F9FC; border-radius: 12px; min-width: 44px; padding: 6px 6px; cursor: pointer; text-align: center; transition: all .15s ease; color: ${TEXT}; }
+        .md-weekchip:hover { background: #fff; transform: translateY(-1px); }
+        .md-weekchip.active { background: linear-gradient(135deg, #6D63D8, ${ACCENT} 55%, #3B3487); border-color: transparent; color: #fff; box-shadow: 0 10px 18px -10px ${ACCENT}; }
+        .md-btn { border: 1px solid #ECEEF4; background: #F8F9FC; border-radius: 12px; padding: 8px 14px; cursor: pointer; font-size: 14px; font-weight: 700; color: ${TEXT}; transition: all .15s ease; }
+        .md-btn:hover:not(:disabled) { background: #fff; box-shadow: 0 8px 16px -12px rgba(16,24,40,0.4); }
         .md-btn:disabled { opacity: 0.4; cursor: default; }
         @media (max-width: 900px) { .md-grid-kpi { grid-template-columns: repeat(2, 1fr); } .md-grid-2, .md-crm { grid-template-columns: 1fr; } }
       `}</style>
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
+      <div className="md-hero">
+       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
         <div>
-          <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--color-text)' }}>Mon dashboard</div>
-          <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)', marginTop: 2 }}>{iaName} · toute ton activité depuis que tu utilises l'outil</div>
+          <div className="md-hero-title">Mon dashboard</div>
+          <div className="md-hero-sub">{iaName} · toute ton activité depuis que tu utilises l'outil</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <div className="md-tabs">
@@ -218,11 +256,12 @@ export default function MonDashboard({ iaId, iaName }) {
             ))}
           </div>
           {view !== 'comptes' && (
-            <select className="md-btn" value={annee} onChange={e => setAnnee(Number(e.target.value))}>
+            <select className="md-year" value={annee} onChange={e => setAnnee(Number(e.target.value))}>
               {years.map(y => <option key={y} value={y}>{y}</option>)}
             </select>
           )}
         </div>
+       </div>
       </div>
 
       {view === 'dashboard' && <VueTableau data={data} iaId={iaId} annee={annee} onOpenWeek={() => setView('historique')} />}
@@ -301,18 +340,16 @@ function VueTableau({ data, iaId, annee }) {
           const diff = avg ? Math.round(((v - avg) / avg) * 100) : null
           return (
             <div key={k.key} role="button" tabIndex={0} onClick={() => setFocus(k.key)} onKeyDown={e => { if (e.key === 'Enter') setFocus(k.key) }} title="Cliquer pour voir le détail"
-              style={{ cursor: 'pointer', background: focus === k.key ? k.color + '0F' : '#fff', border: '1px solid ' + (focus === k.key ? k.color : BORDER), borderTop: '3px solid ' + k.color, borderRadius: 14, padding: '14px 16px', boxShadow: focus === k.key ? '0 0 0 3px ' + k.color + '22' : '0 1px 2px rgba(16,24,40,0.05)', transition: 'all 0.15s' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: MUTED }}>
-                <i className={`ti ${k.icon}`} style={{ color: k.color, fontSize: 15 }} aria-hidden="true" /> {k.label}
-              </div>
-              <div style={{ fontSize: 30, fontWeight: 800, color: TITLE, margin: '6px 0 2px' }}>{v}</div>
-              <div style={{ fontSize: 11.5, color: MUTED }}>
+              className={`md-kpi${focus === k.key ? ' active' : ''}`} style={{ '--accent': k.color }}>
+              <div className="k-label"><i className={`ti ${k.icon}`} aria-hidden="true" /> {k.label}</div>
+              <div className="k-value">{v}</div>
+              <div className="k-sub">
                 moy. équipe {avg.toFixed(avg >= 10 ? 0 : 1).replace('.', ',')}
                 {diff !== null && (
                   <span style={{ marginLeft: 6, fontWeight: 700, color: diff >= 0 ? '#0F6E56' : '#B42318' }}>{diff >= 0 ? '+' : ''}{diff}%</span>
                 )}
               </div>
-              <div style={{ fontSize: 11, color: focus === k.key ? k.color : '#98A2B3', marginTop: 6, fontWeight: 600 }}>
+              <div className="k-cta">
                 {focus === k.key ? '▼ détail affiché ci-dessous' : 'Voir le détail →'}
               </div>
             </div>
@@ -320,7 +357,7 @@ function VueTableau({ data, iaId, annee }) {
         })}
       </div>
 
-      <Card style={{ borderLeft: '4px solid ' + focusKpi.color }}>
+      <Card accent={focusKpi.color}>
         <CardTitle icon={focusKpi.icon} right={focusCount !== totals[focusKpi.key] ? <span style={{ fontSize: 11.5, color: MUTED }}>{totals[focusKpi.key]} déclaré{totals[focusKpi.key] > 1 ? 's' : ''} dans les compteurs · {focusCount} détaillé{focusCount > 1 ? 's' : ''}</span> : null}>
           {focusKpi.label} {annee} ({focusCount})
         </CardTitle>
@@ -331,7 +368,7 @@ function VueTableau({ data, iaId, annee }) {
         </div>
       </Card>
 
-      <Card>
+      <Card accent={ACCENT}>
         <CardTitle icon="ti-chart-line" right={<span style={{ fontSize: 12, color: MUTED }}>{weeksActive} semaine{weeksActive > 1 ? 's' : ''} avec des RDV</span>}>Semaine par semaine — {annee}</CardTitle>
         <div style={{ width: '100%', height: 280 }}>
           <ResponsiveContainer>
@@ -350,7 +387,7 @@ function VueTableau({ data, iaId, annee }) {
       </Card>
 
       <div className="md-grid-2">
-        <Card>
+        <Card accent={'#534AB7'}>
           <CardTitle icon="ti-calendar-event">Mes RDV par type</CardTitle>
           {rdvSplit.map(([k, n]) => {
             const objet = { prospects: 'prospect', decouvertes: 'decouverte', clients: 'client', presentations: 'presentation' }[k]
@@ -367,7 +404,7 @@ function VueTableau({ data, iaId, annee }) {
             )
           })}
         </Card>
-        <Card>
+        <Card accent={'#0E7490'}>
           <CardTitle icon="ti-building">Mes comptes les plus vus</CardTitle>
           {top.length === 0 ? <Empty>Aucun RDV détaillé cette année.</Empty> : top.map(a => (
             <div key={a.name} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '6px 0', borderBottom: '1px solid ' + BORDER }}>
@@ -411,7 +448,7 @@ function VueHistorique({ data, iaId, annee }) {
       <Card style={{ padding: '12px 14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
           <button className="md-btn" disabled={week <= minWeek} onClick={() => setWeek(w => w - 1)}>←</button>
-          <div style={{ fontSize: 16, fontWeight: 800, color: TITLE, minWidth: 110, textAlign: 'center' }}>Semaine {week}</div>
+          <div style={{ fontSize: 20, fontWeight: 800, color: '#0B1023', letterSpacing: '-0.02em', minWidth: 130, textAlign: 'center' }}>Semaine {week}</div>
           <button className="md-btn" disabled={week >= maxWeek} onClick={() => setWeek(w => w + 1)}>→</button>
           <span style={{ fontSize: 12, color: MUTED, marginLeft: 6 }}>Clique sur une semaine ci-dessous pour y aller directement</span>
         </div>
@@ -428,21 +465,21 @@ function VueHistorique({ data, iaId, annee }) {
 
       <div className="md-grid-kpi">
         {KPIS.map(k => (
-          <Card key={k.key} style={{ padding: '12px 14px', borderTop: '3px solid ' + k.color }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: MUTED }}>{k.label}</div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: TITLE }}>{s[k.key] || 0}</div>
-          </Card>
+          <div key={k.key} className="md-kpi" style={{ '--accent': k.color, cursor: 'default' }}>
+            <div className="k-label"><i className={`ti ${k.icon}`} aria-hidden="true" /> {k.label}</div>
+            <div className="k-value" style={{ fontSize: 28 }}>{s[k.key] || 0}</div>
+          </div>
         ))}
       </div>
 
       <div className="md-grid-2">
-        <Card>
+        <Card accent={'#534AB7'}>
           <CardTitle icon="ti-calendar-event">RDV de la semaine ({rdv.length})</CardTitle>
           {rdv.length === 0 ? <Empty>Aucun RDV détaillé cette semaine.</Empty> : rdv.map(r => <RdvRow key={r.id} r={r} />)}
           {rdv.some(r => r.compte_rendu) && <div style={{ fontSize: 11, color: MUTED, marginTop: 4 }}>Clique sur un RDV pour lire le compte rendu.</div>}
         </Card>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <Card>
+          <Card accent={'#9D174D'}>
             <CardTitle icon="ti-trophy">Résultats de la semaine</CardTitle>
             {details.length === 0 ? <Empty>Aucun résultat détaillé cette semaine.</Empty> : DETAIL_TYPES.map(t => {
               const list = details.filter(d => d.type === t.type)
@@ -455,7 +492,7 @@ function VueHistorique({ data, iaId, annee }) {
               )
             })}
           </Card>
-          <Card>
+          <Card accent={'#2F8F83'}>
             <CardTitle icon="ti-filter">Gestion du pipe</CardTitle>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               {PIPE_FIELDS.map(([k, label]) => (
@@ -513,8 +550,8 @@ function VueComptes({ data, iaId }) {
 
   return (
     <div className="md-crm">
-      <Card style={{ padding: 12 }}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: TITLE, textTransform: 'uppercase', letterSpacing: '0.04em', margin: '2px 2px 10px' }}>Mes comptes</div>
+      <Card accent={ACCENT} style={{ padding: 14 }}>
+        <CardTitle icon="ti-building">Mes comptes</CardTitle>
         <input className="md-input" placeholder="Rechercher un client ou un contact…" value={search} onChange={e => setSearch(e.target.value)} />
         <div style={{ fontSize: 11.5, color: MUTED, margin: '8px 2px' }}>{list.length} compte{list.length > 1 ? 's' : ''}</div>
         <div style={{ maxHeight: 560, overflowY: 'auto' }}>
@@ -568,9 +605,9 @@ function FicheCompte({ a, contactsById }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <Card>
+      <Card accent={ACCENT}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-          <div style={{ fontSize: 20, fontWeight: 800, color: TITLE }}>{a.name}</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: '#0B1023', letterSpacing: '-0.02em' }}>{a.name}</div>
           <div style={{ fontSize: 12, color: MUTED }}>{Object.keys(a.names).length > 1 ? 'Saisi aussi comme : ' + Object.keys(a.names).filter(n => n !== a.name).join(', ') : ''}</div>
         </div>
         <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginTop: 10, fontSize: 13, color: TEXT }}>
@@ -583,7 +620,7 @@ function FicheCompte({ a, contactsById }) {
       </Card>
 
       {upcoming.length > 0 && (
-        <Card>
+        <Card accent={'#2563EB'}>
           <CardTitle icon="ti-calendar-time">RDV programmés à venir ({upcoming.length})</CardTitle>
           {upcoming.map(p => (
             <div key={p.id} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', fontSize: 12.5, padding: '6px 10px', background: '#F9FAFB', borderRadius: 8, marginBottom: 6 }}>
@@ -597,7 +634,7 @@ function FicheCompte({ a, contactsById }) {
         </Card>
       )}
 
-      <Card>
+      <Card accent={'#534AB7'}>
         <CardTitle icon="ti-users">Contacts rencontrés ({contactList.length})</CardTitle>
         {contactList.length === 0 && <Empty>Aucun RDV détaillé chez ce client.</Empty>}
         {contactList.map(c => {
@@ -628,7 +665,7 @@ function FicheCompte({ a, contactsById }) {
       </Card>
 
       {results.length > 0 && (
-        <Card>
+        <Card accent={'#9D174D'}>
           <CardTitle icon="ti-trophy">Résultats chez ce client</CardTitle>
           {results.map(t => (
             <div key={t.type} style={{ marginBottom: 8 }}>
