@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../supabase'
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { LineChart, Line, BarChart, Bar, Legend, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 
 const currentWeek = () => {
   const now = new Date()
@@ -489,17 +489,46 @@ function PodiumVisuel({ ranking, subtitle }) {
   )
 }
 
-// Charge Chart.js dynamiquement
-if (typeof window !== 'undefined' && !window.Chart) {
-  const script = document.createElement('script')
-  script.src = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js'
-  document.head.appendChild(script)
-}
 
-function VueYTD({ saisies, iaList, refreshKey, annee }) {
-  const chartRef = useRef(null)
-  const chartInstance = useRef(null)
+// Year to Date -- mise en page horizontale (demande d'Antho) : bandeau avec les cumuls de l'année sur une
+// ligne, puis podium + évolution mensuelle côte à côte, et le classement complet de l'équipe en tableau.
+const YTD_CSS = `
+  body:has(.ytd-root), .app:has(.ytd-root) { background: #F4F5FA; }
+  .ytd-root { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 8px 20px 34px; max-width: 1600px; margin: 0 auto; }
+  .ytd-hero { position: relative; overflow: hidden; border-radius: 26px; padding: 24px 26px; margin-bottom: 18px; color: #fff;
+    background: radial-gradient(90% 140% at 100% 0%, #7C3AED 0%, rgba(124,58,237,0) 55%), linear-gradient(135deg, #111436 0%, #2E2A7A 55%, #534AB7 100%);
+    box-shadow: 0 24px 48px -28px rgba(46,42,122,0.8); }
+  .ytd-hero::after { content: ''; position: absolute; width: 300px; height: 300px; right: -90px; bottom: -170px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.14), rgba(255,255,255,0) 70%); pointer-events: none; }
+  .ytd-hero > * { position: relative; z-index: 1; }
+  .ytd-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.65); }
+  .ytd-title { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; }
+  .ytd-sub { font-size: 14.5px; color: rgba(255,255,255,0.72); margin-top: 4px; }
+  .ytd-refresh { border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.12); color: #fff; border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .ytd-refresh:hover { background: rgba(255,255,255,0.2); }
+  .ytd-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+  .ytd-kpi { border-radius: 18px; padding: 14px 16px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); }
+  .ytd-kpi-l { display: flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; color: rgba(255,255,255,0.78); }
+  .ytd-kpi-l .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .ytd-kpi-v { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: 6px; }
+  .ytd-kpi-s { font-size: 12.5px; color: rgba(255,255,255,0.62); margin-top: 2px; }
+  .ytd-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: 16px; margin-bottom: 16px; }
+  .ytd-card { position: relative; overflow: hidden; background: #fff; border: 1px solid #ECEEF4; border-radius: 22px; padding: 20px 22px;
+    box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 18px 40px -26px rgba(16,24,40,0.25); }
+  .ytd-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--accent, #534AB7), color-mix(in srgb, var(--accent, #534AB7) 30%, #ffffff)); }
+  .ytd-card-t { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .ytd-card-t b { font-size: 19px; font-weight: 800; color: #0B1023; letter-spacing: -0.015em; }
+  .ytd-card-t span { font-size: 13px; color: #667085; font-weight: 600; }
+  .ytd-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .ytd-table th { text-align: right; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #667085; padding: 10px 12px; background: #F8F9FC; }
+  .ytd-table th:first-child, .ytd-table td:first-child { text-align: left; }
+  .ytd-table td { text-align: right; padding: 11px 12px; border-top: 1px solid #F2F4F7; color: #344054; font-variant-numeric: tabular-nums; }
+  .ytd-table tr:hover td { background: #FAFAFF; }
+  .ytd-bar { height: 6px; background: #F2F4F7; border-radius: 4px; overflow: hidden; min-width: 80px; }
+  .ytd-bar > div { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #6D63D8, #534AB7); }
+  @media (max-width: 1100px) { .ytd-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ytd-grid { grid-template-columns: 1fr; } }
+`
 
+function VueYTD({ saisies, annee, onRefresh }) {
   // Grouper par IA sur toute l'année — exclure P1 of the week
   const ytdByIa = {}
   saisies.forEach(s => {
@@ -514,102 +543,108 @@ function VueYTD({ saisies, iaList, refreshKey, annee }) {
   })
 
   // Formule YTD : 0.5pt RDV · 1pt Prez · 2pts Sign. · 4pts Dém.
-  const top5 = Object.values(ytdByIa)
+  const classement = Object.values(ytdByIa)
     .map(ia => ({ name: ia.nom, score: ia.rdv * 0.5 + ia.prez * 1 + ia.sign * 2 + ia.dem * 4, ...ia }))
-    .filter(ia => ia.score > 0)
     .sort((a, b) => b.score - a.score)
-    .slice(0, 5)
+  const top5 = classement.filter(ia => ia.score > 0).slice(0, 5)
+  const maxScore = classement[0]?.score || 1
 
-  // Totaux YTD
-  const totalPrez = Object.values(ytdByIa).reduce((a, ia) => a + ia.prez, 0)
-  const totalSign = Object.values(ytdByIa).reduce((a, ia) => a + ia.sign, 0)
-  const totalDem  = Object.values(ytdByIa).reduce((a, ia) => a + ia.dem,  0)
-  const totalFin  = Object.values(ytdByIa).reduce((a, ia) => a + ia.fin,  0)
+  const tot = k => Object.values(ytdByIa).reduce((a, ia) => a + ia[k], 0)
+  const totalRdv = tot('rdv'), totalPrez = tot('prez'), totalSign = tot('sign'), totalDem = tot('dem'), totalFin = tot('fin')
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0)
 
   // Données mensuelles (via semaine → mois approximatif)
   const monthLabels = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc']
-  const monthly = Array.from({ length: 12 }, () => ({ prez: 0, sign: 0, dem: 0, fin: 0 }))
+  const monthly = Array.from({ length: 12 }, (_, i) => ({ name: monthLabels[i], Présentations: 0, Signatures: 0, Démarrages: 0, 'Fins mission': 0 }))
   saisies.forEach(s => {
     if (!s.ia?.nom || s.ia.nom.toLowerCase().includes('p1')) return
     const month = Math.min(11, Math.floor(((s.semaine || 1) - 1) / 4.33))
-    monthly[month].prez += s.presentations || 0
-    monthly[month].sign += s.signatures || 0
-    monthly[month].dem  += s.demarrages || 0
-    monthly[month].fin  += s.fins_de_mission || 0
+    monthly[month].Présentations += s.presentations || 0
+    monthly[month].Signatures += s.signatures || 0
+    monthly[month].Démarrages += s.demarrages || 0
+    monthly[month]['Fins mission'] += s.fins_de_mission || 0
   })
-  const currentMonth = new Date().getMonth()
-  const activeMonths = monthly.slice(0, currentMonth + 1)
-  const activeLabels = monthLabels.slice(0, currentMonth + 1)
+  const activeMonths = monthly.slice(0, new Date().getMonth() + 1)
 
-  useEffect(() => {
-    if (!chartRef.current) return
-    if (chartInstance.current) chartInstance.current.destroy()
-
-    const ctx = chartRef.current.getContext('2d')
-    chartInstance.current = new window.Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: activeLabels,
-        datasets: [
-          { label: 'Présentations', data: activeMonths.map(m => m.prez), backgroundColor: '#1E40AF' },
-          { label: 'Signatures',    data: activeMonths.map(m => m.sign), backgroundColor: '#9D174D' },
-          { label: 'Démarrages',    data: activeMonths.map(m => m.dem),  backgroundColor: '#065F46' },
-          { label: 'Fins mission',  data: activeMonths.map(m => m.fin),  backgroundColor: '#92400E' },
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          datalabels: { display: false }
-        },
-        scales: {
-          x: { ticks: { font: { size: 11 }, autoSkip: false }, grid: { display: false } },
-          y: { ticks: { font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.05)' } }
-        }
-      }
-    })
-    return () => { if (chartInstance.current) chartInstance.current.destroy() }
-  }, [saisies])
+  const KPI = [
+    { l: 'RDV', v: totalRdv, c: '#A78BFA', s: `${classement.length} commerciaux` },
+    { l: 'Présentations', v: totalPrez, c: '#60A5FA', s: `${pct(totalPrez, totalRdv)} % des RDV` },
+    { l: 'Signatures', v: totalSign, c: '#F472B6', s: `${pct(totalSign, totalPrez)} % des présentations` },
+    { l: 'Démarrages', v: totalDem, c: '#34D399', s: `${totalDem - totalFin >= 0 ? '+' : ''}${totalDem - totalFin} net vs fins de mission` },
+    { l: 'Fins de mission', v: totalFin, c: '#FBBF24', s: 'cumul depuis janvier' },
+  ]
 
   return (
-    <>
-      {/* Podium Top 5 */}
-      <SectionHeader title="Top 5 — Year to Date" color="#854D0E" icon="🏆" subtitle="0.5pt RDV · 1pt Prez · 2pts Sign. · 4pts Dém." />
-      <PodiumVisuel ranking={top5} />
-
-      {/* Récap YTD */}
-      <SectionHeader title="Activité équipe — YTD" color="#1E40AF" icon="📊" subtitle="Cumul depuis le début de l'année" />
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 10, marginBottom: 24 }}>
-        {[
-          { label: 'Présentations', color: '#1E40AF', bg: '#DBEAFE', val: totalPrez },
-          { label: 'Signatures',    color: '#9D174D', bg: '#FCE7F3', val: totalSign },
-          { label: 'Démarrages',    color: '#065F46', bg: '#D1FAE5', val: totalDem  },
-          { label: 'Fins mission',  color: '#92400E', bg: '#FEF3C7', val: totalFin  },
-        ].map(k => (
-          <div key={k.label} style={{ background: k.bg, borderRadius: 12, padding: '14px 16px' }}>
-            <div style={{ fontSize: 11, color: k.color, fontWeight: 600, opacity: 0.75, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.3px' }}>{k.label}</div>
-            <div style={{ fontSize: 30, fontWeight: 800, color: k.color, letterSpacing: '-1px' }}>{k.val}</div>
+    <div className="ytd-root md-root">
+      <style>{YTD_CSS}</style>
+      <div className="ytd-hero">
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
+          <div>
+            <div className="ytd-eyebrow">Cumul équipe {annee}</div>
+            <div className="ytd-title">Year to Date</div>
+            <div className="ytd-sub">Toute l'activité commerciale depuis le 1er janvier</div>
           </div>
-        ))}
-      </div>
-
-      {/* Graphique mensuel */}
-      <SectionHeader title="Évolution mensuelle" color="#1E40AF" icon="📅" subtitle="Activité mois par mois" />
-      <div style={{ background: '#DBEAFE', borderRadius: 14, padding: 16, marginBottom: 24 }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 12 }}>
-          {[['#1E40AF','Présentations'],['#9D174D','Signatures'],['#065F46','Démarrages'],['#92400E','Fins mission']].map(([c,l]) => (
-            <div key={l} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: c, fontWeight: 600 }}>
-              <div style={{ width: 10, height: 10, borderRadius: 2, background: c }}></div>{l}
+          <button className="ytd-refresh" onClick={onRefresh}>↻ Actualiser</button>
+        </div>
+        <div className="ytd-kpis">
+          {KPI.map(k => (
+            <div key={k.l} className="ytd-kpi">
+              <div className="ytd-kpi-l"><span className="dot" style={{ background: k.c }} />{k.l}</div>
+              <div className="ytd-kpi-v">{k.v}</div>
+              <div className="ytd-kpi-s">{k.s}</div>
             </div>
           ))}
         </div>
-        <div style={{ position: 'relative', width: '100%', height: 260 }}>
-          <canvas ref={chartRef} id="ytdMonthlyChart" role="img" aria-label="Activité mensuelle par type">Activité mensuelle équipe.</canvas>
+      </div>
+
+      <div className="ytd-grid">
+        <div className="ytd-card" style={{ '--accent': '#BE185D' }}>
+          <div className="ytd-card-t"><b>🏆 Top 5 de l'année</b><span>0,5 pt RDV · 1 pt prez · 2 pts sign. · 4 pts dém.</span></div>
+          <PodiumVisuel ranking={top5} />
+        </div>
+        <div className="ytd-card" style={{ '--accent': '#1E40AF' }}>
+          <div className="ytd-card-t"><b>📅 Évolution mois par mois</b><span>Présentations, signatures, démarrages, fins de mission</span></div>
+          <div style={{ width: '100%', height: 360 }}>
+            <ResponsiveContainer>
+              <BarChart data={activeMonths} margin={{ top: 6, right: 8, left: -16, bottom: 0 }} barGap={2}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#F2F4F7" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#667085' }} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#667085' }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: 12, fontSize: 13 }} cursor={{ fill: '#F4F5FA' }} />
+                <Legend wrapperStyle={{ fontSize: 13 }} />
+                <Bar dataKey="Présentations" fill="#3B82F6" radius={[5, 5, 0, 0]} />
+                <Bar dataKey="Signatures" fill="#DB2777" radius={[5, 5, 0, 0]} />
+                <Bar dataKey="Démarrages" fill="#10B981" radius={[5, 5, 0, 0]} />
+                <Bar dataKey="Fins mission" fill="#F59E0B" radius={[5, 5, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
       </div>
-    </>
+
+      <div className="ytd-card">
+        <div className="ytd-card-t"><b>📊 Classement complet de l'équipe</b><span>Cumul {annee} par commercial</span></div>
+        <div style={{ overflowX: 'auto' }}>
+          <table className="ytd-table">
+            <thead>
+              <tr><th>#</th><th style={{ textAlign: 'left' }}>Commercial</th><th>RDV</th><th>Présentations</th><th>Signatures</th><th>Démarrages</th><th>Fins de mission</th><th>Prez → sign.</th><th>Score</th><th style={{ width: '18%' }}></th></tr>
+            </thead>
+            <tbody>
+              {classement.map((r, i) => (
+                <tr key={r.name}>
+                  <td style={{ fontWeight: 800, color: i < 3 ? '#B45309' : '#98A2B3' }}>{['🥇', '🥈', '🥉'][i] || i + 1}</td>
+                  <td style={{ textAlign: 'left', fontWeight: 800, color: '#0B1023' }}>{r.name}</td>
+                  <td>{r.rdv}</td><td>{r.prez}</td><td>{r.sign}</td><td>{r.dem}</td><td>{r.fin}</td>
+                  <td>{r.prez ? pct(r.sign, r.prez) + ' %' : '—'}</td>
+                  <td style={{ fontWeight: 800, color: '#534AB7' }}>{r.score % 1 === 0 ? r.score : r.score.toFixed(1)}</td>
+                  <td><div className="ytd-bar"><div style={{ width: pct(r.score, maxScore) + '%' }} /></div></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -651,6 +686,8 @@ export default function Dashboard({ ytdOnly = false, scopeMembers = null }) {
     </div>
   )
 
+  if (ytdOnly) return <VueYTD saisies={saisies} annee={annee} onRefresh={() => { load(); setRefreshKey(k => k + 1) }} />
+
   return (
     <div style={{ padding: '14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
@@ -666,7 +703,7 @@ export default function Dashboard({ ytdOnly = false, scopeMembers = null }) {
       </div>
 
       {ytdOnly ? (
-        <VueYTD saisies={saisies} iaList={iaList} refreshKey={refreshKey} annee={annee} />
+        <VueYTD saisies={saisies} annee={annee} onRefresh={() => { load(); setRefreshKey(k => k + 1) }} />
       ) : (
         <>
           <div style={{ display: 'flex', background: 'var(--color-background-secondary)', borderRadius: 12, padding: 4, marginBottom: 20, border: '1px solid var(--color-border-tertiary)' }}>
