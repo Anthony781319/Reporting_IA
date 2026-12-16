@@ -120,6 +120,12 @@ export default function App() {
     { id: 'ytd',               icon: 'ti-chart-bar',      label: 'Year to Date' },
     { id: 'entretiens',        icon: 'ti-messages',       label: '1:1' },
   ]
+  // Dashboard Anthony : Ma saisie et 1:1 retirés (demande d'Antho) -- Stéphane garde le jeu d'onglets complet
+  const anthonyManagerTabs = [
+    { id: 'dashboard-manager', icon: 'ti-layout-columns', label: 'Dashboard' },
+    { id: 'bilan-equipe',      icon: 'ti-chart-bar',      label: 'Bilan équipe' },
+    { id: 'ytd',               icon: 'ti-calendar-stats', label: 'Year to Date' },
+  ]
   const teamManagerTabs = [
     { id: 'dashboard-manager', icon: 'ti-layout-columns', label: 'Dashboard' },
     { id: 'bilan-equipe',      icon: 'ti-chart-bar',      label: 'Bilan équipe' },
@@ -146,7 +152,7 @@ export default function App() {
   const intercontratsTabs = [{ id: 'intercontrats', icon: 'ti-list-details', label: 'Intercontrats' }]
   const reunionTabs = [{ id: 'reunion', icon: 'ti-calendar-event', label: 'Préparer la réunion' }]
 
-  const tabs = isTeamManager ? teamManagerTabs : isManager ? managerTabs : isAdminOnly ? adminOnlyTabs : isProd2027 ? prod2027Tabs : isP1 ? p1Tabs : isCR ? crTabs : isRH ? rhTabs : isContacts ? contactsTabs : isProspection ? prospectionTabs : isChallengeItc ? challengeItcTabs : isIntercontrats ? intercontratsTabs : isReunion ? reunionTabs : userTabs
+  const tabs = isTeamManager ? teamManagerTabs : isManager ? (isStephaneManager ? managerTabs : anthonyManagerTabs) : isAdminOnly ? adminOnlyTabs : isProd2027 ? prod2027Tabs : isP1 ? p1Tabs : isCR ? crTabs : isRH ? rhTabs : isContacts ? contactsTabs : isProspection ? prospectionTabs : isChallengeItc ? challengeItcTabs : isIntercontrats ? intercontratsTabs : isReunion ? reunionTabs : userTabs
 
   const managerScope = isTeamManager ? ROMAIN_TEAM : isStephaneManager ? STEPHANE_TEAM : null
 
@@ -171,7 +177,7 @@ export default function App() {
   }
 
   return (
-    <div className={`app${tab === 'p1' || tab === 'challenge-itc' || tab === 'intercontrats' || tab === 'saisie-cr' || tab === 'prod-2027' || tab === 'reunion' ? ' wide' : ''}`}>
+    <div className={`app${tab === 'p1' || tab === 'challenge-itc' || tab === 'intercontrats' || tab === 'saisie-cr' || tab === 'prod-2027' || tab === 'reunion' || tab === 'bilan-equipe' || tab === 'ytd' || tab === 'dashboard-manager' ? ' wide' : ''}`}>
       <div className="nav">
         <div className="nav-title">
           <i className="ti ti-chart-bar" aria-hidden="true"></i>
