@@ -651,6 +651,8 @@ export default function Prod2027() {
   const [loadError, setLoadError] = useState('')
   const [search, setSearch] = useState('')
   const [selectedManagerId, setSelectedManagerId] = useState('')
+  // Filtre client (demande d'Antho) -- '' = tous, '__SANS__' = collaborateurs sans client renseigné
+  const [selectedClientId, setSelectedClientId] = useState('')
   const [selectedCategorie, setSelectedCategorie] = useState(null)
   const [alerteSeuil, setAlerteSeuil] = useState(30)
   const [showAlertesOnly, setShowAlertesOnly] = useState(false)
@@ -814,6 +816,8 @@ export default function Prod2027() {
       return (cat === 'Prod' || cat === 'Prod forfait') && r.date_fin && diffDaysISO(refDate, r.date_fin) <= alerteSeuil
     })
     if (selectedManagerId) result = result.filter(r => r.manager?.id === selectedManagerId)
+    if (selectedClientId === '__SANS__') result = result.filter(r => !r.client?.id)
+    else if (selectedClientId) result = result.filter(r => r.client?.id === selectedClientId)
     if (search.trim()) {
       const term = search.trim().toLowerCase()
       result = result.filter(r => `${r.collaborateur?.nom} ${r.collaborateur?.prenom}`.toLowerCase().includes(term))
@@ -822,7 +826,22 @@ export default function Prod2027() {
       if (showAlertesOnly) return (a.date_fin || '9999-99-99').localeCompare(b.date_fin || '9999-99-99')
       return (a.collaborateur?.nom || '').localeCompare(b.collaborateur?.nom || '')
     })
-  }, [rows, search, selectedCategorie, showAlertesOnly, alerteSeuil, refDate, selectedManagerId])
+  }, [rows, search, selectedCategorie, showAlertesOnly, alerteSeuil, refDate, selectedManagerId, selectedClientId])
+
+  // Clients proposés dans le filtre : uniquement ceux présents à la date affichée (et chez l'IA
+  // sélectionnée le cas échéant), avec leur effectif -- pour ne pas proposer des clients vides.
+  const clientsFiltre = useMemo(() => {
+    const base = selectedManagerId ? rows.filter(r => r.manager?.id === selectedManagerId) : rows
+    const map = new Map()
+    let sans = 0
+    for (const r of base) {
+      if (CATEGORIES_HORS_EFFECTIF.includes(tuileKey(r))) continue
+      if (!r.client?.id) { sans++; continue }
+      const e = map.get(r.client.id) || { id: r.client.id, nom: r.client.nom, n: 0 }
+      e.n++; map.set(r.client.id, e)
+    }
+    return { liste: [...map.values()].sort((a, b) => (a.nom || '').localeCompare(b.nom || '')), sans }
+  }, [rows, selectedManagerId])
 
   const exporterPopulation = () => {
     const entetes = ['Nom', 'Prénom', 'Contrat', 'Statut', 'Catégorie', 'Manager', 'Client', 'Date début', 'Date fin', 'Commentaire']
@@ -1050,10 +1069,19 @@ export default function Prod2027() {
             </div>
             <div style={{ position: 'relative' }}>
               <i className="ti ti-user-star" aria-hidden="true" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: TEXT_SECONDARY, fontSize: 15, pointerEvents: 'none' }}></i>
-              <select value={selectedManagerId} onChange={e => setSelectedManagerId(e.target.value)}
+              <select value={selectedManagerId} onChange={e => { setSelectedManagerId(e.target.value); setSelectedClientId('') }}
                 style={{ padding: '10px 14px 10px 34px', borderRadius: 10, border: '1px solid ' + BORDER, fontSize: 13.5, background: '#fff', color: selectedManagerId ? TITLE_COLOR : TEXT_SECONDARY, maxWidth: 170 }}>
                 <option value="">Toutes les IA</option>
                 {managers.map(m => <option key={m.id} value={m.id}>{m.nom}</option>)}
+              </select>
+            </div>
+            <div style={{ position: 'relative' }}>
+              <i className="ti ti-building" aria-hidden="true" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: TEXT_SECONDARY, fontSize: 15, pointerEvents: 'none' }}></i>
+              <select value={selectedClientId} onChange={e => setSelectedClientId(e.target.value)}
+                style={{ padding: '10px 14px 10px 34px', borderRadius: 10, border: '1px solid ' + (selectedClientId ? ACCENT : BORDER), fontSize: 13.5, background: '#fff', color: selectedClientId ? TITLE_COLOR : TEXT_SECONDARY, maxWidth: 200 }}>
+                <option value="">Tous les clients</option>
+                {clientsFiltre.liste.map(c => <option key={c.id} value={c.id}>{c.nom} ({c.n})</option>)}
+                {clientsFiltre.sans > 0 && <option value="__SANS__">Sans client ({clientsFiltre.sans})</option>}
               </select>
             </div>
             <div style={{ position: 'relative' }}>
@@ -1279,11 +1307,11 @@ export default function Prod2027() {
         <div style={{ background: '#fff', border: '1px solid ' + BORDER, borderRadius: 16, overflow: 'hidden', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
           <div style={{ padding: '16px 22px', borderBottom: '1px solid ' + BORDER, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ fontSize: 14, fontWeight: 600, color: TITLE_COLOR }}>
-              Collaborateurs au {formatDateFR(refDate)}{selectedCategorie ? ` — ${selectedCategorie === '__IMPRODUCTIFS__' ? 'Improductifs (ITC + KRH + Maladie)' : selectedCategorie === '__PRODUCTION__' ? 'Personnes qui produisent' : selectedCategorie}` : ''}{showAlertesOnly ? ` — fins de période Prod ≤ ${alerteSeuil}j` : ''}{selectedManagerId ? ` — ${managers.find(m => m.id === selectedManagerId)?.nom || ''}` : ''}
+              Collaborateurs au {formatDateFR(refDate)}{selectedCategorie ? ` — ${selectedCategorie === '__IMPRODUCTIFS__' ? 'Improductifs (ITC + KRH + Maladie)' : selectedCategorie === '__PRODUCTION__' ? 'Personnes qui produisent' : selectedCategorie}` : ''}{showAlertesOnly ? ` — fins de période Prod ≤ ${alerteSeuil}j` : ''}{selectedManagerId ? ` — ${managers.find(m => m.id === selectedManagerId)?.nom || ''}` : ''}{selectedClientId ? ` — ${selectedClientId === '__SANS__' ? 'Sans client' : (clientsFiltre.liste.find(c => c.id === selectedClientId)?.nom || clients.find(c => c.id === selectedClientId)?.nom || '')}` : ''}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              {(selectedCategorie || showAlertesOnly || selectedManagerId) && (
-                <button onClick={() => { setSelectedCategorie(null); setShowAlertesOnly(false); setSelectedManagerId('') }}
+              {(selectedCategorie || showAlertesOnly || selectedManagerId || selectedClientId) && (
+                <button onClick={() => { setSelectedCategorie(null); setShowAlertesOnly(false); setSelectedManagerId(''); setSelectedClientId('') }}
                   style={{ background: 'none', border: 'none', color: ACCENT, fontSize: 12.5, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>
                   Réinitialiser
                 </button>
