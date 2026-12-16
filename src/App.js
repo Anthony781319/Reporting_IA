@@ -17,6 +17,7 @@ import Intercontrats from './pages/Intercontrats'
 import Prod2027 from './pages/Prod2027'
 import ReunionPrep from './pages/ReunionPrep'
 import MonDashboard from './pages/MonDashboard'
+import MonDashboardCR from './pages/MonDashboardCR'
 import './App.css'
 
 const ADMIN_PASSWORD = 'go'
@@ -131,7 +132,10 @@ export default function App() {
     { id: 'mon-dashboard', icon: 'ti-layout-dashboard', label: 'Mon dashboard' },
   ]
   const p1Tabs   = [{ id: 'p1',           icon: 'ti-target',    label: 'P1 of the week' }]
-  const crTabs   = [{ id: 'saisie-cr',    icon: 'ti-edit',      label: 'Mon reporting' }]
+  const crTabs   = [
+    { id: 'saisie-cr',        icon: 'ti-edit',             label: 'Mon reporting' },
+    { id: 'mon-dashboard-cr', icon: 'ti-layout-dashboard', label: 'Mon dashboard' },
+  ]
   const rhTabs   = [{ id: 'dashboard-rh', icon: 'ti-chart-bar', label: 'Dashboard RH' }]
   const contactsTabs = [{ id: 'contacts', icon: 'ti-address-book', label: 'Contacts' }]
   const prospectionTabs = [
@@ -202,6 +206,7 @@ export default function App() {
         {tab === 'admin'             && <Admin onSelectIA={(id, nom) => {}} selectedIaId={user.id} />}
         {tab === 'p1'                && <P1Page />}
         {tab === 'saisie-cr'         && <SaisieCR crNom={user.nom} entite={user.entite} />}
+        {tab === 'mon-dashboard-cr'  && <MonDashboardCR crNom={user.nom} />}
         {tab === 'dashboard-rh'      && <DashboardRH />}
         {tab === 'entretiens'        && <Entretiens scopeMembers={managerScope} />}
         {tab === 'contacts'          && <Contacts />}
