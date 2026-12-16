@@ -1,12 +1,75 @@
 import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '../supabase'
 
-const ACCENT = '#4338CA'
-const ACCENT_SOFT = '#EEF0FF'
-const BORDER = '#E5E1DC'
-const TITLE_COLOR = '#2B2A28'
-const TEXT_SECONDARY = '#6B6A66'
-const BG_PAGE = '#FAFAF9'
+const ACCENT = '#534AB7'
+const ACCENT_SOFT = '#EEEDFE'
+const BORDER = '#ECEEF4'
+const TITLE_COLOR = '#101828'
+const TEXT_SECONDARY = '#667085'
+const BG_PAGE = '#F4F5FA'
+const SHADOW_CARD = '0 1px 2px rgba(16,24,40,0.04), 0 14px 30px -22px rgba(16,24,40,0.25)'
+const GRAD_ACCENT = 'linear-gradient(135deg, #6D63D8, #534AB7 55%, #3B3487)'
+
+// Habillage "v2" de Prod 2027 (même direction artistique que Ma saisie / Mon dashboard) :
+// police Plus Jakarta Sans, bandeau dégradé, cartes arrondies à ombre douce, barre de filtres en pilules.
+const P27_CSS = `
+  body:has(.p27-v2), .app:has(.p27-v2) { background: ${BG_PAGE}; }
+  .p27-v2, .p27-v2 input, .p27-v2 select, .p27-v2 button, .p27-v2 textarea { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  .p27-hero { position: relative; overflow: hidden; border-radius: 26px; padding: 26px 28px; margin-bottom: 18px; color: #fff;
+    background: radial-gradient(90% 140% at 100% 0%, #7C3AED 0%, rgba(124,58,237,0) 55%), linear-gradient(135deg, #111436 0%, #2E2A7A 55%, #534AB7 100%);
+    box-shadow: 0 24px 48px -28px rgba(46,42,122,0.8); }
+  .p27-hero::after { content: ''; position: absolute; width: 320px; height: 320px; right: -90px; bottom: -170px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.14), rgba(255,255,255,0) 70%); pointer-events: none; }
+  .p27-hero > * { position: relative; z-index: 1; }
+  .p27-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.65); }
+  .p27-hero-title { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; line-height: 1.1; }
+  .p27-hero-sub { font-size: 15px; color: rgba(255,255,255,0.72); margin-top: 6px; }
+  .p27-tabs { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); backdrop-filter: blur(6px); }
+  .p27-tab { border: none; background: transparent; color: rgba(255,255,255,0.78); padding: 9px 16px; border-radius: 999px; font-size: 14.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: all .15s ease; }
+  .p27-tab:hover { color: #fff; }
+  .p27-tab.active { background: #fff; color: ${ACCENT}; box-shadow: 0 6px 16px -8px rgba(0,0,0,0.5); }
+  .p27-hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+  .p27-hstat { border-radius: 18px; padding: 14px 16px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); transition: all .15s ease; }
+  .p27-hstat.clickable { cursor: pointer; }
+  .p27-hstat.clickable:hover { background: rgba(255,255,255,0.14); transform: translateY(-2px); }
+  .p27-hstat.active { background: #fff; border-color: #fff; box-shadow: 0 16px 30px -18px rgba(0,0,0,0.6); }
+  .p27-hstat-label { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: rgba(255,255,255,0.75); }
+  .p27-hstat-value { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 6px 0 2px; }
+  .p27-hstat-sub { font-size: 12.5px; color: rgba(255,255,255,0.65); }
+  .p27-hstat.active .p27-hstat-label, .p27-hstat.active .p27-hstat-sub { color: #667085; }
+  .p27-hstat.active .p27-hstat-label i { color: ${ACCENT}; }
+  .p27-hstat.active .p27-hstat-value { color: #0B1023; }
+  .p27-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; margin-bottom: 18px; background: #fff; border: 1px solid ${BORDER}; border-radius: 20px; box-shadow: ${SHADOW_CARD}; }
+  .p27-field { position: relative; display: flex; align-items: center; }
+  .p27-field > i { position: absolute; left: 13px; color: #98A2B3; font-size: 16px; pointer-events: none; }
+  .p27-field input, .p27-field select { width: 100%; box-sizing: border-box; border: 1.5px solid #ECEEF4; background: #F8F9FC; border-radius: 12px; padding: 10px 14px 10px 38px; font-size: 14.5px; color: #101828; outline: none; transition: all .15s ease; max-width: 230px; }
+  .p27-field:first-child input { max-width: none; }
+  .p27-field input:focus, .p27-field select:focus { border-color: ${ACCENT}; background: #fff; box-shadow: 0 0 0 3px ${ACCENT_SOFT}; }
+  .p27-field.on select { border-color: ${ACCENT}; background: ${ACCENT_SOFT}; color: ${ACCENT}; font-weight: 700; }
+  .p27-field.on > i { color: ${ACCENT}; }
+  .p27-primary { display: flex; align-items: center; gap: 7px; padding: 11px 18px; border: none; border-radius: 12px; cursor: pointer; white-space: nowrap; font-size: 14.5px; font-weight: 700; color: #fff; background: ${GRAD_ACCENT}; box-shadow: 0 10px 20px -10px ${ACCENT}; transition: transform .15s ease; margin-left: auto; }
+  .p27-primary:hover { transform: translateY(-1px); }
+  .p27-panel { background: #fff; border: 1px solid ${BORDER}; border-radius: 22px; padding: 22px 24px; box-shadow: ${SHADOW_CARD}; }
+  .p27-tile { transition: transform .15s ease, box-shadow .15s ease; }
+  .p27-tile:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -20px rgba(16,24,40,0.35) !important; }
+  .p27-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .p27-cat { position: relative; overflow: hidden; cursor: pointer; background: #fff; border: 1px solid ${BORDER}; border-radius: 20px; padding: 16px 16px 14px; box-shadow: ${SHADOW_CARD}; transition: transform .15s ease, box-shadow .15s ease; }
+  .p27-cat::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 30%, #ffffff)); }
+  .p27-cat:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -18px var(--accent); }
+  .p27-cat-chip { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px;
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #000000)); box-shadow: 0 8px 16px -8px var(--accent); }
+  .p27-cat-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #9A3412; background: #FFEDD5; padding: 3px 8px; border-radius: 999px; }
+  .p27-cat-value { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; color: #0B1023; line-height: 1.1; margin-top: 12px; }
+  .p27-cat-label { font-size: 14px; font-weight: 700; color: #344054; margin-top: 2px; }
+  .p27-cat-sub { font-size: 12.5px; color: #667085; margin-top: 2px; }
+  .p27-cat.active { border-color: transparent; background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 55%, #ffffff) 0%, var(--accent) 45%, color-mix(in srgb, var(--accent) 60%, #000000) 100%); box-shadow: 0 18px 32px -16px var(--accent); }
+  .p27-cat.active::before { display: none; }
+  .p27-cat.active .p27-cat-chip { background: rgba(255,255,255,0.2); box-shadow: none; }
+  .p27-cat.active .p27-cat-value, .p27-cat.active .p27-cat-label, .p27-cat.active .p27-cat-sub { color: #fff; }
+  .p27-v2 table thead th { background: #F8F9FC; }
+  .p27-v2 input:not([type=checkbox]):not([type=radio]), .p27-v2 select, .p27-v2 textarea { background-color: #F8F9FC; }
+  .p27-v2 input:focus, .p27-v2 select:focus, .p27-v2 textarea:focus { background-color: #fff; border-color: ${ACCENT}; box-shadow: 0 0 0 3px ${ACCENT_SOFT}; outline: none; }
+  @media (max-width: 900px) { .p27-hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .p27-primary { margin-left: 0; } }
+`
 
 const CATEGORIE_STYLE = {
   'Prod':              { color: '#0F6E56', bg: '#E1F5EE', icon: 'ti-briefcase' },
@@ -19,7 +82,7 @@ const CATEGORIE_STYLE = {
   'Sortie':             { color: '#6B7280', bg: '#F1F0EE', icon: 'ti-door-exit' },
   'Sortie périmètre':   { color: '#9CA3AF', bg: '#F5F5F4', icon: 'ti-logout-2' },
 }
-const DEFAULT_CAT_STYLE = { color: '#6B6A66', bg: '#F1EFE8', icon: 'ti-user' }
+const DEFAULT_CAT_STYLE = { color: '#6B6A66', bg: '#F2F4F7', icon: 'ti-user' }
 // Catégories exclues du "Total effectif" (elles restent affichées comme vignettes, juste pas comptées dedans)
 const CATEGORIES_HORS_EFFECTIF = ['Sortie', 'Sortie périmètre']
 // Catégories comptées dans le "Total effectif" (liste explicite, pour ne jamais inclure Sortie / Sortie périmètre par erreur)
@@ -95,7 +158,7 @@ function BudgetRow({ label, values, bold, editable, editingMois, editValue, setE
   const clickable = editable || !!lists
   return (
     <tr style={{ borderTop: '1px solid ' + BORDER }}>
-      <td style={{ padding: '9px 14px', fontSize: 12.5, fontWeight: bold ? 700 : 500, color: TITLE_COLOR, whiteSpace: 'nowrap', position: 'sticky', left: 0, background: '#fff', zIndex: 1 }}>
+      <td style={{ padding: '9px 14px', fontSize: 13.5, fontWeight: bold ? 700 : 500, color: TITLE_COLOR, whiteSpace: 'nowrap', position: 'sticky', left: 0, background: '#fff', zIndex: 1 }}>
         {label}
       </td>
       {values.map((v, i) => {
@@ -108,13 +171,13 @@ function BudgetRow({ label, values, bold, editable, editingMois, editValue, setE
         }
         return (
           <td key={mois} onClick={handleClick}
-            style={{ padding: '9px 8px', textAlign: 'center', fontSize: 12.5, fontWeight: bold ? 700 : 500, color, position: 'relative',
+            style={{ padding: '9px 8px', textAlign: 'center', fontSize: 13.5, fontWeight: bold ? 700 : 500, color, position: 'relative',
               cursor: clickable && (!editable || !fige) ? 'pointer' : 'default',
-              background: editable ? (fige ? '#F1EFE8' : ACCENT_SOFT) : 'transparent', minWidth: 46 }}>
+              background: editable ? (fige ? '#F2F4F7' : ACCENT_SOFT) : 'transparent', minWidth: 46 }}>
             {isEditing ? (
               <input autoFocus value={editValue} onChange={e => setEditValue(e.target.value)} onBlur={onSaveEdit}
                 onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()}
-                style={{ width: 44, padding: '2px 3px', borderRadius: 5, border: '1px solid ' + ACCENT, fontSize: 12.5, textAlign: 'center' }} />
+                style={{ width: 44, padding: '2px 3px', borderRadius: 5, border: '1px solid ' + ACCENT, fontSize: 13.5, textAlign: 'center' }} />
             ) : (
               <span style={{ textDecoration: lists && !editable ? 'underline' : 'none', textDecorationColor: BORDER, textUnderlineOffset: 3 }}>
                 {fmtNum(v)}
@@ -144,19 +207,19 @@ function DrillDownModal({ info, onClose }) {
     telechargerCSV(nomFichier, entetes, lignes)
   }
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(20,18,15,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(16,24,40,0.5)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}
       onClick={onClose}>
       <div style={{ background: '#fff', borderRadius: 18, padding: 26, width: '100%', maxWidth: 560, maxHeight: '80vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.25)' }}
         onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-          <div style={{ fontSize: 16, fontWeight: 700, color: TITLE_COLOR }}>{info.titre}</div>
+          <div style={{ fontSize: 17, fontWeight: 700, color: TITLE_COLOR }}>{info.titre}</div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: TEXT_SECONDARY, cursor: 'pointer', fontSize: 22, lineHeight: 1, padding: 4 }}>×</button>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <div style={{ fontSize: 12.5, color: TEXT_SECONDARY }}>{info.liste.length} personne{info.liste.length > 1 ? 's' : ''}</div>
+          <div style={{ fontSize: 13.5, color: TEXT_SECONDARY }}>{info.liste.length} personne{info.liste.length > 1 ? 's' : ''}</div>
           {info.liste.length > 0 && (
             <button onClick={exporter}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer',
+              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer',
                 border: '1px solid ' + BORDER, background: '#fff', color: TITLE_COLOR }}>
               <i className="ti ti-file-spreadsheet" aria-hidden="true"></i> Exporter (Excel)
             </button>
@@ -168,8 +231,8 @@ function DrillDownModal({ info, onClose }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {info.liste.map((p, i) => (
               <div key={i} style={{ border: '1px solid ' + BORDER, borderRadius: 10, padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
-                <span style={{ fontWeight: 600, color: TITLE_COLOR, fontSize: 13 }}>{p.collaborateur?.nom} {p.collaborateur?.prenom}</span>
-                <span style={{ fontSize: 12, color: TEXT_SECONDARY }}>
+                <span style={{ fontWeight: 600, color: TITLE_COLOR, fontSize: 14 }}>{p.collaborateur?.nom} {p.collaborateur?.prenom}</span>
+                <span style={{ fontSize: 13, color: TEXT_SECONDARY }}>
                   {p.statut?.nom || '—'} · du {formatDateFR(p.date_debut)} {p.date_fin ? `au ${formatDateFR(p.date_fin)}` : '(en cours)'}
                 </span>
               </div>
@@ -359,13 +422,13 @@ function BudgetTab() {
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 18 }}>
         <div style={{ flex: '1 1 260px' }}>
           <div style={{ fontSize: 18, fontWeight: 700, color: TITLE_COLOR }}>Budget vs réel</div>
-          <div style={{ fontSize: 12.5, color: TEXT_SECONDARY, marginTop: 2 }}>Effectif Prod (AT + forfait) et Intercontrat (avec coûts), mois par mois -- même format que le suivi envoyé à la direction</div>
+          <div style={{ fontSize: 13.5, color: TEXT_SECONDARY, marginTop: 2 }}>Effectif Prod (AT + forfait) et Intercontrat (avec coûts), mois par mois -- même format que le suivi envoyé à la direction</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ display: 'flex', gap: 4, background: '#F1EFE8', borderRadius: 9, padding: 3 }}>
+          <div style={{ display: 'flex', gap: 4, background: '#F2F4F7', borderRadius: 9, padding: 3 }}>
             {anneesDisponibles.map(a => (
               <button key={a} onClick={() => setAnnee(a)}
-                style={{ padding: '7px 14px', borderRadius: 7, border: 'none', fontSize: 12.5, fontWeight: 600, cursor: 'pointer',
+                style={{ padding: '7px 14px', borderRadius: 7, border: 'none', fontSize: 13.5, fontWeight: 600, cursor: 'pointer',
                   background: annee === a ? '#fff' : 'transparent', color: annee === a ? TITLE_COLOR : TEXT_SECONDARY,
                   boxShadow: annee === a ? '0 1px 2px rgba(0,0,0,0.08)' : 'none' }}>
                 {a}
@@ -373,7 +436,7 @@ function BudgetTab() {
             ))}
           </div>
           <button onClick={toggleFige} disabled={saving || budgetRows.length === 0}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '9px 14px', borderRadius: 9, fontSize: 12.5, fontWeight: 600, cursor: 'pointer',
+            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '9px 14px', borderRadius: 9, fontSize: 13.5, fontWeight: 600, cursor: 'pointer',
               border: '1px solid ' + (fige ? '#FBD9A8' : BORDER), background: fige ? '#FFFAF0' : '#fff', color: fige ? '#B45309' : TEXT_SECONDARY }}>
             <i className={`ti ${fige ? 'ti-lock' : 'ti-lock-open'}`} aria-hidden="true"></i>
             {fige ? 'Budget figé -- cliquer pour modifier' : 'Figer ce budget'}
@@ -381,18 +444,18 @@ function BudgetTab() {
         </div>
       </div>
 
-      {loadError && <div style={{ color: '#A32D2D', background: '#FCEBEB', padding: '10px 14px', borderRadius: 10, marginBottom: 16, fontSize: 13 }}>{loadError}</div>}
+      {loadError && <div style={{ color: '#A32D2D', background: '#FCEBEB', padding: '10px 14px', borderRadius: 10, marginBottom: 16, fontSize: 14 }}>{loadError}</div>}
 
       {loading ? (
         <div style={{ textAlign: 'center', color: TEXT_SECONDARY, padding: 50 }}>Chargement...</div>
       ) : (
-        <div style={{ background: '#fff', border: '1px solid ' + BORDER, borderRadius: 16, overflow: 'auto', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
-          <table style={{ borderCollapse: 'collapse', fontSize: 13, width: '100%' }}>
+        <div style={{ background: '#fff', border: '1px solid ' + BORDER, borderRadius: 20, overflow: 'auto', boxShadow: SHADOW_CARD }}>
+          <table style={{ borderCollapse: 'collapse', fontSize: 14, width: '100%' }}>
             <thead>
               <tr>
-                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: 11, fontWeight: 700, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4, position: 'sticky', left: 0, background: ACCENT_SOFT, zIndex: 2 }}>Prod (AT + forfait)</th>
+                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4, position: 'sticky', left: 0, background: ACCENT_SOFT, zIndex: 2 }}>Prod (AT + forfait)</th>
                 {MOIS_LABELS.map(l => (
-                  <th key={l} style={{ padding: '10px 8px', textAlign: 'center', fontSize: 11, fontWeight: 700, color: ACCENT, background: ACCENT_SOFT, textTransform: 'uppercase', letterSpacing: 0.4 }}>{l}</th>
+                  <th key={l} style={{ padding: '10px 8px', textAlign: 'center', fontSize: 12, fontWeight: 700, color: ACCENT, background: ACCENT_SOFT, textTransform: 'uppercase', letterSpacing: 0.4 }}>{l}</th>
                 ))}
               </tr>
             </thead>
@@ -410,12 +473,12 @@ function BudgetTab() {
             </tbody>
           </table>
 
-          <table style={{ borderCollapse: 'collapse', fontSize: 13, width: '100%', borderTop: '2px solid ' + BORDER }}>
+          <table style={{ borderCollapse: 'collapse', fontSize: 14, width: '100%', borderTop: '2px solid ' + BORDER }}>
             <thead>
               <tr>
-                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: 11, fontWeight: 700, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4, position: 'sticky', left: 0, background: '#FFF7ED', zIndex: 2 }}>Intercontrat</th>
+                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4, position: 'sticky', left: 0, background: '#FFF7ED', zIndex: 2 }}>Intercontrat</th>
                 {MOIS_LABELS.map(l => (
-                  <th key={l} style={{ padding: '10px 8px', textAlign: 'center', fontSize: 11, fontWeight: 700, color: '#9A3412', background: '#FFF7ED', textTransform: 'uppercase', letterSpacing: 0.4 }}>{l}</th>
+                  <th key={l} style={{ padding: '10px 8px', textAlign: 'center', fontSize: 12, fontWeight: 700, color: '#9A3412', background: '#FFF7ED', textTransform: 'uppercase', letterSpacing: 0.4 }}>{l}</th>
                 ))}
               </tr>
             </thead>
@@ -491,7 +554,7 @@ function IaTab() {
 
   const Cell = ({ liste, onClick }) => (
     <td onClick={onClick}
-      style={{ padding: '10px 10px', textAlign: 'center', fontSize: 13, fontWeight: 600, color: TITLE_COLOR,
+      style={{ padding: '10px 10px', textAlign: 'center', fontSize: 14, fontWeight: 600, color: TITLE_COLOR,
         cursor: 'pointer', borderLeft: '1px solid ' + BORDER }}>
       <span style={{ textDecoration: 'underline', textDecorationColor: BORDER, textUnderlineOffset: 3 }}>{liste.length}</span>
     </td>
@@ -502,30 +565,30 @@ function IaTab() {
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 18 }}>
         <div style={{ flex: '1 1 260px' }}>
           <div style={{ fontSize: 18, fontWeight: 700, color: TITLE_COLOR }}>Performance par IA</div>
-          <div style={{ fontSize: 12.5, color: TEXT_SECONDARY, marginTop: 2 }}>Prod (AT) uniquement, {annee} -- clique sur un chiffre pour voir la liste des collaborateurs concernés</div>
+          <div style={{ fontSize: 13.5, color: TEXT_SECONDARY, marginTop: 2 }}>Prod (AT) uniquement, {annee} -- clique sur un chiffre pour voir la liste des collaborateurs concernés</div>
         </div>
       </div>
 
-      {loadError && <div style={{ color: '#A32D2D', background: '#FCEBEB', padding: '10px 14px', borderRadius: 10, marginBottom: 16, fontSize: 13 }}>{loadError}</div>}
+      {loadError && <div style={{ color: '#A32D2D', background: '#FCEBEB', padding: '10px 14px', borderRadius: 10, marginBottom: 16, fontSize: 14 }}>{loadError}</div>}
 
       {loading ? (
         <div style={{ textAlign: 'center', color: TEXT_SECONDARY, padding: 50 }}>Chargement...</div>
       ) : (
-        <div style={{ background: '#fff', border: '1px solid ' + BORDER, borderRadius: 16, overflow: 'auto', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
-          <table style={{ borderCollapse: 'collapse', fontSize: 13, width: '100%' }}>
+        <div style={{ background: '#fff', border: '1px solid ' + BORDER, borderRadius: 20, overflow: 'auto', boxShadow: SHADOW_CARD }}>
+          <table style={{ borderCollapse: 'collapse', fontSize: 14, width: '100%' }}>
             <thead>
               <tr>
-                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: 11, fontWeight: 700, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4, background: ACCENT_SOFT }}>IA</th>
-                <th style={{ padding: '10px 10px', textAlign: 'center', fontSize: 11, fontWeight: 700, color: ACCENT, background: ACCENT_SOFT, textTransform: 'uppercase', letterSpacing: 0.4, borderLeft: '1px solid ' + BORDER }}>Effectif début {annee}</th>
-                <th style={{ padding: '10px 10px', textAlign: 'center', fontSize: 11, fontWeight: 700, color: ACCENT, background: ACCENT_SOFT, textTransform: 'uppercase', letterSpacing: 0.4, borderLeft: '1px solid ' + BORDER }}>Démarrages</th>
-                <th style={{ padding: '10px 10px', textAlign: 'center', fontSize: 11, fontWeight: 700, color: ACCENT, background: ACCENT_SOFT, textTransform: 'uppercase', letterSpacing: 0.4, borderLeft: '1px solid ' + BORDER }}>Fins de mission</th>
-                <th style={{ padding: '10px 10px', textAlign: 'center', fontSize: 11, fontWeight: 700, color: ACCENT, background: ACCENT_SOFT, textTransform: 'uppercase', letterSpacing: 0.4, borderLeft: '1px solid ' + BORDER }}>Effectif fin {annee}</th>
+                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4, background: ACCENT_SOFT }}>IA</th>
+                <th style={{ padding: '10px 10px', textAlign: 'center', fontSize: 12, fontWeight: 700, color: ACCENT, background: ACCENT_SOFT, textTransform: 'uppercase', letterSpacing: 0.4, borderLeft: '1px solid ' + BORDER }}>Effectif début {annee}</th>
+                <th style={{ padding: '10px 10px', textAlign: 'center', fontSize: 12, fontWeight: 700, color: ACCENT, background: ACCENT_SOFT, textTransform: 'uppercase', letterSpacing: 0.4, borderLeft: '1px solid ' + BORDER }}>Démarrages</th>
+                <th style={{ padding: '10px 10px', textAlign: 'center', fontSize: 12, fontWeight: 700, color: ACCENT, background: ACCENT_SOFT, textTransform: 'uppercase', letterSpacing: 0.4, borderLeft: '1px solid ' + BORDER }}>Fins de mission</th>
+                <th style={{ padding: '10px 10px', textAlign: 'center', fontSize: 12, fontWeight: 700, color: ACCENT, background: ACCENT_SOFT, textTransform: 'uppercase', letterSpacing: 0.4, borderLeft: '1px solid ' + BORDER }}>Effectif fin {annee}</th>
               </tr>
             </thead>
             <tbody>
               {parIa.map(ia => (
                 <tr key={ia.nom} style={{ borderTop: '1px solid ' + BORDER }}>
-                  <td style={{ padding: '10px 14px', fontSize: 13, fontWeight: 600, color: ia.nom === 'Non renseigné' ? '#B45309' : TITLE_COLOR, whiteSpace: 'nowrap' }}>{ia.nom}</td>
+                  <td style={{ padding: '10px 14px', fontSize: 14, fontWeight: 600, color: ia.nom === 'Non renseigné' ? '#B45309' : TITLE_COLOR, whiteSpace: 'nowrap' }}>{ia.nom}</td>
                   <Cell liste={ia.debutList} onClick={() => openDrillDown(ia.nom, `Effectif début ${annee}`, ia.debutList)} />
                   <Cell liste={ia.demarragesList} onClick={() => openDrillDown(ia.nom, 'Démarrages', ia.demarragesList)} />
                   <Cell liste={ia.sortiesList} onClick={() => openDrillDown(ia.nom, 'Fins de mission', ia.sortiesList)} />
@@ -540,7 +603,7 @@ function IaTab() {
         </div>
       )}
       {parIa.some(ia => ia.nom === 'Non renseigné' && (ia.debutList.length || ia.demarragesList.length || ia.finList.length)) && (
-        <div style={{ fontSize: 12, color: '#B45309', marginTop: 10 }}>
+        <div style={{ fontSize: 13, color: '#B45309', marginTop: 10 }}>
           "Non renseigné" regroupe les périodes sans IA rattachée en base -- probablement un trou de saisie sur d'anciennes données plutôt qu'une vraie absence de responsable.
         </div>
       )}
@@ -594,33 +657,33 @@ function CompteClientTab() {
     <div>
       <div style={{ marginBottom: 18 }}>
         <div style={{ fontSize: 18, fontWeight: 700, color: TITLE_COLOR }}>Compte Client</div>
-        <div style={{ fontSize: 12.5, color: TEXT_SECONDARY, marginTop: 2 }}>Effectif Prod (AT) par client -- clique sur un chiffre pour voir la liste des collaborateurs concernés</div>
+        <div style={{ fontSize: 13.5, color: TEXT_SECONDARY, marginTop: 2 }}>Effectif Prod (AT) par client -- clique sur un chiffre pour voir la liste des collaborateurs concernés</div>
       </div>
 
-      {loadError && <div style={{ color: '#A32D2D', background: '#FCEBEB', padding: '10px 14px', borderRadius: 10, marginBottom: 16, fontSize: 13 }}>{loadError}</div>}
+      {loadError && <div style={{ color: '#A32D2D', background: '#FCEBEB', padding: '10px 14px', borderRadius: 10, marginBottom: 16, fontSize: 14 }}>{loadError}</div>}
 
       {loading ? (
         <div style={{ textAlign: 'center', color: TEXT_SECONDARY, padding: 50 }}>Chargement...</div>
       ) : (
-        <div style={{ background: '#fff', border: '1px solid ' + BORDER, borderRadius: 16, overflow: 'auto', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
-          <table style={{ borderCollapse: 'collapse', fontSize: 13, width: '100%' }}>
+        <div style={{ background: '#fff', border: '1px solid ' + BORDER, borderRadius: 20, overflow: 'auto', boxShadow: SHADOW_CARD }}>
+          <table style={{ borderCollapse: 'collapse', fontSize: 14, width: '100%' }}>
             <thead>
               <tr>
-                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: 11, fontWeight: 700, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4, background: ACCENT_SOFT }}>Client</th>
-                <th style={{ padding: '10px 10px', textAlign: 'center', fontSize: 11, fontWeight: 700, color: ACCENT, background: ACCENT_SOFT, textTransform: 'uppercase', letterSpacing: 0.4, borderLeft: '1px solid ' + BORDER }}>Effectif actuel</th>
-                <th style={{ padding: '10px 10px', textAlign: 'center', fontSize: 11, fontWeight: 700, color: ACCENT, background: ACCENT_SOFT, textTransform: 'uppercase', letterSpacing: 0.4, borderLeft: '1px solid ' + BORDER }}>Effectif au 1er janvier 2027</th>
+                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4, background: ACCENT_SOFT }}>Client</th>
+                <th style={{ padding: '10px 10px', textAlign: 'center', fontSize: 12, fontWeight: 700, color: ACCENT, background: ACCENT_SOFT, textTransform: 'uppercase', letterSpacing: 0.4, borderLeft: '1px solid ' + BORDER }}>Effectif actuel</th>
+                <th style={{ padding: '10px 10px', textAlign: 'center', fontSize: 12, fontWeight: 700, color: ACCENT, background: ACCENT_SOFT, textTransform: 'uppercase', letterSpacing: 0.4, borderLeft: '1px solid ' + BORDER }}>Effectif au 1er janvier 2027</th>
               </tr>
             </thead>
             <tbody>
               {parClient.map(c => (
                 <tr key={c.nom} style={{ borderTop: '1px solid ' + BORDER }}>
-                  <td style={{ padding: '9px 14px', fontSize: 13, fontWeight: 600, color: c.nom === 'Sans client' ? '#B45309' : TITLE_COLOR, whiteSpace: 'nowrap' }}>{c.nom}</td>
+                  <td style={{ padding: '9px 14px', fontSize: 14, fontWeight: 600, color: c.nom === 'Sans client' ? '#B45309' : TITLE_COLOR, whiteSpace: 'nowrap' }}>{c.nom}</td>
                   <td onClick={() => openDrillDown('Effectif actuel', c.nom, c.actuelList)}
-                    style={{ padding: '9px 10px', textAlign: 'center', fontSize: 13, fontWeight: 700, color: TITLE_COLOR, borderLeft: '1px solid ' + BORDER, cursor: 'pointer' }}>
+                    style={{ padding: '9px 10px', textAlign: 'center', fontSize: 14, fontWeight: 700, color: TITLE_COLOR, borderLeft: '1px solid ' + BORDER, cursor: 'pointer' }}>
                     <span style={{ textDecoration: 'underline', textDecorationColor: BORDER, textUnderlineOffset: 3 }}>{c.actuel}</span>
                   </td>
                   <td onClick={() => openDrillDown('Effectif au 1er janvier 2027', c.nom, c.janvier2027List)}
-                    style={{ padding: '9px 10px', textAlign: 'center', fontSize: 13, fontWeight: 700, color: TITLE_COLOR, borderLeft: '1px solid ' + BORDER, cursor: 'pointer' }}>
+                    style={{ padding: '9px 10px', textAlign: 'center', fontSize: 14, fontWeight: 700, color: TITLE_COLOR, borderLeft: '1px solid ' + BORDER, cursor: 'pointer' }}>
                     <span style={{ textDecoration: 'underline', textDecorationColor: BORDER, textUnderlineOffset: 3 }}>{c.janvier2027}</span>
                   </td>
                 </tr>
@@ -1028,72 +1091,98 @@ export default function Prod2027() {
   }
 
   return (
-    <div style={{ width: '100%', minHeight: '100%', background: BG_PAGE, padding: '28px 36px', boxSizing: 'border-box' }}>
+    <div className="p27-v2" style={{ width: '100%', minHeight: '100%', padding: '24px 32px 40px', boxSizing: 'border-box' }}>
+      <style>{P27_CSS}</style>
       <div style={{ maxWidth: 1600, margin: '0 auto' }}>
 
-        {/* Onglets internes à la page Prod 2027 (Prod / Budget / IA / Compte Client) */}
-        <div style={{ display: 'flex', gap: 6, marginBottom: 22, borderBottom: '1px solid ' + BORDER }}>
-          {[
-            { id: 'prod', label: 'Prod', icon: 'ti-layout-columns' },
-            { id: 'budget', label: 'Budget', icon: 'ti-chart-line' },
-            { id: 'ia', label: 'IA', icon: 'ti-user-star' },
-            { id: 'client', label: 'Compte Client', icon: 'ti-building' },
-          ].map(t => (
-            <button key={t.id} onClick={() => setActiveTab(t.id)}
-              style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '10px 18px', background: 'none', border: 'none',
-                borderBottom: '2.5px solid ' + (activeTab === t.id ? ACCENT : 'transparent'),
-                color: activeTab === t.id ? ACCENT : TEXT_SECONDARY, fontSize: 13.5, fontWeight: 600, cursor: 'pointer', marginBottom: -1 }}>
-              <i className={`ti ${t.icon}`} aria-hidden="true"></i> {t.label}
-            </button>
-          ))}
+        {/* Bandeau "hero" : titre, onglets internes (Prod / Budget / IA / Compte Client) et, sur l'onglet Prod,
+            les 4 chiffres clés à la date affichée */}
+        <div className="p27-hero">
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 18, flexWrap: 'wrap' }}>
+            <div>
+              <div className="p27-eyebrow"><i className="ti ti-briefcase" aria-hidden="true"></i> Pilotage de l'effectif</div>
+              <div className="p27-hero-title">Prod 2027</div>
+              <div className="p27-hero-sub">
+                {activeTab === 'prod' ? <>Effectif et statut de chaque collaborateur au <strong style={{ color: '#fff' }}>{formatDateFR(refDate)}</strong></>
+                  : activeTab === 'budget' ? 'Budget vs réel, mois par mois'
+                  : activeTab === 'ia' ? 'Effectif Prod par IA sur l\'année'
+                  : 'Effectif Prod par compte client'}
+              </div>
+            </div>
+            <div className="p27-tabs">
+              {[
+                { id: 'prod', label: 'Prod', icon: 'ti-layout-columns' },
+                { id: 'budget', label: 'Budget', icon: 'ti-chart-line' },
+                { id: 'ia', label: 'IA', icon: 'ti-user-star' },
+                { id: 'client', label: 'Compte Client', icon: 'ti-building' },
+              ].map(t => (
+                <button key={t.id} onClick={() => setActiveTab(t.id)} className={'p27-tab' + (activeTab === t.id ? ' active' : '')}>
+                  <i className={`ti ${t.icon}`} aria-hidden="true"></i> {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {activeTab === 'prod' && (
+            <div className="p27-hero-stats">
+              <div className={'p27-hstat clickable' + (selectedCategorie === null && !showAlertesOnly ? ' active' : '')} onClick={() => { setSelectedCategorie(null); setShowAlertesOnly(false) }}>
+                <div className="p27-hstat-label"><i className="ti ti-users" aria-hidden="true"></i> Total effectif</div>
+                <div className="p27-hstat-value">{stats.total}</div>
+                <div className="p27-hstat-sub">{stats.totalSalarie} salarié{stats.totalSalarie > 1 ? 's' : ''} · {stats.totalSousTraitant} sous-traitant{stats.totalSousTraitant > 1 ? 's' : ''}</div>
+              </div>
+              <div className={'p27-hstat clickable' + (selectedCategorie === '__PRODUCTION__' ? ' active' : '')} onClick={() => toggleCategorie('__PRODUCTION__')}>
+                <div className="p27-hstat-label"><i className="ti ti-trending-up" aria-hidden="true"></i> Qui produisent</div>
+                <div className="p27-hstat-value">{(stats.byCategorie['Prod']?.count || 0) + (stats.byCategorie['Prod forfait']?.count || 0)}</div>
+                <div className="p27-hstat-sub">{stats.byCategorie['Prod']?.count || 0} régie/AT · {stats.byCategorie['Prod forfait']?.count || 0} forfait · {stats.total > 0 ? Math.round(((stats.byCategorie['Prod']?.count || 0) + (stats.byCategorie['Prod forfait']?.count || 0)) * 100 / stats.total) : 0} %</div>
+              </div>
+              <div className={'p27-hstat clickable' + (selectedCategorie === '__IMPRODUCTIFS__' ? ' active' : '')} onClick={() => toggleCategorie('__IMPRODUCTIFS__')}>
+                <div className="p27-hstat-label"><i className="ti ti-coin" aria-hidden="true"></i> Improductifs</div>
+                <div className="p27-hstat-value">{stats.improductifsTotal}</div>
+                <div className="p27-hstat-sub">{stats.improductifsCoute} coûtent · {stats.improductifsNeCoutePas} maladie</div>
+              </div>
+              <div className={'p27-hstat clickable' + (showAlertesOnly ? ' active' : '')} onClick={toggleAlertesOnly}>
+                <div className="p27-hstat-label"><i className="ti ti-alert-triangle" aria-hidden="true"></i> Fins de période ≤ {alerteSeuil}j</div>
+                <div className="p27-hstat-value">{stats.alertesTotal}</div>
+                <div className="p27-hstat-sub">{stats.alertesUrgentes > 0 ? `dont ${stats.alertesUrgentes} à moins de 7 jours` : 'aucune urgence sous 7 jours'}</div>
+              </div>
+            </div>
+          )}
         </div>
 
-        {activeTab === 'budget' && <BudgetTab />}
-        {activeTab === 'ia' && <IaTab />}
-        {activeTab === 'client' && <CompteClientTab />}
+        {activeTab === 'budget' && <div className="p27-panel"><BudgetTab /></div>}
+        {activeTab === 'ia' && <div className="p27-panel"><IaTab /></div>}
+        {activeTab === 'client' && <div className="p27-panel"><CompteClientTab /></div>}
 
         {activeTab === 'prod' && (<>
 
-        {/* Barre du haut : titre + recherche + date + bouton, tout sur une ligne */}
-        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 24 }}>
-          <div style={{ flex: '1 1 260px' }}>
-            <div style={{ fontSize: 22, fontWeight: 700, color: TITLE_COLOR, letterSpacing: -0.3 }}>Prod 2027</div>
-            <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginTop: 2 }}>Effectif et statut de chaque collaborateur à une date donnée</div>
+        {/* Barre de filtres : recherche, IA, client, date + ajout */}
+        <div className="p27-toolbar">
+          <div className="p27-field" style={{ flex: '1 1 220px' }}>
+            <i className="ti ti-search" aria-hidden="true"></i>
+            <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un nom..." />
           </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <div style={{ position: 'relative' }}>
-              <i className="ti ti-search" aria-hidden="true" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: TEXT_SECONDARY, fontSize: 15 }}></i>
-              <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un nom..."
-                style={{ width: 220, padding: '10px 14px 10px 34px', borderRadius: 10, border: '1px solid ' + BORDER, fontSize: 13.5, boxSizing: 'border-box', background: '#fff' }} />
-            </div>
-            <div style={{ position: 'relative' }}>
-              <i className="ti ti-user-star" aria-hidden="true" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: TEXT_SECONDARY, fontSize: 15, pointerEvents: 'none' }}></i>
-              <select value={selectedManagerId} onChange={e => { setSelectedManagerId(e.target.value); setSelectedClientId('') }}
-                style={{ padding: '10px 14px 10px 34px', borderRadius: 10, border: '1px solid ' + BORDER, fontSize: 13.5, background: '#fff', color: selectedManagerId ? TITLE_COLOR : TEXT_SECONDARY, maxWidth: 170 }}>
-                <option value="">Toutes les IA</option>
-                {managers.map(m => <option key={m.id} value={m.id}>{m.nom}</option>)}
-              </select>
-            </div>
-            <div style={{ position: 'relative' }}>
-              <i className="ti ti-building" aria-hidden="true" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: TEXT_SECONDARY, fontSize: 15, pointerEvents: 'none' }}></i>
-              <select value={selectedClientId} onChange={e => setSelectedClientId(e.target.value)}
-                style={{ padding: '10px 14px 10px 34px', borderRadius: 10, border: '1px solid ' + (selectedClientId ? ACCENT : BORDER), fontSize: 13.5, background: '#fff', color: selectedClientId ? TITLE_COLOR : TEXT_SECONDARY, maxWidth: 200 }}>
-                <option value="">Tous les clients</option>
-                {clientsFiltre.liste.map(c => <option key={c.id} value={c.id}>{c.nom} ({c.n})</option>)}
-                {clientsFiltre.sans > 0 && <option value="__SANS__">Sans client ({clientsFiltre.sans})</option>}
-              </select>
-            </div>
-            <div style={{ position: 'relative' }}>
-              <i className="ti ti-calendar" aria-hidden="true" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: TEXT_SECONDARY, fontSize: 15, pointerEvents: 'none' }}></i>
-              <input type="date" value={refDate} onChange={e => setRefDate(e.target.value)}
-                style={{ padding: '10px 14px 10px 34px', borderRadius: 10, border: '1px solid ' + BORDER, fontSize: 13.5, background: '#fff' }} />
-            </div>
-            <button onClick={openNouveau}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 18px', background: ACCENT, color: '#fff', border: 'none', borderRadius: 10, fontSize: 13.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', boxShadow: '0 1px 2px rgba(67,56,202,0.25)' }}>
-              <i className="ti ti-plus" aria-hidden="true"></i> Ajouter un collaborateur
-            </button>
+          <div className={'p27-field' + (selectedManagerId ? ' on' : '')}>
+            <i className="ti ti-user-star" aria-hidden="true"></i>
+            <select value={selectedManagerId} onChange={e => { setSelectedManagerId(e.target.value); setSelectedClientId('') }}>
+              <option value="">Toutes les IA</option>
+              {managers.map(m => <option key={m.id} value={m.id}>{m.nom}</option>)}
+            </select>
           </div>
+          <div className={'p27-field' + (selectedClientId ? ' on' : '')}>
+            <i className="ti ti-building" aria-hidden="true"></i>
+            <select value={selectedClientId} onChange={e => setSelectedClientId(e.target.value)}>
+              <option value="">Tous les clients</option>
+              {clientsFiltre.liste.map(c => <option key={c.id} value={c.id}>{c.nom} ({c.n})</option>)}
+              {clientsFiltre.sans > 0 && <option value="__SANS__">Sans client ({clientsFiltre.sans})</option>}
+            </select>
+          </div>
+          <div className="p27-field">
+            <i className="ti ti-calendar" aria-hidden="true"></i>
+            <input type="date" value={refDate} onChange={e => setRefDate(e.target.value)} />
+          </div>
+          <button onClick={openNouveau} className="p27-primary">
+            <i className="ti ti-plus" aria-hidden="true"></i> Ajouter un collaborateur
+          </button>
         </div>
 
         {/* Résultats trouvés par la recherche mais sans statut actif à la date affichée (ex : période clôturée, pas encore de suite) */}
@@ -1101,20 +1190,20 @@ export default function Prod2027() {
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 16, padding: '12px 18px', borderRadius: 12, border: '1.5px solid #FBD9A8', background: '#FFFAF0' }}>
             <i className="ti ti-user-search" aria-hidden="true" style={{ color: '#B45309', fontSize: 17, marginTop: 2 }}></i>
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 12.5, color: TEXT_SECONDARY, marginBottom: 8 }}>
+              <div style={{ fontSize: 13.5, color: TEXT_SECONDARY, marginBottom: 8 }}>
                 Également trouvé, mais sans statut actif au {formatDateFR(refDate)} (période close sans suite, par exemple) :
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {resultatsHorsPeriode.map(g => (
                   <div key={g.id} style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#fff', border: '1px solid ' + BORDER, borderRadius: 999, padding: '5px 6px 5px 12px' }}>
-                    <span style={{ fontSize: 12.5, fontWeight: 600, color: TITLE_COLOR }}>{g.nom} {g.prenom}</span>
+                    <span style={{ fontSize: 13.5, fontWeight: 600, color: TITLE_COLOR }}>{g.nom} {g.prenom}</span>
                     <button onClick={() => openHistorique({ collaborateur_id: g.id, nom: g.nom, prenom: g.prenom })}
-                      style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 9px', borderRadius: 999, border: 'none', background: '#F1EFE8', color: TEXT_SECONDARY, fontSize: 11.5, fontWeight: 600, cursor: 'pointer' }}>
-                      <i className="ti ti-history" aria-hidden="true" style={{ fontSize: 12 }}></i> Historique
+                      style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 9px', borderRadius: 999, border: 'none', background: '#F2F4F7', color: TEXT_SECONDARY, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
+                      <i className="ti ti-history" aria-hidden="true" style={{ fontSize: 13 }}></i> Historique
                     </button>
                     <button onClick={() => openNouvellePeriodePourCollaborateur(g)}
-                      style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 9px', borderRadius: 999, border: 'none', background: ACCENT_SOFT, color: ACCENT, fontSize: 11.5, fontWeight: 600, cursor: 'pointer' }}>
-                      <i className="ti ti-plus" aria-hidden="true" style={{ fontSize: 12 }}></i> Nouvelle période
+                      style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 9px', borderRadius: 999, border: 'none', background: ACCENT_SOFT, color: ACCENT, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
+                      <i className="ti ti-plus" aria-hidden="true" style={{ fontSize: 13 }}></i> Nouvelle période
                     </button>
                   </div>
                 ))}
@@ -1123,100 +1212,41 @@ export default function Prod2027() {
           </div>
         )}
 
-        {/* Total effectif -- isolé tout en haut, bien visible, pour rester lisible indépendamment du reste */}
-        <div onClick={() => setSelectedCategorie(null)}
-          style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 14, padding: '18px 22px', borderRadius: 16, cursor: 'pointer',
-            border: '1.5px solid ' + (selectedCategorie === null ? ACCENT : BORDER), background: '#fff',
-            boxShadow: selectedCategorie === null ? `0 0 0 3px ${ACCENT}22` : '0 1px 2px rgba(0,0,0,0.03)' }}>
-          <div style={{ width: 46, height: 46, borderRadius: 13, background: ACCENT_SOFT, color: ACCENT, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 21, flexShrink: 0 }}>
-            <i className="ti ti-users" aria-hidden="true"></i>
-          </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-              <div style={{ fontSize: 26, fontWeight: 700, color: TITLE_COLOR, lineHeight: 1.1 }}>{stats.total}</div>
-              <div style={{ fontSize: 13.5, fontWeight: 600, color: TITLE_COLOR }}>Total effectif</div>
-            </div>
-            <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginTop: 2 }}>dont {stats.totalSalarie} salarié{stats.totalSalarie > 1 ? 's' : ''} · {stats.totalSousTraitant} sous-traitant{stats.totalSousTraitant > 1 ? 's' : ''}</div>
-          </div>
-        </div>
-
-        {/* Improductifs : bandeau raccourci + les 4 tuiles concernées à sa suite (disponible, redémarrage, maladie, KRH) */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginBottom: 10 }}>
-          <div onClick={() => toggleCategorie('__IMPRODUCTIFS__')}
-            style={{ flex: '1 1 280px', maxWidth: 340, display: 'flex', alignItems: 'center', gap: 14, padding: '18px 20px', borderRadius: 14, cursor: 'pointer',
-              border: '1.5px solid ' + (selectedCategorie === '__IMPRODUCTIFS__' ? '#9A3412' : '#FDBA74'),
-              background: selectedCategorie === '__IMPRODUCTIFS__' ? '#FFEDD5' : '#FFF7ED',
-              boxShadow: selectedCategorie === '__IMPRODUCTIFS__' ? '0 0 0 3px #9A341222' : '0 1px 2px rgba(0,0,0,0.03)' }}>
-            <div style={{ width: 42, height: 42, borderRadius: 12, background: '#FFEDD5', color: '#9A3412', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, flexShrink: 0 }}>
-              <i className="ti ti-coin" aria-hidden="true"></i>
-            </div>
-            <div>
-              <div style={{ fontSize: 24, fontWeight: 700, color: TITLE_COLOR, lineHeight: 1.1 }}>{stats.improductifsTotal}</div>
-              <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginTop: 2 }}>Improductifs (ITC + KRH + Maladie)</div>
-              <div style={{ fontSize: 10.5, color: TEXT_SECONDARY, marginTop: 1 }}>dont <strong style={{ color: '#9A3412' }}>{stats.improductifsCoute} coûtent</strong> · {stats.improductifsNeCoutePas} maladie</div>
-            </div>
-          </div>
-
-          {TUILES_BANDEAU_IMPRODUCTIFS.map(cat => {
+        {/* Détail par statut : une seule rangée de tuiles -- d'abord ceux qui produisent, puis les improductifs
+            (les totaux "Qui produisent" / "Improductifs" sont dans le bandeau du haut) */}
+        <div className="p27-cats">
+          {[
+            ...Object.keys(stats.byCategorie).filter(cat => !CATEGORIES_HORS_EFFECTIF.includes(cat) && !TUILES_BANDEAU_IMPRODUCTIFS.includes(cat)),
+            ...TUILES_BANDEAU_IMPRODUCTIFS,
+          ].map(cat => {
             const d = stats.byCategorie[cat] || { count: 0, salarie: 0, sousTraitant: 0 }
             const st = CATEGORIE_STYLE[cat] || DEFAULT_CAT_STYLE
             const isSelected = selectedCategorie === cat
+            const coute = TUILES_QUI_COUTENT.includes(cat)
             return (
-              <div key={cat} onClick={() => toggleCategorie(cat)}
-                style={{ flex: '1 1 150px', background: '#fff', border: '1.5px solid ' + (isSelected ? st.color : BORDER), borderRadius: 14, padding: '16px', display: 'flex', alignItems: 'center', gap: 11, boxShadow: isSelected ? `0 0 0 3px ${st.color}22` : '0 1px 2px rgba(0,0,0,0.03)', cursor: 'pointer', transition: 'all 0.12s' }}>
-                <div style={{ width: 36, height: 36, borderRadius: 10, background: st.bg, color: st.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flexShrink: 0 }}>
-                  <i className={`ti ${st.icon}`} aria-hidden="true"></i>
+              <div key={cat} className={'p27-cat' + (isSelected ? ' active' : '')} style={{ '--accent': st.color }} onClick={() => toggleCategorie(cat)}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <div className="p27-cat-chip"><i className={`ti ${st.icon}`} aria-hidden="true"></i></div>
+                  {coute && <span className="p27-cat-tag">coûte</span>}
                 </div>
-                <div>
-                  <div style={{ fontSize: 21, fontWeight: 700, color: TITLE_COLOR, lineHeight: 1.1 }}>{d.count}</div>
-                  <div style={{ fontSize: 11, color: TEXT_SECONDARY, marginTop: 2 }}>{cat}</div>
+                <div className="p27-cat-value">{d.count}</div>
+                <div className="p27-cat-label">{cat}</div>
+                <div className="p27-cat-sub">
+                  {!CATEGORIES_SANS_DETAIL_CONTRAT.includes(cat) ? `${d.salarie} salarié${d.salarie > 1 ? 's' : ''} · ${d.sousTraitant} ST` : ' '}
                 </div>
               </div>
             )
           })}
         </div>
 
-        {/* Production : qui produit aujourd'hui (Prod + Prod forfait réunis), puis le détail */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginBottom: 10 }}>
-          <div onClick={() => toggleCategorie('__PRODUCTION__')}
-            style={{ flex: '1 1 180px', background: '#fff', border: '1.5px solid ' + (selectedCategorie === '__PRODUCTION__' ? '#0F6E56' : BORDER), borderRadius: 14, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 14, boxShadow: selectedCategorie === '__PRODUCTION__' ? '0 0 0 3px #0F6E5622' : '0 1px 2px rgba(0,0,0,0.03)', cursor: 'pointer' }}>
-            <div style={{ width: 42, height: 42, borderRadius: 12, background: '#E1F5EE', color: '#0F6E56', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, flexShrink: 0 }}>
-              <i className="ti ti-trending-up" aria-hidden="true"></i>
-            </div>
-            <div>
-              <div style={{ fontSize: 24, fontWeight: 700, color: TITLE_COLOR, lineHeight: 1.1 }}>{(stats.byCategorie['Prod']?.count || 0) + (stats.byCategorie['Prod forfait']?.count || 0)}</div>
-              <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginTop: 2 }}>Personnes qui produisent</div>
-              <div style={{ fontSize: 10.5, color: TEXT_SECONDARY, marginTop: 1 }}>dont {stats.byCategorie['Prod']?.count || 0} en régie/AT · {stats.byCategorie['Prod forfait']?.count || 0} au forfait</div>
-            </div>
-          </div>
-          {Object.entries(stats.byCategorie).filter(([cat]) => !CATEGORIES_HORS_EFFECTIF.includes(cat) && !TUILES_BANDEAU_IMPRODUCTIFS.includes(cat)).map(([cat, d]) => {
-            const st = CATEGORIE_STYLE[cat] || DEFAULT_CAT_STYLE
-            const isSelected = selectedCategorie === cat
-            return (
-              <div key={cat} onClick={() => toggleCategorie(cat)}
-                style={{ flex: '1 1 180px', background: '#fff', border: '1.5px solid ' + (isSelected ? st.color : BORDER), borderRadius: 14, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 14, boxShadow: isSelected ? `0 0 0 3px ${st.color}22` : '0 1px 2px rgba(0,0,0,0.03)', cursor: 'pointer', transition: 'all 0.12s' }}>
-                <div style={{ width: 42, height: 42, borderRadius: 12, background: st.bg, color: st.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, flexShrink: 0 }}>
-                  <i className={`ti ${st.icon}`} aria-hidden="true"></i>
-                </div>
-                <div>
-                  <div style={{ fontSize: 24, fontWeight: 700, color: TITLE_COLOR, lineHeight: 1.1 }}>{d.count}</div>
-                  <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginTop: 2 }}>{cat}</div>
-                  {!CATEGORIES_SANS_DETAIL_CONTRAT.includes(cat) && (
-                    <div style={{ fontSize: 10.5, color: TEXT_SECONDARY, marginTop: 1 }}>dont {d.salarie} salarié{d.salarie > 1 ? 's' : ''} · {d.sousTraitant} sous-traitant{d.sousTraitant > 1 ? 's' : ''}</div>
-                  )}
-                </div>
-              </div>
-            )
-          })}
-        </div>
 
         {/* Alertes de date : fins de période proches (moitié gauche) + démarrages prévus à vérifier (moitié droite),
             avec un seul seuil réglable partagé par les deux */}
         <div style={{ marginBottom: 14 }}>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, fontSize: 12.5, color: TEXT_SECONDARY, marginBottom: 8 }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, fontSize: 13.5, color: TEXT_SECONDARY, marginBottom: 8 }}>
             Fenêtre d'alerte :
             <select value={alerteSeuil} onChange={e => setAlerteSeuil(Number(e.target.value))}
-              style={{ padding: '6px 10px', borderRadius: 8, border: '1px solid ' + BORDER, fontSize: 12.5, background: '#fff' }}>
+              style={{ padding: '6px 10px', borderRadius: 8, border: '1px solid ' + BORDER, fontSize: 13.5, background: '#fff' }}>
               <option value={7}>7 jours</option>
               <option value={15}>15 jours</option>
               <option value={30}>30 jours</option>
@@ -1227,8 +1257,8 @@ export default function Prod2027() {
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
             {/* Fins de période proches */}
-            <div onClick={toggleAlertesOnly}
-              style={{ flex: '1 1 300px', display: 'flex', alignItems: 'center', gap: 14, padding: '14px 20px', borderRadius: 14, cursor: 'pointer',
+            <div className="p27-tile" onClick={toggleAlertesOnly}
+              style={{ flex: '1 1 300px', display: 'flex', alignItems: 'center', gap: 14, padding: '14px 20px', borderRadius: 18, cursor: 'pointer',
                 border: '1.5px solid ' + (showAlertesOnly ? '#B45309' : (stats.alertesTotal > 0 ? '#FBD9A8' : BORDER)),
                 background: showAlertesOnly ? '#FEF3E2' : (stats.alertesTotal > 0 ? '#FFFAF0' : '#fff'),
                 boxShadow: showAlertesOnly ? '0 0 0 3px #B4530922' : '0 1px 2px rgba(0,0,0,0.03)' }}>
@@ -1236,49 +1266,49 @@ export default function Prod2027() {
                 <i className="ti ti-alert-triangle" aria-hidden="true"></i>
               </div>
               <div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: TITLE_COLOR }}>
+                <div style={{ fontSize: 16, fontWeight: 700, color: TITLE_COLOR }}>
                   {stats.alertesTotal} fin{stats.alertesTotal > 1 ? 's' : ''} de période Prod à venir
                   {stats.alertesUrgentes > 0 && <span style={{ color: '#B91C1C' }}> — dont {stats.alertesUrgentes} à moins de 7 jours</span>}
                 </div>
-                <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginTop: 2 }}>
+                <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginTop: 2 }}>
                   {showAlertesOnly ? 'Clique pour revenir à la liste complète' : 'Clique pour voir uniquement ces collaborateurs'}
                 </div>
               </div>
             </div>
 
             {/* Démarrages prévus -- périodes déjà enregistrées, pas encore commencées, à vérifier une fois la date passée */}
-            <div onClick={() => setShowDemarragesModal(true)}
-              style={{ flex: '1 1 300px', display: 'flex', alignItems: 'center', gap: 14, padding: '14px 20px', borderRadius: 14, cursor: 'pointer',
+            <div className="p27-tile" onClick={() => setShowDemarragesModal(true)}
+              style={{ flex: '1 1 300px', display: 'flex', alignItems: 'center', gap: 14, padding: '14px 20px', borderRadius: 18, cursor: 'pointer',
                 border: '1.5px solid ' + (demarragesPrevus.length > 0 ? '#93C5FD' : BORDER),
                 background: demarragesPrevus.length > 0 ? '#EFF6FF' : '#fff',
-                boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
+                boxShadow: SHADOW_CARD }}>
               <div style={{ width: 42, height: 42, borderRadius: 12, background: '#DBEAFE', color: '#1D4ED8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, flexShrink: 0 }}>
                 <i className="ti ti-player-play" aria-hidden="true"></i>
               </div>
               <div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: TITLE_COLOR }}>
+                <div style={{ fontSize: 16, fontWeight: 700, color: TITLE_COLOR }}>
                   {demarragesPrevus.length} démarrage{demarragesPrevus.length > 1 ? 's' : ''} prévu{demarragesPrevus.length > 1 ? 's' : ''}
                 </div>
-                <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginTop: 2 }}>
+                <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginTop: 2 }}>
                   Clique pour voir le détail et vérifier qu'ils se sont bien réalisés
                 </div>
               </div>
             </div>
 
             {/* ITC à venir -- même principe que les démarrages prévus, mais côté ITC */}
-            <div onClick={() => setShowItcAVenirModal(true)}
-              style={{ flex: '1 1 300px', display: 'flex', alignItems: 'center', gap: 14, padding: '14px 20px', borderRadius: 14, cursor: 'pointer',
+            <div className="p27-tile" onClick={() => setShowItcAVenirModal(true)}
+              style={{ flex: '1 1 300px', display: 'flex', alignItems: 'center', gap: 14, padding: '14px 20px', borderRadius: 18, cursor: 'pointer',
                 border: '1.5px solid ' + (itcAVenir.length > 0 ? '#7DD3C8' : BORDER),
                 background: itcAVenir.length > 0 ? '#E0F2FE' : '#fff',
-                boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
+                boxShadow: SHADOW_CARD }}>
               <div style={{ width: 42, height: 42, borderRadius: 12, background: '#E0F2FE', color: '#0E7490', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, flexShrink: 0 }}>
                 <i className="ti ti-repeat" aria-hidden="true"></i>
               </div>
               <div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: TITLE_COLOR }}>
+                <div style={{ fontSize: 16, fontWeight: 700, color: TITLE_COLOR }}>
                   {itcAVenir.length} ITC à venir
                 </div>
-                <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginTop: 2 }}>
+                <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginTop: 2 }}>
                   Clique pour voir le détail et vérifier qu'ils se sont bien réalisés
                 </div>
               </div>
@@ -1287,39 +1317,39 @@ export default function Prod2027() {
         </div>
 
         {/* Sorties : peu d'intérêt au quotidien, affichées en discret sous les vignettes principales */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14, marginBottom: 24, fontSize: 12 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14, marginBottom: 24, fontSize: 13 }}>
           <span style={{ color: TEXT_SECONDARY }}>Hors effectif :</span>
           {Object.entries(stats.byCategorie).filter(([cat]) => CATEGORIES_HORS_EFFECTIF.includes(cat)).map(([cat, d]) => {
             const st = CATEGORIE_STYLE[cat] || DEFAULT_CAT_STYLE
             const isSelected = selectedCategorie === cat
             return (
               <button key={cat} onClick={() => toggleCategorie(cat)}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 999, border: '1px solid ' + (isSelected ? st.color : BORDER), background: isSelected ? st.bg : '#fff', color: isSelected ? st.color : TEXT_SECONDARY, fontSize: 12, cursor: 'pointer' }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 999, border: '1px solid ' + (isSelected ? st.color : BORDER), background: isSelected ? st.bg : '#fff', color: isSelected ? st.color : TEXT_SECONDARY, fontSize: 13, cursor: 'pointer' }}>
                 {cat} <strong>{d.count}</strong>
               </button>
             )
           })}
         </div>
 
-        {loadError && <div style={{ color: '#A32D2D', background: '#FCEBEB', padding: '10px 14px', borderRadius: 10, marginBottom: 16, fontSize: 13 }}>{loadError}</div>}
+        {loadError && <div style={{ color: '#A32D2D', background: '#FCEBEB', padding: '10px 14px', borderRadius: 10, marginBottom: 16, fontSize: 14 }}>{loadError}</div>}
 
         {/* Tableau pleine largeur */}
-        <div style={{ background: '#fff', border: '1px solid ' + BORDER, borderRadius: 16, overflow: 'hidden', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
+        <div style={{ background: '#fff', border: '1px solid ' + BORDER, borderRadius: 20, overflow: 'hidden', boxShadow: SHADOW_CARD }}>
           <div style={{ padding: '16px 22px', borderBottom: '1px solid ' + BORDER, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ fontSize: 14, fontWeight: 600, color: TITLE_COLOR }}>
+            <div style={{ fontSize: 15, fontWeight: 600, color: TITLE_COLOR }}>
               Collaborateurs au {formatDateFR(refDate)}{selectedCategorie ? ` — ${selectedCategorie === '__IMPRODUCTIFS__' ? 'Improductifs (ITC + KRH + Maladie)' : selectedCategorie === '__PRODUCTION__' ? 'Personnes qui produisent' : selectedCategorie}` : ''}{showAlertesOnly ? ` — fins de période Prod ≤ ${alerteSeuil}j` : ''}{selectedManagerId ? ` — ${managers.find(m => m.id === selectedManagerId)?.nom || ''}` : ''}{selectedClientId ? ` — ${selectedClientId === '__SANS__' ? 'Sans client' : (clientsFiltre.liste.find(c => c.id === selectedClientId)?.nom || clients.find(c => c.id === selectedClientId)?.nom || '')}` : ''}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               {(selectedCategorie || showAlertesOnly || selectedManagerId || selectedClientId) && (
                 <button onClick={() => { setSelectedCategorie(null); setShowAlertesOnly(false); setSelectedManagerId(''); setSelectedClientId('') }}
-                  style={{ background: 'none', border: 'none', color: ACCENT, fontSize: 12.5, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>
+                  style={{ background: 'none', border: 'none', color: ACCENT, fontSize: 13.5, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>
                   Réinitialiser
                 </button>
               )}
-              <div style={{ fontSize: 12.5, color: TEXT_SECONDARY }}>{filteredRows.length} résultat{filteredRows.length > 1 ? 's' : ''}</div>
+              <div style={{ fontSize: 13.5, color: TEXT_SECONDARY }}>{filteredRows.length} résultat{filteredRows.length > 1 ? 's' : ''}</div>
               {filteredRows.length > 0 && (
                 <button onClick={exporterPopulation}
-                  style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                  style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer',
                     border: '1px solid ' + BORDER, background: '#fff', color: TITLE_COLOR }}>
                   <i className="ti ti-file-spreadsheet" aria-hidden="true"></i> Exporter (Excel)
                 </button>
@@ -1334,17 +1364,17 @@ export default function Prod2027() {
               {search.trim() ? `Aucun collaborateur ne correspond à "${search.trim()}".` : 'Aucun collaborateur pour cette date.'}
             </div>
           ) : (
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14.5 }}>
               <thead>
                 <tr style={{ textAlign: 'left' }}>
-                  <th style={{ padding: '10px 22px', fontSize: 11.5, fontWeight: 600, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4 }}>Collaborateur</th>
-                  <th style={{ padding: '10px 16px', fontSize: 11.5, fontWeight: 600, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4 }}>Contrat</th>
-                  <th style={{ padding: '10px 16px', fontSize: 11.5, fontWeight: 600, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4 }}>Statut</th>
-                  <th style={{ padding: '10px 16px', fontSize: 11.5, fontWeight: 600, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4 }}>Manager</th>
-                  <th style={{ padding: '10px 16px', fontSize: 11.5, fontWeight: 600, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4 }}>Client</th>
-                  <th style={{ padding: '10px 16px', fontSize: 11.5, fontWeight: 600, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4 }}>Depuis le</th>
-                  <th style={{ padding: '10px 16px', fontSize: 11.5, fontWeight: 600, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4 }}>Fin de période</th>
-                  <th style={{ padding: '10px 22px', fontSize: 11.5, fontWeight: 600, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4 }}>Commentaire</th>
+                  <th style={{ padding: '10px 22px', fontSize: 12.5, fontWeight: 600, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4 }}>Collaborateur</th>
+                  <th style={{ padding: '10px 16px', fontSize: 12.5, fontWeight: 600, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4 }}>Contrat</th>
+                  <th style={{ padding: '10px 16px', fontSize: 12.5, fontWeight: 600, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4 }}>Statut</th>
+                  <th style={{ padding: '10px 16px', fontSize: 12.5, fontWeight: 600, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4 }}>Manager</th>
+                  <th style={{ padding: '10px 16px', fontSize: 12.5, fontWeight: 600, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4 }}>Client</th>
+                  <th style={{ padding: '10px 16px', fontSize: 12.5, fontWeight: 600, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4 }}>Depuis le</th>
+                  <th style={{ padding: '10px 16px', fontSize: 12.5, fontWeight: 600, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4 }}>Fin de période</th>
+                  <th style={{ padding: '10px 22px', fontSize: 12.5, fontWeight: 600, color: TEXT_SECONDARY, textTransform: 'uppercase', letterSpacing: 0.4 }}>Commentaire</th>
                 </tr>
               </thead>
               <tbody>
@@ -1353,12 +1383,12 @@ export default function Prod2027() {
                   const joursRestants = r.date_fin ? diffDaysISO(refDate, r.date_fin) : null
                   return (
                     <tr key={r.id} onClick={() => openCloture(r)}
-                      style={{ borderTop: '1px solid ' + BORDER, cursor: 'pointer', background: i % 2 === 1 ? '#FCFCFB' : '#fff', transition: 'background 0.1s' }}
+                      style={{ borderTop: '1px solid ' + BORDER, cursor: 'pointer', background: i % 2 === 1 ? '#FAFBFD' : '#fff', transition: 'background 0.1s' }}
                       onMouseEnter={e => e.currentTarget.style.background = ACCENT_SOFT}
-                      onMouseLeave={e => e.currentTarget.style.background = i % 2 === 1 ? '#FCFCFB' : '#fff'}>
+                      onMouseLeave={e => e.currentTarget.style.background = i % 2 === 1 ? '#FAFBFD' : '#fff'}>
                       <td style={{ padding: '13px 22px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
-                          <div style={{ width: 32, height: 32, borderRadius: '50%', background: st.bg, color: st.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11.5, fontWeight: 700, flexShrink: 0 }}>
+                          <div style={{ width: 32, height: 32, borderRadius: '50%', background: st.bg, color: st.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12.5, fontWeight: 700, flexShrink: 0 }}>
                             {initials(r.collaborateur?.nom, r.collaborateur?.prenom)}
                           </div>
                           <span style={{ fontWeight: 600, color: TITLE_COLOR }}>{r.collaborateur?.nom} {r.collaborateur?.prenom}</span>
@@ -1366,13 +1396,13 @@ export default function Prod2027() {
                             style={{ display: 'flex', alignItems: 'center', background: 'none', border: 'none', color: TEXT_SECONDARY, cursor: 'pointer', padding: 3, borderRadius: 6 }}
                             onMouseEnter={e => { e.currentTarget.style.background = BORDER }}
                             onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}>
-                            <i className="ti ti-history" aria-hidden="true" style={{ fontSize: 15 }}></i>
+                            <i className="ti ti-history" aria-hidden="true" style={{ fontSize: 16 }}></i>
                           </button>
                         </div>
                       </td>
                       <td style={{ padding: '13px 16px', color: TEXT_SECONDARY }}>{r.collaborateur?.type_contrat}</td>
                       <td style={{ padding: '13px 16px' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 11px', borderRadius: 999, fontSize: 12, fontWeight: 600, background: st.bg, color: st.color }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 11px', borderRadius: 999, fontSize: 13, fontWeight: 600, background: st.bg, color: st.color }}>
                           {r.statut?.nom}
                         </span>
                       </td>
@@ -1382,9 +1412,9 @@ export default function Prod2027() {
                       <td style={{ padding: '13px 16px', whiteSpace: 'nowrap', ...dateFinStyle(joursRestants) }}>
                         {r.date_fin ? (
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                            {joursRestants <= 7 && <i className="ti ti-alert-triangle" aria-hidden="true" style={{ fontSize: 12 }}></i>}
+                            {joursRestants <= 7 && <i className="ti ti-alert-triangle" aria-hidden="true" style={{ fontSize: 13 }}></i>}
                             {formatDateFR(r.date_fin)}
-                            {joursRestants <= alerteSeuil && <span style={{ fontSize: 10.5, fontWeight: 500 }}>&nbsp;({joursRestants}j)</span>}
+                            {joursRestants <= alerteSeuil && <span style={{ fontSize: 11.5, fontWeight: 500 }}>&nbsp;({joursRestants}j)</span>}
                           </span>
                         ) : '—'}
                       </td>
@@ -1401,27 +1431,27 @@ export default function Prod2027() {
       </div>
 
       {activeTab === 'prod' && managingRow && form && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(20,18,15,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
-          <div style={{ background: '#fff', borderRadius: 18, padding: 28, width: '100%', maxWidth: 520, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.25)' }}>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(16,24,40,0.5)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
+          <div style={{ background: '#fff', borderRadius: 24, padding: 30, width: '100%', maxWidth: 520, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.25)' }}>
             <div style={{ fontSize: 17, fontWeight: 700, color: TITLE_COLOR, marginBottom: 4 }}>
               {form.isNew ? 'Ajouter un collaborateur' : `${form.nom} ${form.prenom}`}
             </div>
-            <div style={{ fontSize: 12.5, color: TEXT_SECONDARY, marginBottom: form.isNew ? 20 : 14 }}>
+            <div style={{ fontSize: 13.5, color: TEXT_SECONDARY, marginBottom: form.isNew ? 20 : 14 }}>
               {form.isNew
                 ? 'Crée une fiche et sa première période de statut.'
                 : form.mode === 'edit' ? "Modifie directement les informations de cette période (statut, manager, client, dates, commentaire)." : "Clôture la période en cours et ouvre une nouvelle période."}
             </div>
 
             {!form.isNew && (
-              <div style={{ display: 'flex', gap: 6, marginBottom: 18, background: '#F1EFE8', borderRadius: 10, padding: 4 }}>
+              <div style={{ display: 'flex', gap: 6, marginBottom: 18, background: '#F2F4F7', borderRadius: 10, padding: 4 }}>
                 <button onClick={() => setForm(f => ({ ...f, mode: 'edit' }))}
-                  style={{ flex: 1, padding: '8px 10px', borderRadius: 7, border: 'none', fontSize: 12.5, fontWeight: 600, cursor: 'pointer',
+                  style={{ flex: 1, padding: '8px 10px', borderRadius: 7, border: 'none', fontSize: 13.5, fontWeight: 600, cursor: 'pointer',
                     background: form.mode === 'edit' ? '#fff' : 'transparent', color: form.mode === 'edit' ? TITLE_COLOR : TEXT_SECONDARY,
                     boxShadow: form.mode === 'edit' ? '0 1px 2px rgba(0,0,0,0.08)' : 'none' }}>
                   Modifier cette période
                 </button>
                 <button onClick={() => setForm(f => ({ ...f, mode: 'nouveau' }))}
-                  style={{ flex: 1, padding: '8px 10px', borderRadius: 7, border: 'none', fontSize: 12.5, fontWeight: 600, cursor: 'pointer',
+                  style={{ flex: 1, padding: '8px 10px', borderRadius: 7, border: 'none', fontSize: 13.5, fontWeight: 600, cursor: 'pointer',
                     background: form.mode === 'nouveau' ? '#fff' : 'transparent', color: form.mode === 'nouveau' ? TITLE_COLOR : TEXT_SECONDARY,
                     boxShadow: form.mode === 'nouveau' ? '0 1px 2px rgba(0,0,0,0.08)' : 'none' }}>
                   Clôturer / nouveau statut
@@ -1432,12 +1462,12 @@ export default function Prod2027() {
             {form.isNew && (
               <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Nom</div>
+                  <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Nom</div>
                   <input value={form.nom} onChange={e => setForm({ ...form, nom: e.target.value })}
                     style={{ width: '100%', padding: '10px 12px', borderRadius: 9, border: '1px solid ' + BORDER, boxSizing: 'border-box' }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Prénom</div>
+                  <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Prénom</div>
                   <input value={form.prenom} onChange={e => setForm({ ...form, prenom: e.target.value })}
                     style={{ width: '100%', padding: '10px 12px', borderRadius: 9, border: '1px solid ' + BORDER, boxSizing: 'border-box' }} />
                 </div>
@@ -1446,7 +1476,7 @@ export default function Prod2027() {
 
             {form.isNew && (
               <div style={{ marginBottom: 14 }}>
-                <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Type de contrat</div>
+                <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Type de contrat</div>
                 <select value={form.type_contrat} onChange={e => setForm({ ...form, type_contrat: e.target.value })}
                   style={{ width: '100%', padding: '10px 12px', borderRadius: 9, border: '1px solid ' + BORDER }}>
                   <option value="salarié">Salarié</option>
@@ -1458,7 +1488,7 @@ export default function Prod2027() {
             {(form.isNew || form.mode === 'edit') && (
               <>
                 <div style={{ marginBottom: 14 }}>
-                  <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Statut</div>
+                  <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Statut</div>
                   <select value={form.statut_id} onChange={e => setForm({ ...form, statut_id: e.target.value })}
                     style={{ width: '100%', padding: '10px 12px', borderRadius: 9, border: '1px solid ' + BORDER }}>
                     <option value="">— Choisir —</option>
@@ -1468,7 +1498,7 @@ export default function Prod2027() {
 
                 <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Manager</div>
+                    <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Manager</div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <select value={form.manager_id} onChange={e => setForm({ ...form, manager_id: e.target.value })}
                         style={{ flex: 1, width: '100%', padding: '10px 12px', borderRadius: 9, border: '1px solid ' + BORDER }}>
@@ -1476,13 +1506,13 @@ export default function Prod2027() {
                         {managers.map(m => <option key={m.id} value={m.id}>{m.nom}</option>)}
                       </select>
                       <button type="button" onClick={() => createManager('edit')} disabled={creatingManager} title="Créer un nouveau manager"
-                        style={{ padding: '0 12px', borderRadius: 9, border: '1px solid ' + BORDER, background: '#fff', color: ACCENT, fontSize: 16, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
+                        style={{ padding: '0 12px', borderRadius: 9, border: '1px solid ' + BORDER, background: '#fff', color: ACCENT, fontSize: 17, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
                         +
                       </button>
                     </div>
                   </div>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Client</div>
+                    <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Client</div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <select value={form.client_id} onChange={e => setForm({ ...form, client_id: e.target.value })}
                         style={{ flex: 1, width: '100%', padding: '10px 12px', borderRadius: 9, border: '1px solid ' + BORDER }}>
@@ -1490,7 +1520,7 @@ export default function Prod2027() {
                         {clients.map(c => <option key={c.id} value={c.id}>{c.nom}</option>)}
                       </select>
                       <button type="button" onClick={() => createClient('edit')} disabled={creatingClient} title="Créer un nouveau client"
-                        style={{ padding: '0 12px', borderRadius: 9, border: '1px solid ' + BORDER, background: '#fff', color: ACCENT, fontSize: 16, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
+                        style={{ padding: '0 12px', borderRadius: 9, border: '1px solid ' + BORDER, background: '#fff', color: ACCENT, fontSize: 17, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
                         +
                       </button>
                     </div>
@@ -1499,12 +1529,12 @@ export default function Prod2027() {
 
                 <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Date de début</div>
+                    <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Date de début</div>
                     <input type="date" value={form.date_debut} onChange={e => setForm({ ...form, date_debut: e.target.value })}
                       style={{ width: '100%', padding: '10px 12px', borderRadius: 9, border: '1px solid ' + BORDER, boxSizing: 'border-box' }} />
                   </div>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>
+                    <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>
                       Date de fin {selectedStatut?.date_fin_obligatoire ? '(obligatoire)' : '(optionnelle)'}
                     </div>
                     <input type="date" value={form.date_fin} onChange={e => setForm({ ...form, date_fin: e.target.value })}
@@ -1513,7 +1543,7 @@ export default function Prod2027() {
                 </div>
 
                 <div style={{ marginBottom: 20 }}>
-                  <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Commentaire</div>
+                  <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Commentaire</div>
                   <textarea value={form.commentaire} onChange={e => setForm({ ...form, commentaire: e.target.value })} rows={2}
                     style={{ width: '100%', padding: '10px 12px', borderRadius: 9, border: '1px solid ' + BORDER, boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }} />
                 </div>
@@ -1524,18 +1554,18 @@ export default function Prod2027() {
               <>
                 {managingRow?.id ? (
                   <div style={{ marginBottom: 14 }}>
-                    <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Fin de la période actuelle</div>
+                    <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Fin de la période actuelle</div>
                     <input type="date" value={form.ancienne_date_fin} onChange={e => setForm({ ...form, ancienne_date_fin: e.target.value })}
                       style={{ width: '100%', padding: '10px 12px', borderRadius: 9, border: '1px solid ' + BORDER, boxSizing: 'border-box' }} />
                   </div>
                 ) : (
-                  <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 14, fontStyle: 'italic' }}>
+                  <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 14, fontStyle: 'italic' }}>
                     {form.nom} {form.prenom} n'a aucun statut actif en ce moment : cette nouvelle période sera simplement ajoutée à son dossier.
                   </div>
                 )}
 
                 <div style={{ marginBottom: 14 }}>
-                  <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Nouveau statut</div>
+                  <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Nouveau statut</div>
                   <select value={form.new_statut_id} onChange={e => setForm({ ...form, new_statut_id: e.target.value })}
                     style={{ width: '100%', padding: '10px 12px', borderRadius: 9, border: '1px solid ' + BORDER }}>
                     <option value="">— Choisir —</option>
@@ -1545,7 +1575,7 @@ export default function Prod2027() {
 
                 <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Manager</div>
+                    <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Manager</div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <select value={form.new_manager_id} onChange={e => setForm({ ...form, new_manager_id: e.target.value })}
                         style={{ flex: 1, width: '100%', padding: '10px 12px', borderRadius: 9, border: '1px solid ' + BORDER }}>
@@ -1553,13 +1583,13 @@ export default function Prod2027() {
                         {managers.map(m => <option key={m.id} value={m.id}>{m.nom}</option>)}
                       </select>
                       <button type="button" onClick={() => createManager('nouveau')} disabled={creatingManager} title="Créer un nouveau manager"
-                        style={{ padding: '0 12px', borderRadius: 9, border: '1px solid ' + BORDER, background: '#fff', color: ACCENT, fontSize: 16, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
+                        style={{ padding: '0 12px', borderRadius: 9, border: '1px solid ' + BORDER, background: '#fff', color: ACCENT, fontSize: 17, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
                         +
                       </button>
                     </div>
                   </div>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Client</div>
+                    <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Client</div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <select value={form.new_client_id} onChange={e => setForm({ ...form, new_client_id: e.target.value })}
                         style={{ flex: 1, width: '100%', padding: '10px 12px', borderRadius: 9, border: '1px solid ' + BORDER }}>
@@ -1567,7 +1597,7 @@ export default function Prod2027() {
                         {clients.map(c => <option key={c.id} value={c.id}>{c.nom}</option>)}
                       </select>
                       <button type="button" onClick={() => createClient('nouveau')} disabled={creatingClient} title="Créer un nouveau client"
-                        style={{ padding: '0 12px', borderRadius: 9, border: '1px solid ' + BORDER, background: '#fff', color: ACCENT, fontSize: 16, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
+                        style={{ padding: '0 12px', borderRadius: 9, border: '1px solid ' + BORDER, background: '#fff', color: ACCENT, fontSize: 17, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
                         +
                       </button>
                     </div>
@@ -1576,12 +1606,12 @@ export default function Prod2027() {
 
                 <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Date de début</div>
+                    <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Date de début</div>
                     <input type="date" value={form.new_date_debut} onChange={e => setForm({ ...form, new_date_debut: e.target.value })}
                       style={{ width: '100%', padding: '10px 12px', borderRadius: 9, border: '1px solid ' + BORDER, boxSizing: 'border-box' }} />
                   </div>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>
+                    <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>
                       Date de fin {selectedStatutNouveau?.date_fin_obligatoire ? '(obligatoire)' : '(optionnelle)'}
                     </div>
                     <input type="date" value={form.new_date_fin} onChange={e => setForm({ ...form, new_date_fin: e.target.value })}
@@ -1590,14 +1620,14 @@ export default function Prod2027() {
                 </div>
 
                 <div style={{ marginBottom: 20 }}>
-                  <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Commentaire</div>
+                  <div style={{ fontSize: 13, color: TEXT_SECONDARY, marginBottom: 6, fontWeight: 500 }}>Commentaire</div>
                   <textarea value={form.new_commentaire} onChange={e => setForm({ ...form, new_commentaire: e.target.value })} rows={2}
                     style={{ width: '100%', padding: '10px 12px', borderRadius: 9, border: '1px solid ' + BORDER, boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }} />
                 </div>
               </>
             )}
 
-            {saveMsg && <div style={{ color: '#A32D2D', background: '#FCEBEB', padding: '9px 12px', borderRadius: 9, marginBottom: 14, fontSize: 13 }}>{saveMsg}</div>}
+            {saveMsg && <div style={{ color: '#A32D2D', background: '#FCEBEB', padding: '9px 12px', borderRadius: 9, marginBottom: 14, fontSize: 14 }}>{saveMsg}</div>}
 
             <div style={{ display: 'flex', gap: 10, justifyContent: form.isNew ? 'flex-end' : 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
               {!form.isNew && (
@@ -1605,23 +1635,23 @@ export default function Prod2027() {
                   {managingRow?.id && (
                     <button onClick={deletePeriode} disabled={saving}
                       title="Supprime uniquement cette ligne de statut ; l'historique précédent de la personne est conservé"
-                      style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', background: '#fff', color: '#B45309', border: '1px solid #FBD9A8', borderRadius: 9, fontSize: 12.5, fontWeight: 600, cursor: saving ? 'default' : 'pointer' }}>
+                      style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', background: '#fff', color: '#B45309', border: '1px solid #FBD9A8', borderRadius: 9, fontSize: 13.5, fontWeight: 600, cursor: saving ? 'default' : 'pointer' }}>
                       <i className="ti ti-trash" aria-hidden="true"></i> Supprimer cette période
                     </button>
                   )}
                   <button onClick={deleteCollaborateur} disabled={saving}
                     title="Supprime la fiche et tout l'historique de la personne"
-                    style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', background: '#fff', color: '#A32D2D', border: '1px solid #F3C9C9', borderRadius: 9, fontSize: 12.5, fontWeight: 600, cursor: saving ? 'default' : 'pointer' }}>
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', background: '#fff', color: '#A32D2D', border: '1px solid #F3C9C9', borderRadius: 9, fontSize: 13.5, fontWeight: 600, cursor: saving ? 'default' : 'pointer' }}>
                     <i className="ti ti-trash" aria-hidden="true"></i> Supprimer tout le collaborateur
                   </button>
                 </div>
               )}
               <div style={{ display: 'flex', gap: 10 }}>
-                <button onClick={closeModal} style={{ padding: '10px 18px', background: '#fff', color: TEXT_SECONDARY, border: '1px solid ' + BORDER, borderRadius: 9, fontSize: 13, cursor: 'pointer' }}>
+                <button onClick={closeModal} style={{ padding: '10px 18px', background: '#fff', color: TEXT_SECONDARY, border: '1px solid ' + BORDER, borderRadius: 9, fontSize: 14, cursor: 'pointer' }}>
                   Annuler
                 </button>
                 <button onClick={save} disabled={!canSave || saving}
-                  style={{ padding: '10px 18px', background: canSave ? ACCENT : '#D9D6D0', color: '#fff', border: 'none', borderRadius: 9, fontSize: 13, fontWeight: 600, cursor: canSave ? 'pointer' : 'default' }}>
+                  style={{ padding: '10px 18px', background: canSave ? ACCENT : '#D9D6D0', color: '#fff', border: 'none', borderRadius: 9, fontSize: 14, fontWeight: 600, cursor: canSave ? 'pointer' : 'default' }}>
                   {saving ? 'Enregistrement...' : 'Enregistrer'}
                 </button>
               </div>
@@ -1631,13 +1661,13 @@ export default function Prod2027() {
       )}
 
       {activeTab === 'prod' && historiqueFor && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(20,18,15,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
-          <div style={{ background: '#fff', borderRadius: 18, padding: 28, width: '100%', maxWidth: 640, maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.25)' }}>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(16,24,40,0.5)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
+          <div style={{ background: '#fff', borderRadius: 24, padding: 30, width: '100%', maxWidth: 640, maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.25)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
               <div style={{ fontSize: 17, fontWeight: 700, color: TITLE_COLOR }}>{historiqueFor.nom} {historiqueFor.prenom}</div>
               <button onClick={closeHistorique} style={{ background: 'none', border: 'none', color: TEXT_SECONDARY, cursor: 'pointer', fontSize: 22, lineHeight: 1, padding: 4 }}>×</button>
             </div>
-            <div style={{ fontSize: 12.5, color: TEXT_SECONDARY, marginBottom: 20 }}>
+            <div style={{ fontSize: 13.5, color: TEXT_SECONDARY, marginBottom: 20 }}>
               Historique complet des statuts, du plus récent au plus ancien. Clique sur une ligne pour la modifier.
             </div>
 
@@ -1655,17 +1685,17 @@ export default function Prod2027() {
                       onMouseEnter={e => { e.currentTarget.style.background = ACCENT_SOFT }}
                       onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6, flexWrap: 'wrap', gap: 8 }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 11px', borderRadius: 999, fontSize: 12, fontWeight: 600, background: st.bg, color: st.color }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 11px', borderRadius: 999, fontSize: 13, fontWeight: 600, background: st.bg, color: st.color }}>
                           {p.statut?.nom}
                         </span>
-                        <span style={{ fontSize: 12.5, color: TEXT_SECONDARY, fontWeight: 600 }}>
+                        <span style={{ fontSize: 13.5, color: TEXT_SECONDARY, fontWeight: 600 }}>
                           {formatDateFR(p.date_debut)} → {p.date_fin ? formatDateFR(p.date_fin) : 'en cours'}
                         </span>
                       </div>
-                      <div style={{ fontSize: 12.5, color: TEXT_SECONDARY }}>
+                      <div style={{ fontSize: 13.5, color: TEXT_SECONDARY }}>
                         {p.manager?.nom || '—'} · {p.client?.nom || '—'}
                       </div>
-                      {p.commentaire && <div style={{ fontSize: 12.5, color: TEXT_SECONDARY, marginTop: 4, fontStyle: 'italic' }}>{p.commentaire}</div>}
+                      {p.commentaire && <div style={{ fontSize: 13.5, color: TEXT_SECONDARY, marginTop: 4, fontStyle: 'italic' }}>{p.commentaire}</div>}
                     </div>
                   )
                 })}
@@ -1676,13 +1706,13 @@ export default function Prod2027() {
       )}
 
       {activeTab === 'prod' && showDemarragesModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(20,18,15,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
-          <div style={{ background: '#fff', borderRadius: 18, padding: 28, width: '100%', maxWidth: 640, maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.25)' }}>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(16,24,40,0.5)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
+          <div style={{ background: '#fff', borderRadius: 24, padding: 30, width: '100%', maxWidth: 640, maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.25)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
               <div style={{ fontSize: 17, fontWeight: 700, color: TITLE_COLOR }}>Démarrages prévus</div>
               <button onClick={() => setShowDemarragesModal(false)} style={{ background: 'none', border: 'none', color: TEXT_SECONDARY, cursor: 'pointer', fontSize: 22, lineHeight: 1, padding: 4 }}>×</button>
             </div>
-            <div style={{ fontSize: 12.5, color: TEXT_SECONDARY, marginBottom: 20 }}>
+            <div style={{ fontSize: 13.5, color: TEXT_SECONDARY, marginBottom: 20 }}>
               Périodes de Prod ou Prod forfait déjà enregistrées, qui commencent dans les {alerteSeuil} prochains jours (pas encore actives). Clique sur une ligne pour la vérifier ou l'ajuster.
             </div>
 
@@ -1701,15 +1731,15 @@ export default function Prod2027() {
                       onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6, flexWrap: 'wrap', gap: 8 }}>
                         <span style={{ fontWeight: 600, color: TITLE_COLOR }}>{p.collaborateur?.nom} {p.collaborateur?.prenom}</span>
-                        <span style={{ fontSize: 12.5, color: '#1D4ED8', fontWeight: 600 }}>Démarre le {formatDateFR(p.date_debut)}</span>
+                        <span style={{ fontSize: 13.5, color: '#1D4ED8', fontWeight: 600 }}>Démarre le {formatDateFR(p.date_debut)}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 11px', borderRadius: 999, fontSize: 12, fontWeight: 600, background: st.bg, color: st.color }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 11px', borderRadius: 999, fontSize: 13, fontWeight: 600, background: st.bg, color: st.color }}>
                           {p.statut?.nom}
                         </span>
-                        <span style={{ fontSize: 12.5, color: TEXT_SECONDARY }}>{p.manager?.nom || '—'} · {p.client?.nom || '—'}</span>
+                        <span style={{ fontSize: 13.5, color: TEXT_SECONDARY }}>{p.manager?.nom || '—'} · {p.client?.nom || '—'}</span>
                       </div>
-                      {p.commentaire && <div style={{ fontSize: 12.5, color: TEXT_SECONDARY, marginTop: 6, fontStyle: 'italic' }}>{p.commentaire}</div>}
+                      {p.commentaire && <div style={{ fontSize: 13.5, color: TEXT_SECONDARY, marginTop: 6, fontStyle: 'italic' }}>{p.commentaire}</div>}
                     </div>
                   )
                 })}
@@ -1720,13 +1750,13 @@ export default function Prod2027() {
       )}
 
       {activeTab === 'prod' && showItcAVenirModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(20,18,15,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
-          <div style={{ background: '#fff', borderRadius: 18, padding: 28, width: '100%', maxWidth: 640, maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.25)' }}>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(16,24,40,0.5)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
+          <div style={{ background: '#fff', borderRadius: 24, padding: 30, width: '100%', maxWidth: 640, maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.25)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
               <div style={{ fontSize: 17, fontWeight: 700, color: TITLE_COLOR }}>ITC à venir</div>
               <button onClick={() => setShowItcAVenirModal(false)} style={{ background: 'none', border: 'none', color: TEXT_SECONDARY, cursor: 'pointer', fontSize: 22, lineHeight: 1, padding: 4 }}>×</button>
             </div>
-            <div style={{ fontSize: 12.5, color: TEXT_SECONDARY, marginBottom: 20 }}>
+            <div style={{ fontSize: 13.5, color: TEXT_SECONDARY, marginBottom: 20 }}>
               Périodes ITC déjà enregistrées, qui commencent dans les {alerteSeuil} prochains jours (pas encore actives). Clique sur une ligne pour la vérifier ou l'ajuster.
             </div>
 
@@ -1745,15 +1775,15 @@ export default function Prod2027() {
                       onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6, flexWrap: 'wrap', gap: 8 }}>
                         <span style={{ fontWeight: 600, color: TITLE_COLOR }}>{p.collaborateur?.nom} {p.collaborateur?.prenom}</span>
-                        <span style={{ fontSize: 12.5, color: '#0E7490', fontWeight: 600 }}>Démarre le {formatDateFR(p.date_debut)}</span>
+                        <span style={{ fontSize: 13.5, color: '#0E7490', fontWeight: 600 }}>Démarre le {formatDateFR(p.date_debut)}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 11px', borderRadius: 999, fontSize: 12, fontWeight: 600, background: st.bg, color: st.color }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 11px', borderRadius: 999, fontSize: 13, fontWeight: 600, background: st.bg, color: st.color }}>
                           {p.statut?.nom}
                         </span>
-                        <span style={{ fontSize: 12.5, color: TEXT_SECONDARY }}>{p.manager?.nom || '—'} · {p.client?.nom || '—'}</span>
+                        <span style={{ fontSize: 13.5, color: TEXT_SECONDARY }}>{p.manager?.nom || '—'} · {p.client?.nom || '—'}</span>
                       </div>
-                      {p.commentaire && <div style={{ fontSize: 12.5, color: TEXT_SECONDARY, marginTop: 6, fontStyle: 'italic' }}>{p.commentaire}</div>}
+                      {p.commentaire && <div style={{ fontSize: 13.5, color: TEXT_SECONDARY, marginTop: 6, fontStyle: 'italic' }}>{p.commentaire}</div>}
                     </div>
                   )
                 })}
