@@ -23,11 +23,6 @@ export default function SaisieCR({ crNom, entite }) {
   const [semaine, setSemaine] = useState(semaineActuelle)
   const [iaList, setIaList] = useState([])
 
-  const [nbEntretiens, setNbEntretiens] = useState(0)
-  const [nbCvEnvoyes, setNbCvEnvoyes] = useState(0)
-  const [nbPresentations, setNbPresentations] = useState(0)
-  const [nbSignatures, setNbSignatures] = useState(0)
-
   const [rdvList, setRdvList] = useState([])
   const [rdvForm, setRdvForm] = useState({ identite_candidat: '', profil: '', valide: false, positionne_sur_besoins: '' })
   const [addRdvOpen, setAddRdvOpen] = useState(false)
@@ -46,6 +41,12 @@ export default function SaisieCR({ crNom, entite }) {
 
   const [toast, setToast] = useState('')
 
+  // Les compteurs sont TOUJOURS égaux au détail saisi (plus de compteur manuel +/- indépendant) : c'était la
+  // source des écarts (ex : 8 entretiens détaillés mais compteur resté à 3 dans le reporting et les dashboards).
+  const nbEntretiens = rdvList.length
+  const nbCvEnvoyes = cvList.length
+  const nbPresentations = presList.length
+  const nbSignatures = sigList.length
   const nbCandidatsValides = rdvList.filter(r => r.valide).length
 
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(''), 2500) }
@@ -76,7 +77,7 @@ export default function SaisieCR({ crNom, entite }) {
       setRdvList([]); setPresList([]); setSigList([]); setCvList([])
       setAddRdvOpen(false); setAddPresOpen(false); setAddSigOpen(false); setAddCvOpen(false)
 
-      const [{ data: rep }, { data: rdv }, { data: pres }, { data: sig }, { data: cv }] = await Promise.all([
+      const [, { data: rdv }, { data: pres }, { data: sig }, { data: cv }] = await Promise.all([
         supabase.from('cr_reporting').select('*').eq('cr_nom', crNom).eq('semaine', semaine).eq('annee', annee).single(),
         supabase.from('cr_rendez_vous').select('*').eq('cr_nom', crNom).eq('semaine', semaine).eq('annee', annee),
         supabase.from('cr_presentations').select('*').eq('cr_nom', crNom).eq('semaine', semaine).eq('annee', annee),
@@ -84,14 +85,6 @@ export default function SaisieCR({ crNom, entite }) {
         supabase.from('cr_cv_proposes').select('*').eq('cr_nom', crNom).eq('semaine', semaine).eq('annee', annee),
       ])
       if (cancelled) return
-      if (rep) {
-        setNbEntretiens(rep.nb_entretiens || 0)
-        setNbCvEnvoyes(rep.nb_cv_envoyes || 0)
-        setNbPresentations(rep.nb_presentations || 0)
-        setNbSignatures(rep.nb_signatures || 0)
-      } else {
-        setNbEntretiens(0); setNbCvEnvoyes(0); setNbPresentations(0); setNbSignatures(0)
-      }
       if (rdv) setRdvList(rdv)
       if (pres) setPresList(pres)
       if (sig) setSigList(sig)
@@ -117,19 +110,6 @@ export default function SaisieCR({ crNom, entite }) {
     }
     save()
   }, [nbEntretiens, nbCandidatsValides, nbCvEnvoyes, nbPresentations, nbSignatures, loadedKey]) // eslint-disable-line
-
-  // Le compteur ne peut jamais être inférieur au nombre de lignes détaillées : chaque entretien / CV /
-  // présentation / signature saisi en détail compte forcément dans le total. Sans ça, une CR qui complétait
-  // le détail d'une semaine passée (ex : 8 entretiens détaillés) gardait un compteur figé à l'ancienne
-  // valeur (ex : 3), et c'est ce compteur qui part dans le reporting et les dashboards.
-  // S'applique aussi à l'ouverture d'une semaine : les semaines déjà faussées se corrigent toutes seules.
-  useEffect(() => {
-    if (loadedKey !== weekKey) return
-    if (rdvList.length > nbEntretiens) setNbEntretiens(rdvList.length)
-    if (cvList.length > nbCvEnvoyes) setNbCvEnvoyes(cvList.length)
-    if (presList.length > nbPresentations) setNbPresentations(presList.length)
-    if (sigList.length > nbSignatures) setNbSignatures(sigList.length)
-  }, [rdvList.length, cvList.length, presList.length, sigList.length, loadedKey]) // eslint-disable-line
 
   // Les fenêtres d'ajout ne se ferment plus toutes seules après un enregistrement réussi (seul le ✕ ou
   // un clic sur le fond les ferme) — même principe que RDV Commerciaux/programmés côté Commerce, pour
@@ -276,8 +256,8 @@ export default function SaisieCR({ crNom, entite }) {
       <div>
         <PremiumPanel accent={RDV_COLOR} accentLight={RDV_LIGHT} accentRing={RDV_RING}>
           <PremiumSectionHeader icon="ti-calendar-event" title="Rendez-vous" action={
-            <button className="ui-add-btn" disabled={rdvOk} style={rdvOk ? { opacity: 0.5, cursor: 'not-allowed' } : undefined}
-              onClick={() => !rdvOk && setAddRdvOpen(true)}>
+            <button className="ui-add-btn"
+              onClick={() => setAddRdvOpen(true)}>
               <i className="ti ti-plus" aria-hidden="true" /> Ajouter un rendez-vous
             </button>
           } />
@@ -286,9 +266,7 @@ export default function SaisieCR({ crNom, entite }) {
             <div className="ui-counter-tile" style={{ width: 128, minHeight: 60, boxSizing: 'border-box' }}>
               <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)' }}>Entretiens réalisés</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <button className="ui-counter-btn" onClick={() => setNbEntretiens(Math.max(rdvList.length, nbEntretiens - 1))}>−</button>
                 <span style={{ fontSize: 16, fontWeight: 800, minWidth: 20, textAlign: 'center' }}>{nbEntretiens}</span>
-                <button className="ui-counter-btn" onClick={() => setNbEntretiens(nbEntretiens + 1)}>+</button>
               </div>
             </div>
             <div className="rdv-stat-tile">
@@ -365,8 +343,8 @@ export default function SaisieCR({ crNom, entite }) {
       <div>
         <PremiumPanel accent={CV_COLOR} accentLight={CV_LIGHT} accentRing={CV_RING}>
           <PremiumSectionHeader icon="ti-send" title="CV envoyés aux IAs" action={
-            <button className="ui-add-btn" style={{ background: CV_COLOR, ...(cvOk ? { opacity: 0.5, cursor: 'not-allowed' } : {}) }} disabled={cvOk}
-              onClick={() => !cvOk && setAddCvOpen(true)}>
+            <button className="ui-add-btn" style={{ background: CV_COLOR }}
+              onClick={() => setAddCvOpen(true)}>
               <i className="ti ti-plus" aria-hidden="true" /> Ajouter un CV proposé
             </button>
           } />
@@ -375,9 +353,7 @@ export default function SaisieCR({ crNom, entite }) {
             <div className="ui-counter-tile" style={{ width: 128, minHeight: 60, boxSizing: 'border-box' }}>
               <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)' }}>CV envoyés</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <button className="ui-counter-btn" onClick={() => setNbCvEnvoyes(Math.max(cvList.length, nbCvEnvoyes - 1))}>−</button>
                 <span style={{ fontSize: 16, fontWeight: 800, minWidth: 20, textAlign: 'center' }}>{nbCvEnvoyes}</span>
-                <button className="ui-counter-btn" onClick={() => setNbCvEnvoyes(nbCvEnvoyes + 1)}>+</button>
               </div>
             </div>
           </div>
@@ -482,8 +458,8 @@ export default function SaisieCR({ crNom, entite }) {
       <div>
         <PremiumPanel accent={PRES_COLOR} accentLight={PRES_LIGHT} accentRing={PRES_RING}>
           <PremiumSectionHeader icon="ti-clipboard-list" title="Présentations" action={
-            <button className="ui-add-btn" style={{ background: PRES_COLOR, ...(presOk ? { opacity: 0.5, cursor: 'not-allowed' } : {}) }} disabled={presOk}
-              onClick={() => !presOk && setAddPresOpen(true)}>
+            <button className="ui-add-btn" style={{ background: PRES_COLOR }}
+              onClick={() => setAddPresOpen(true)}>
               <i className="ti ti-plus" aria-hidden="true" /> Ajouter une présentation
             </button>
           } />
@@ -492,9 +468,7 @@ export default function SaisieCR({ crNom, entite }) {
             <div className="ui-counter-tile" style={{ width: 128, minHeight: 60, boxSizing: 'border-box' }}>
               <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)' }}>Présentations</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <button className="ui-counter-btn" onClick={() => setNbPresentations(Math.max(presList.length, nbPresentations - 1))}>−</button>
                 <span style={{ fontSize: 16, fontWeight: 800, minWidth: 20, textAlign: 'center' }}>{nbPresentations}</span>
-                <button className="ui-counter-btn" onClick={() => setNbPresentations(nbPresentations + 1)}>+</button>
               </div>
             </div>
           </div>
@@ -581,8 +555,8 @@ export default function SaisieCR({ crNom, entite }) {
       <div>
         <PremiumPanel accent={SIG_COLOR} accentLight={SIG_LIGHT} accentRing={SIG_RING}>
           <PremiumSectionHeader icon="ti-signature" title="Signatures" action={
-            <button className="ui-add-btn" style={{ background: SIG_COLOR, ...(sigOk ? { opacity: 0.5, cursor: 'not-allowed' } : {}) }} disabled={sigOk}
-              onClick={() => !sigOk && setAddSigOpen(true)}>
+            <button className="ui-add-btn" style={{ background: SIG_COLOR }}
+              onClick={() => setAddSigOpen(true)}>
               <i className="ti ti-plus" aria-hidden="true" /> Ajouter une signature
             </button>
           } />
@@ -591,9 +565,7 @@ export default function SaisieCR({ crNom, entite }) {
             <div className="ui-counter-tile" style={{ width: 128, minHeight: 60, boxSizing: 'border-box' }}>
               <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)' }}>Signatures</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <button className="ui-counter-btn" onClick={() => setNbSignatures(Math.max(sigList.length, nbSignatures - 1))}>−</button>
                 <span style={{ fontSize: 16, fontWeight: 800, minWidth: 20, textAlign: 'center' }}>{nbSignatures}</span>
-                <button className="ui-counter-btn" onClick={() => setNbSignatures(nbSignatures + 1)}>+</button>
               </div>
             </div>
           </div>
