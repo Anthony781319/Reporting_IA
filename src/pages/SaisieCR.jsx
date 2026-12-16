@@ -118,6 +118,19 @@ export default function SaisieCR({ crNom, entite }) {
     save()
   }, [nbEntretiens, nbCandidatsValides, nbCvEnvoyes, nbPresentations, nbSignatures, loadedKey]) // eslint-disable-line
 
+  // Le compteur ne peut jamais être inférieur au nombre de lignes détaillées : chaque entretien / CV /
+  // présentation / signature saisi en détail compte forcément dans le total. Sans ça, une CR qui complétait
+  // le détail d'une semaine passée (ex : 8 entretiens détaillés) gardait un compteur figé à l'ancienne
+  // valeur (ex : 3), et c'est ce compteur qui part dans le reporting et les dashboards.
+  // S'applique aussi à l'ouverture d'une semaine : les semaines déjà faussées se corrigent toutes seules.
+  useEffect(() => {
+    if (loadedKey !== weekKey) return
+    if (rdvList.length > nbEntretiens) setNbEntretiens(rdvList.length)
+    if (cvList.length > nbCvEnvoyes) setNbCvEnvoyes(cvList.length)
+    if (presList.length > nbPresentations) setNbPresentations(presList.length)
+    if (sigList.length > nbSignatures) setNbSignatures(sigList.length)
+  }, [rdvList.length, cvList.length, presList.length, sigList.length, loadedKey]) // eslint-disable-line
+
   // Les fenêtres d'ajout ne se ferment plus toutes seules après un enregistrement réussi (seul le ✕ ou
   // un clic sur le fond les ferme) — même principe que RDV Commerciaux/programmés côté Commerce, pour
   // pouvoir enchaîner plusieurs candidats sans rouvrir la fenêtre à chaque fois.
@@ -273,7 +286,7 @@ export default function SaisieCR({ crNom, entite }) {
             <div className="ui-counter-tile" style={{ width: 128, minHeight: 60, boxSizing: 'border-box' }}>
               <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)' }}>Entretiens réalisés</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <button className="ui-counter-btn" onClick={() => setNbEntretiens(Math.max(0, nbEntretiens - 1))}>−</button>
+                <button className="ui-counter-btn" onClick={() => setNbEntretiens(Math.max(rdvList.length, nbEntretiens - 1))}>−</button>
                 <span style={{ fontSize: 16, fontWeight: 800, minWidth: 20, textAlign: 'center' }}>{nbEntretiens}</span>
                 <button className="ui-counter-btn" onClick={() => setNbEntretiens(nbEntretiens + 1)}>+</button>
               </div>
@@ -362,7 +375,7 @@ export default function SaisieCR({ crNom, entite }) {
             <div className="ui-counter-tile" style={{ width: 128, minHeight: 60, boxSizing: 'border-box' }}>
               <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)' }}>CV envoyés</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <button className="ui-counter-btn" onClick={() => setNbCvEnvoyes(Math.max(0, nbCvEnvoyes - 1))}>−</button>
+                <button className="ui-counter-btn" onClick={() => setNbCvEnvoyes(Math.max(cvList.length, nbCvEnvoyes - 1))}>−</button>
                 <span style={{ fontSize: 16, fontWeight: 800, minWidth: 20, textAlign: 'center' }}>{nbCvEnvoyes}</span>
                 <button className="ui-counter-btn" onClick={() => setNbCvEnvoyes(nbCvEnvoyes + 1)}>+</button>
               </div>
@@ -479,7 +492,7 @@ export default function SaisieCR({ crNom, entite }) {
             <div className="ui-counter-tile" style={{ width: 128, minHeight: 60, boxSizing: 'border-box' }}>
               <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)' }}>Présentations</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <button className="ui-counter-btn" onClick={() => setNbPresentations(Math.max(0, nbPresentations - 1))}>−</button>
+                <button className="ui-counter-btn" onClick={() => setNbPresentations(Math.max(presList.length, nbPresentations - 1))}>−</button>
                 <span style={{ fontSize: 16, fontWeight: 800, minWidth: 20, textAlign: 'center' }}>{nbPresentations}</span>
                 <button className="ui-counter-btn" onClick={() => setNbPresentations(nbPresentations + 1)}>+</button>
               </div>
@@ -578,7 +591,7 @@ export default function SaisieCR({ crNom, entite }) {
             <div className="ui-counter-tile" style={{ width: 128, minHeight: 60, boxSizing: 'border-box' }}>
               <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)' }}>Signatures</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <button className="ui-counter-btn" onClick={() => setNbSignatures(Math.max(0, nbSignatures - 1))}>−</button>
+                <button className="ui-counter-btn" onClick={() => setNbSignatures(Math.max(sigList.length, nbSignatures - 1))}>−</button>
                 <span style={{ fontSize: 16, fontWeight: 800, minWidth: 20, textAlign: 'center' }}>{nbSignatures}</span>
                 <button className="ui-counter-btn" onClick={() => setNbSignatures(nbSignatures + 1)}>+</button>
               </div>
