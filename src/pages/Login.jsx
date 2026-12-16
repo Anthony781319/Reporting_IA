@@ -53,6 +53,10 @@ const LP_CSS = `
             background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--c) 45%, transparent), transparent 60%); }
           .lp-card:hover { transform: translateY(-4px); background: rgba(255,255,255,0.11); border-color: color-mix(in srgb, var(--c) 70%, #ffffff); box-shadow: 0 22px 40px -22px var(--c); }
           .lp-card:hover::before { opacity: 1; }
+          .lp-card.sel { transform: translateY(-4px); background: rgba(255,255,255,0.14); border-color: color-mix(in srgb, var(--c) 70%, #ffffff); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 35%, transparent), 0 24px 44px -20px var(--c); }
+          .lp-card.sel::before { opacity: 1; }
+          .lp-card.dim { opacity: 0.55; }
+          .lp-grid.mgr { max-width: 980px; }
           .lp-card > * { position: relative; }
           .lp-icon { width: 56px; height: 56px; border-radius: 17px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 26px;
             background: linear-gradient(135deg, color-mix(in srgb, var(--c) 80%, #ffffff), var(--c) 50%, color-mix(in srgb, var(--c) 60%, #000000)); box-shadow: 0 12px 22px -10px var(--c), inset 0 1px 0 rgba(255,255,255,0.35); }
@@ -468,92 +472,56 @@ export default function Login({ onLogin }) {
   }
 
   if (portal === 'manager') {
+    // Écran d'accès Manager, même habillage que la landing INFRA : une carte par tableau de bord, puis le
+    // mot de passe dans un panneau en verre dépoli sous les cartes.
+    const selId = selected === 'commerce' ? 'commerce' : showRomain ? 'romain' : showStephane ? 'stephane' : showContacts ? 'contacts' : showRH ? 'rh' : null
+    const pick = (id) => {
+      setShowRH(id === 'rh'); setShowRomain(id === 'romain'); setShowStephane(id === 'stephane'); setShowContacts(id === 'contacts')
+      setSelected(id === 'commerce' ? 'commerce' : null)
+      setError(''); setRomainError(''); setStephaneError(''); setContactsError(''); setRhError('')
+    }
+    const pw = {
+      commerce: { value: password, set: v => { setPassword(v); setError('') }, submit: handleManagerLogin, error },
+      romain:   { value: romainPassword, set: v => { setRomainPassword(v); setRomainError('') }, submit: handleRomainLogin, error: romainError },
+      stephane: { value: stephanePassword, set: v => { setStephanePassword(v); setStephaneError('') }, submit: handleStephaneLogin, error: stephaneError },
+      contacts: { value: contactsPassword, set: v => { setContactsPassword(v); setContactsError('') }, submit: handleContactsLogin, error: contactsError },
+      rh:       { value: rhPassword, set: v => { setRhPassword(v); setRhError('') }, submit: handleRHLogin, error: rhError },
+    }
+    const sel = MANAGER_OPTIONS.find(o => o.id === selId)
+    const cur = selId ? pw[selId] : null
     return (
-      <div style={loginWrap}>
-        <BackButton onClick={handleBack} />
-        <Header icon="🎯" title="Manager" />
-        <div style={{ width: '100%', maxWidth: 360, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {MANAGER_OPTIONS.map(opt => {
-            const isSelected = opt.id === 'commerce' ? (selected === 'commerce') : opt.id === 'romain' ? showRomain : opt.id === 'stephane' ? showStephane : opt.id === 'contacts' ? showContacts : opt.id === 'rh' ? showRH : false
-            return (
-              <div key={opt.id}>
-                <div
-                  onClick={() => {
-                    if (opt.id === 'commerce') { setSelected('commerce'); setShowRH(false); setShowRomain(false); setShowStephane(false); setShowContacts(false); setError('') }
-                    else if (opt.id === 'romain') { setShowRomain(true); setShowRH(false); setShowStephane(false); setShowContacts(false); setSelected(null); setRomainError('') }
-                    else if (opt.id === 'stephane') { setShowStephane(true); setShowRH(false); setShowRomain(false); setShowContacts(false); setSelected(null); setStephaneError('') }
-                    else if (opt.id === 'contacts') { setShowContacts(true); setShowRH(false); setShowRomain(false); setShowStephane(false); setSelected(null); setContactsError('') }
-                    else { setShowRH(true); setShowRomain(false); setShowStephane(false); setShowContacts(false); setSelected(null); setRhError('') }
-                  }}
-                  style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '18px 20px', borderRadius: 14, cursor: 'pointer', background: opt.bg, border: '2px solid ' + (isSelected ? opt.color : opt.color + '40'), transition: 'all 0.15s' }}>
-                  <div style={{ width: 48, height: 48, borderRadius: 12, background: opt.bg, border: '1.5px solid ' + opt.color + '50', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>
-                    {opt.icon}
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 15, fontWeight: 600, color: isSelected ? opt.darkColor : 'var(--color-text)' }}>{opt.label}</div>
-                    <div style={{ fontSize: 12, color: isSelected ? opt.color : 'var(--color-text-muted)', marginTop: 2 }}>{opt.desc}</div>
-                  </div>
-                  <div style={{ marginLeft: 'auto', color: isSelected ? opt.color : 'var(--color-text-muted)', fontSize: 18 }}>›</div>
-                </div>
-
-                {opt.id === 'commerce' && isSelected && (
-                  <div style={{ marginTop: 10 }}>
-                    <div style={labelStyle}>Mot de passe</div>
-                    <input type="password" value={password} onChange={e => { setPassword(e.target.value); setError('') }} onKeyDown={e => e.key === 'Enter' && handleManagerLogin()} placeholder="Entre ton mot de passe" style={{ width: '100%', marginBottom: 8, boxSizing: 'border-box' }} autoFocus />
-                    {error && <ErrorMsg msg={error} />}
-                    <button onClick={handleManagerLogin} style={{ width: '100%', padding: 13, background: opt.color, color: '#fff', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 500, cursor: 'pointer' }}>
-                      Se connecter
-                    </button>
-                  </div>
-                )}
-
-                {opt.id === 'romain' && isSelected && (
-                  <div style={{ marginTop: 10 }}>
-                    <div style={labelStyle}>Mot de passe</div>
-                    <input type="password" value={romainPassword} onChange={e => { setRomainPassword(e.target.value); setRomainError('') }} onKeyDown={e => e.key === 'Enter' && handleRomainLogin()} placeholder="Entre ton mot de passe" style={{ width: '100%', marginBottom: 8, boxSizing: 'border-box' }} autoFocus />
-                    {romainError && <ErrorMsg msg={romainError} />}
-                    <button onClick={handleRomainLogin} style={{ width: '100%', padding: 13, background: opt.color, color: '#fff', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 500, cursor: 'pointer' }}>
-                      Se connecter
-                    </button>
-                  </div>
-                )}
-
-                {opt.id === 'stephane' && isSelected && (
-                  <div style={{ marginTop: 10 }}>
-                    <div style={labelStyle}>Mot de passe</div>
-                    <input type="password" value={stephanePassword} onChange={e => { setStephanePassword(e.target.value); setStephaneError('') }} onKeyDown={e => e.key === 'Enter' && handleStephaneLogin()} placeholder="Entre ton mot de passe" style={{ width: '100%', marginBottom: 8, boxSizing: 'border-box' }} autoFocus />
-                    {stephaneError && <ErrorMsg msg={stephaneError} />}
-                    <button onClick={handleStephaneLogin} style={{ width: '100%', padding: 13, background: opt.color, color: '#fff', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 500, cursor: 'pointer' }}>
-                      Se connecter
-                    </button>
-                  </div>
-                )}
-
-                {opt.id === 'contacts' && isSelected && (
-                  <div style={{ marginTop: 10 }}>
-                    <div style={labelStyle}>Mot de passe</div>
-                    <input type="password" value={contactsPassword} onChange={e => { setContactsPassword(e.target.value); setContactsError('') }} onKeyDown={e => e.key === 'Enter' && handleContactsLogin()} placeholder="Entre ton mot de passe" style={{ width: '100%', marginBottom: 8, boxSizing: 'border-box' }} autoFocus />
-                    {contactsError && <ErrorMsg msg={contactsError} />}
-                    <button onClick={handleContactsLogin} style={{ width: '100%', padding: 13, background: opt.color, color: '#fff', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 500, cursor: 'pointer' }}>
-                      Se connecter
-                    </button>
-                  </div>
-                )}
-
-                {opt.id === 'rh' && isSelected && (
-                  <div style={{ marginTop: 10 }}>
-                    <div style={labelStyle}>Mot de passe</div>
-                    <input type="password" value={rhPassword} onChange={e => { setRhPassword(e.target.value); setRhError('') }} onKeyDown={e => e.key === 'Enter' && handleRHLogin()} placeholder="Entre ton mot de passe" style={{ width: '100%', marginBottom: 8, boxSizing: 'border-box' }} autoFocus />
-                    {rhError && <ErrorMsg msg={rhError} />}
-                    <button onClick={handleRHLogin} style={{ width: '100%', padding: 13, background: opt.color, color: opt.bg, border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 500, cursor: 'pointer' }}>
-                      Se connecter
-                    </button>
-                  </div>
-                )}
-              </div>
-            )
-          })}
+      <div className="lp-root">
+        <style>{LP_CSS}</style>
+        <div className="lp-orb a" />
+        <div className="lp-orb b" />
+        <button className="lp-back" onClick={handleBack}>← Retour</button>
+        <div className="lp-head" style={{ marginBottom: 32 }}>
+          <div className="lp-badge"><span className="dot" /> 🎯 Manager</div>
+          <div className="lp-title">Quel tableau de bord ?</div>
+          <div className="lp-sub">Pilotage commercial, recrutement et équipes, en un coup d'œil.</div>
         </div>
+        <div className="lp-grid mgr">
+          {MANAGER_OPTIONS.map((opt, i) => (
+            <button key={opt.id} className={`lp-card${selId === opt.id ? ' sel' : selId ? ' dim' : ''}`} onClick={() => pick(opt.id)}
+              style={{ '--c': opt.color, animationDelay: (0.05 + i * 0.04) + 's' }}>
+              <div className="lp-icon">{opt.icon}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="lp-label">{opt.label}</div>
+                <div className="lp-desc">{opt.desc}</div>
+              </div>
+              <span className="lp-arrow">→</span>
+            </button>
+          ))}
+        </div>
+        {sel && cur ? (
+          <div className="lp-panel" key={sel.id} style={{ '--c': sel.color }}>
+            <div className="lp-panel-label">Mot de passe · {sel.label}</div>
+            <input className="lp-input" type="password" value={cur.value} autoFocus placeholder="Entre ton mot de passe"
+              onChange={e => cur.set(e.target.value)} onKeyDown={e => e.key === 'Enter' && cur.submit()} />
+            {cur.error && <div className="lp-error">⚠️ {cur.error}</div>}
+            <button className="lp-submit" onClick={cur.submit}>Se connecter →</button>
+          </div>
+        ) : <div className="lp-hint">👆 Choisis un tableau de bord pour continuer</div>}
       </div>
     )
   }
