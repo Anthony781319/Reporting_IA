@@ -40,13 +40,17 @@ const P27_CSS = `
   .p27-hstat.active .p27-hstat-value { color: #0B1023; }
   .p27-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; margin-bottom: 18px; background: #fff; border: 1px solid ${BORDER}; border-radius: 20px; box-shadow: ${SHADOW_CARD}; }
   .p27-field { position: relative; display: flex; align-items: center; }
-  .p27-field > i { position: absolute; left: 13px; color: #98A2B3; font-size: 16px; pointer-events: none; }
-  .p27-field input, .p27-field select { width: 100%; box-sizing: border-box; border: 1.5px solid #ECEEF4; background: #F8F9FC; border-radius: 12px; padding: 10px 14px 10px 38px; font-size: 14.5px; color: #101828; outline: none; transition: all .15s ease; max-width: 230px; }
-  .p27-field:first-child input { max-width: none; }
-  .p27-field input:focus, .p27-field select:focus { border-color: ${ACCENT}; background: #fff; box-shadow: 0 0 0 3px ${ACCENT_SOFT}; }
-  .p27-field.on select { border-color: ${ACCENT}; background: ${ACCENT_SOFT}; color: ${ACCENT}; font-weight: 700; }
-  .p27-field.on > i { color: ${ACCENT}; }
-  .p27-date { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 14px; cursor: pointer; border: 1.5px solid ${ACCENT}33;
+  .p27-field > i { position: absolute; left: 14px; color: ${ACCENT}; font-size: 17px; pointer-events: none; z-index: 1; }
+  .p27-v2 .p27-field input, .p27-v2 .p27-field select { width: 100%; box-sizing: border-box; height: 56px; border: 1.5px solid ${ACCENT}33; border-radius: 14px; padding: 0 16px 0 40px;
+    background: linear-gradient(135deg, ${ACCENT_SOFT}, #fff); font-size: 14.5px; font-weight: 700; color: #0B1023; outline: none; transition: all .15s ease; max-width: 240px; cursor: pointer; }
+  .p27-v2 .p27-field input { cursor: text; }
+  .p27-v2 .p27-field input::placeholder { color: ${ACCENT}99; font-weight: 600; }
+  .p27-v2 .p27-field:first-child input { max-width: none; }
+  .p27-v2 .p27-field input:hover, .p27-v2 .p27-field select:hover { border-color: ${ACCENT}; box-shadow: 0 10px 20px -14px ${ACCENT}; }
+  .p27-v2 .p27-field input:focus, .p27-v2 .p27-field select:focus { border-color: ${ACCENT}; background: #fff; box-shadow: 0 0 0 3px ${ACCENT_SOFT}; }
+  .p27-v2 .p27-field.on select { border-color: transparent; background: ${GRAD_ACCENT}; color: #fff; box-shadow: 0 10px 20px -10px ${ACCENT}; }
+  .p27-field.on > i { color: #fff; }
+  .p27-date { position: relative; display: flex; align-items: center; gap: 10px; height: 56px; box-sizing: border-box; padding: 0 8px 0 10px; border-radius: 14px; cursor: pointer; border: 1.5px solid ${ACCENT}33;
     background: linear-gradient(135deg, ${ACCENT_SOFT}, #fff); transition: all .15s ease; }
   .p27-date:hover { border-color: ${ACCENT}; box-shadow: 0 10px 20px -14px ${ACCENT}; }
   .p27-date-chip { width: 42px; height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
@@ -54,8 +58,6 @@ const P27_CSS = `
   .p27-date-day { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
   .p27-date-mon { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; opacity: 0.85; }
   .p27-date-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: ${ACCENT}; }
-  .p27-date-value { font-size: 15.5px; font-weight: 800; color: #0B1023; letter-spacing: -0.01em; white-space: nowrap; }
-  .p27-date-value::first-letter { text-transform: uppercase; }
   .p27-date-nav { border: none; background: transparent; color: ${ACCENT}; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; padding: 0; }
   .p27-date-nav:hover { background: #fff; }
   .p27-date-today { border: none; background: #fff; color: ${ACCENT}; font-size: 12.5px; font-weight: 800; padding: 6px 10px; border-radius: 999px; cursor: pointer; box-shadow: 0 1px 3px rgba(16,24,40,0.12); }
@@ -79,6 +81,27 @@ const P27_CSS = `
   .p27-cat.active .p27-cat-chip { background: rgba(255,255,255,0.2); box-shadow: none; }
   .p27-cat.active .p27-cat-value, .p27-cat.active .p27-cat-label, .p27-cat.active .p27-cat-sub { color: #fff; }
   .p27-v2 table thead th { background: #F8F9FC; }
+  .p27-table { position: relative; overflow: hidden; background: #fff; border: 1px solid ${BORDER}; border-radius: 22px; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 24px 40px -30px var(--accent); transition: box-shadow .2s ease; }
+  .p27-table::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 5px; z-index: 1; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 30%, #ffffff)); }
+  .p27-tbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 20px 22px 16px; border-bottom: 1px solid ${BORDER};
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, #ffffff), #ffffff); }
+  .p27-table .p27-cat-chip { width: 44px; height: 44px; border-radius: 14px; font-size: 20px; flex-shrink: 0; }
+  .p27-tt { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: #0B1023; }
+  .p27-tsub { font-size: 13.5px; font-weight: 600; color: #667085; margin-right: 4px; }
+  .p27-fchip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 4px 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, #ffffff); border: 1px solid color-mix(in srgb, var(--accent) 25%, #ffffff); }
+  .p27-fchip button { border: none; background: transparent; color: var(--accent); cursor: pointer; font-size: 15px; line-height: 1; padding: 0 5px; border-radius: 999px; }
+  .p27-fchip button:hover { background: #fff; }
+  .p27-count { font-size: 13.5px; font-weight: 800; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, #ffffff); padding: 7px 12px; border-radius: 999px; }
+  .p27-reset { display: flex; align-items: center; gap: 5px; border: none; background: transparent; color: #667085; font-size: 13.5px; font-weight: 700; cursor: pointer; padding: 6px 8px; border-radius: 10px; }
+  .p27-reset:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, #ffffff); }
+  .p27-export { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 700; cursor: pointer; color: #fff; border: none;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 80%, #ffffff), var(--accent) 55%, color-mix(in srgb, var(--accent) 70%, #000000)); box-shadow: 0 10px 18px -10px var(--accent); }
+  .p27-export:hover { transform: translateY(-1px); }
+  .p27-v2 .p27-table thead th { background: color-mix(in srgb, var(--accent) 6%, #F8F9FC); color: color-mix(in srgb, var(--accent) 65%, #344054) !important; font-weight: 800 !important; }
+  .p27-row td { transition: background .12s ease, box-shadow .12s ease; }
+  .p27-row:hover td { background: color-mix(in srgb, var(--accent) 7%, #ffffff); }
+  .p27-row:hover td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
   .p27-v2 input:not([type=checkbox]):not([type=radio]), .p27-v2 select, .p27-v2 textarea { background-color: #F8F9FC; }
   .p27-v2 input:focus, .p27-v2 select:focus, .p27-v2 textarea:focus { background-color: #fff; border-color: ${ACCENT}; box-shadow: 0 0 0 3px ${ACCENT_SOFT}; outline: none; }
   @media (max-width: 900px) { .p27-hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .p27-primary { margin-left: 0; } }
@@ -1106,6 +1129,13 @@ export default function Prod2027() {
     setSaving(false)
   }
 
+  // Couleur / icône / titre du tableau selon la vue sélectionnée (mêmes codes couleur que les tuiles)
+  const vueTableau = showAlertesOnly ? { color: '#B45309', icon: 'ti-alert-triangle', titre: `Fins de période Prod ≤ ${alerteSeuil} jours` }
+    : selectedCategorie === '__PRODUCTION__' ? { color: '#0F6E56', icon: 'ti-trending-up', titre: 'Personnes qui produisent' }
+    : selectedCategorie === '__IMPRODUCTIFS__' ? { color: '#C2410C', icon: 'ti-coin', titre: 'Improductifs (ITC + KRH + Maladie)' }
+    : selectedCategorie ? { color: (CATEGORIE_STYLE[selectedCategorie] || DEFAULT_CAT_STYLE).color, icon: (CATEGORIE_STYLE[selectedCategorie] || DEFAULT_CAT_STYLE).icon, titre: selectedCategorie }
+    : { color: ACCENT, icon: 'ti-users', titre: "Tout l'effectif" }
+
   return (
     <div className="p27-v2" style={{ width: '100%', minHeight: '100%', padding: '24px 32px 40px', boxSizing: 'border-box' }}>
       <style>{P27_CSS}</style>
@@ -1193,12 +1223,9 @@ export default function Prod2027() {
             </select>
           </div>
           <div className="p27-date" onClick={() => { try { dateInputRef.current?.showPicker() } catch (e) { dateInputRef.current?.focus() } }} title="Changer la date">
+            <div className="p27-date-label" style={{ paddingLeft: 4 }}>Situation au</div>
             <button type="button" className="p27-date-nav" onClick={e => { e.stopPropagation(); setRefDate(addDaysISO(refDate, -1)) }} aria-label="Jour précédent"><i className="ti ti-chevron-left" aria-hidden="true"></i></button>
-            <div className="p27-date-chip"><span className="p27-date-day">{refDate.slice(8, 10)}</span><span className="p27-date-mon">{MOIS_LABELS[Number(refDate.slice(5, 7)) - 1]}</span></div>
-            <div style={{ lineHeight: 1.15 }}>
-              <div className="p27-date-label">Situation au</div>
-              <div className="p27-date-value">{new Date(refDate + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div>
-            </div>
+            <div className="p27-date-chip" title={formatDateFR(refDate)}><span className="p27-date-day">{refDate.slice(8, 10)}</span><span className="p27-date-mon">{MOIS_LABELS[Number(refDate.slice(5, 7)) - 1]}</span></div>
             <button type="button" className="p27-date-nav" onClick={e => { e.stopPropagation(); setRefDate(addDaysISO(refDate, 1)) }} aria-label="Jour suivant"><i className="ti ti-chevron-right" aria-hidden="true"></i></button>
             {refDate !== todayISO() && (
               <button type="button" className="p27-date-today" onClick={e => { e.stopPropagation(); setRefDate(todayISO()) }}>Aujourd'hui</button>
@@ -1359,24 +1386,39 @@ export default function Prod2027() {
 
         {loadError && <div style={{ color: '#A32D2D', background: '#FCEBEB', padding: '10px 14px', borderRadius: 10, marginBottom: 16, fontSize: 14 }}>{loadError}</div>}
 
-        {/* Tableau pleine largeur */}
-        <div style={{ background: '#fff', border: '1px solid ' + BORDER, borderRadius: 20, overflow: 'hidden', boxShadow: SHADOW_CARD }}>
-          <div style={{ padding: '16px 22px', borderBottom: '1px solid ' + BORDER, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ fontSize: 15, fontWeight: 600, color: TITLE_COLOR }}>
-              Collaborateurs au {formatDateFR(refDate)}{selectedCategorie ? ` — ${selectedCategorie === '__IMPRODUCTIFS__' ? 'Improductifs (ITC + KRH + Maladie)' : selectedCategorie === '__PRODUCTION__' ? 'Personnes qui produisent' : selectedCategorie}` : ''}{showAlertesOnly ? ` — fins de période Prod ≤ ${alerteSeuil}j` : ''}{selectedManagerId ? ` — ${managers.find(m => m.id === selectedManagerId)?.nom || ''}` : ''}{selectedClientId ? ` — ${selectedClientId === '__SANS__' ? 'Sans client' : (clientsFiltre.liste.find(c => c.id === selectedClientId)?.nom || clients.find(c => c.id === selectedClientId)?.nom || '')}` : ''}
+        {/* Tableau pleine largeur -- prend la couleur de la vue sélectionnée (tuile, alerte...) */}
+        <div className="p27-table" style={{ '--accent': vueTableau.color }}>
+          <div className="p27-tbar">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
+              <div className="p27-cat-chip"><i className={`ti ${vueTableau.icon}`} aria-hidden="true"></i></div>
+              <div style={{ minWidth: 0 }}>
+                <div className="p27-tt">{vueTableau.titre}</div>
+                <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
+                  <span className="p27-tsub">Collaborateurs au {formatDateFR(refDate)}</span>
+                  {selectedManagerId && (
+                    <span className="p27-fchip"><i className="ti ti-user-star" aria-hidden="true"></i>{managers.find(m => m.id === selectedManagerId)?.nom || ''}
+                      <button onClick={() => { setSelectedManagerId(''); setSelectedClientId('') }} aria-label="Retirer le filtre IA">×</button></span>
+                  )}
+                  {selectedClientId && (
+                    <span className="p27-fchip"><i className="ti ti-building" aria-hidden="true"></i>{selectedClientId === '__SANS__' ? 'Sans client' : (clientsFiltre.liste.find(c => c.id === selectedClientId)?.nom || clients.find(c => c.id === selectedClientId)?.nom || '')}
+                      <button onClick={() => setSelectedClientId('')} aria-label="Retirer le filtre client">×</button></span>
+                  )}
+                  {search.trim() && (
+                    <span className="p27-fchip"><i className="ti ti-search" aria-hidden="true"></i>« {search.trim()} »
+                      <button onClick={() => setSearch('')} aria-label="Effacer la recherche">×</button></span>
+                  )}
+                </div>
+              </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
               {(selectedCategorie || showAlertesOnly || selectedManagerId || selectedClientId) && (
-                <button onClick={() => { setSelectedCategorie(null); setShowAlertesOnly(false); setSelectedManagerId(''); setSelectedClientId('') }}
-                  style={{ background: 'none', border: 'none', color: ACCENT, fontSize: 13.5, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>
-                  Réinitialiser
+                <button className="p27-reset" onClick={() => { setSelectedCategorie(null); setShowAlertesOnly(false); setSelectedManagerId(''); setSelectedClientId('') }}>
+                  <i className="ti ti-refresh" aria-hidden="true"></i> Réinitialiser
                 </button>
               )}
-              <div style={{ fontSize: 13.5, color: TEXT_SECONDARY }}>{filteredRows.length} résultat{filteredRows.length > 1 ? 's' : ''}</div>
+              <div className="p27-count">{filteredRows.length} résultat{filteredRows.length > 1 ? 's' : ''}</div>
               {filteredRows.length > 0 && (
-                <button onClick={exporterPopulation}
-                  style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer',
-                    border: '1px solid ' + BORDER, background: '#fff', color: TITLE_COLOR }}>
+                <button className="p27-export" onClick={exporterPopulation}>
                   <i className="ti ti-file-spreadsheet" aria-hidden="true"></i> Exporter (Excel)
                 </button>
               )}
@@ -1409,9 +1451,7 @@ export default function Prod2027() {
                   const joursRestants = r.date_fin ? diffDaysISO(refDate, r.date_fin) : null
                   return (
                     <tr key={r.id} onClick={() => openCloture(r)}
-                      style={{ borderTop: '1px solid ' + BORDER, cursor: 'pointer', background: i % 2 === 1 ? '#FAFBFD' : '#fff', transition: 'background 0.1s' }}
-                      onMouseEnter={e => e.currentTarget.style.background = ACCENT_SOFT}
-                      onMouseLeave={e => e.currentTarget.style.background = i % 2 === 1 ? '#FAFBFD' : '#fff'}>
+                      className="p27-row" style={{ borderTop: '1px solid ' + BORDER, cursor: 'pointer', background: i % 2 === 1 ? '#FAFBFD' : '#fff' }}>
                       <td style={{ padding: '13px 22px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
                           <div style={{ width: 32, height: 32, borderRadius: '50%', background: st.bg, color: st.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12.5, fontWeight: 700, flexShrink: 0 }}>
