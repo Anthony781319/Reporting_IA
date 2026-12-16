@@ -42,6 +42,50 @@ const fmtDate = (d) => (d ? new Date(d + (d.length === 10 ? 'T00:00:00' : '')).t
 const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '')
 const cap = (s) => (s || '').trim().replace(/\s+/g, ' ')
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0)
+
+// ---------------------------------------------------------------------
+// Rattachement signature -> commercial et typologie de profil
+// La fiche signature ne porte pas le commercial : on le retrouve via la présentation (ou à défaut le CV)
+// du même candidat. Les noms sont comparés sans accents / casse / ordre (« AWUDZI Julien » = « Julien
+// Awudzi ») avec une tolérance d'une ou deux fautes de frappe (« Huibant » / « Hubiant »).
+const candKey = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(Boolean).sort().join(' ')
+const lev = (a, b) => {
+  if (a === b) return 0
+  const m = a.length, n = b.length
+  if (Math.abs(m - n) > 2) return 99
+  let prev = Array.from({ length: n + 1 }, (_, j) => j)
+  for (let i = 1; i <= m; i++) {
+    const cur = [i]
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    prev = cur
+  }
+  return prev[n]
+}
+const sameCand = (a, b) => { const ka = candKey(a), kb = candKey(b); return !!ka && !!kb && (ka === kb || lev(ka, kb) <= 2) }
+// Nom saisi librement (« Sarah BOUCHNAK », « LAILA ZINBI », « Virginie ») -> nom du commercial dans l'app
+const iaCanon = (txt, iaNames) => {
+  const first = norm((cap(txt).split(' ')[0]) || '')
+  if (!first) return null
+  for (const n of iaNames) { const f = norm(n.split(' ')[0]); if (f && (f === first || (f.length > 4 && lev(f, first) <= 1))) return n }
+  return null
+}
+// Familles de profils (ordre = priorité : « Architecture Cybersécurité » -> Cybersécurité)
+const FAMILLES = [
+  { id: 'cyber',  label: 'Cybersécurité / IAM / GRC',      color: '#B42318', re: /cyber|securi|\biam\b|\bgrc\b|secure|soc\b|pentest/ },
+  { id: 'itsm',   label: 'ITSM (change, incident, SDM)',   color: '#7C3AED', re: /change|incident|\bsdm\b|release|itsm|problem/ },
+  { id: 'devops', label: 'DevOps / SRE / Cloud',           color: '#0E7490', re: /devops|devsecops|\bsre\b|cloud|openstack|kubernetes|aws|azure/ },
+  { id: 'data',   label: 'Data / BI / DBA',                color: '#1D4ED8', re: /\bbi\b|data|\bdba\b|dbre|oracle|sql/ },
+  { id: 'support',label: 'Support / Proximité',            color: '#B45309', re: /support|proxi|helpdesk|\bn1\b|\bn2\b|poste de travail|\bpdt\b|technicien|tech\b/ },
+  { id: 'prod',   label: 'Production / Exploitation',      color: '#0F6E56', re: /prod|exploitation|itops|it ops|it\/ops|sysops|mvs|mainframe|z\/?os|integrat/ },
+  { id: 'appli',  label: 'Applicatif / QA',                color: '#9D174D', re: /applicati|\bqa\b|test|recette|automation/ },
+  { id: 'archi',  label: 'Architecture / Avant-vente',     color: '#344054', re: /archi|avant.vente|presales/ },
+  { id: 'cdp',    label: 'Chef de projet / Pilotage',      color: '#534AB7', re: /chef de projet|projet|responsable|directeur|coordinat|pilot|manager/ },
+  { id: 'sysres', label: 'Systèmes & Réseaux',             color: '#2E7D32', re: /syst|reseau|linux|windows|\bad\b|virtualis|admin|telecom|tufin/ },
+]
+const famille = (profil) => {
+  const t = ' ' + (profil || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') + ' '
+  return FAMILLES.find(f => f.re.test(t)) || { id: 'autre', label: 'Autres profils', color: '#98A2B3' }
+}
 // Taux affichés sous chaque barre : chaque étape rapportée à celle qui l'alimente vraiment
 const RATES = {
   nb_candidats_valides: ['nb_entretiens', 'des entretiens validés'],
@@ -195,6 +239,8 @@ export default function MonDashboardCR({ crNom }) {
         .md-btn:disabled { opacity: 0.4; cursor: default; }
         @media (max-width: 900px) { .md-grid-kpi { grid-template-columns: repeat(2, 1fr); } .md-grid-2, .md-crm { grid-template-columns: 1fr; } }
 
+        .mc-rank { padding: 10px 0; border-bottom: 1px solid #F2F4F7; }
+        .mc-rank:last-child { border-bottom: none; }
         .mc-funnel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; align-items: end; }
         .mc-step { text-align: center; }
         .mc-bar { border-radius: 14px 14px 6px 6px; margin: 0 auto; width: 100%; max-width: 120px; transition: height .4s ease; }
@@ -286,6 +332,32 @@ function VueTableau({ data, crNom, annee }) {
   const topIa = Object.entries(iaCount).sort((a, b) => b[1] - a[1]).slice(0, 6)
   const nbBesoin = fiches.cv.filter(c => c.type_envoi === 'besoin').length
   const nbPush = fiches.cv.length - nbBesoin
+
+  // Signatures par commercial : commercial retrouvé via la présentation (ou le CV) du même candidat
+  const iaNames = data.ia.filter(i => i.type !== 'cr').map(i => cap(i.nom)).filter(n => n && n !== 'Anthony' && n !== 'P1 of the week')
+  const presParIa = {}
+  fiches.pres.forEach(p => { const n = iaCanon(p.ia_concerne, iaNames); if (n) presParIa[n] = (presParIa[n] || 0) + 1 })
+  const sigParIa = {}
+  let sigSansIa = 0
+  fiches.sig.forEach(sg => {
+    const pres = data.pres.filter(p => sameCand(p.identite_candidat, sg.identite_candidat)).sort((a, b) => (b.annee - a.annee) || (b.semaine - a.semaine))
+    let n = null
+    for (const p of pres) { n = iaCanon(p.ia_concerne, iaNames); if (n) break }
+    if (!n) {
+      const cvs = data.cv.filter(c => sameCand(c.identite_candidat, sg.identite_candidat))
+      for (const c of cvs) { n = iaCanon((c.ias_concernees || '').split(',')[0], iaNames); if (n) break }
+    }
+    if (n) { if (!sigParIa[n]) sigParIa[n] = []; sigParIa[n].push(sg) } else sigSansIa++
+  })
+  const topSigIa = Object.entries(sigParIa).sort((a, b) => b[1].length - a[1].length || (presParIa[b[0]] || 0) - (presParIa[a[0]] || 0))
+
+  // Typologie de profils : signatures vs présentations par famille
+  const fam = {}
+  const famOf = (f) => { const F = famille(f.profil); if (!fam[F.id]) fam[F.id] = { ...F, sig: 0, pres: 0, exemples: [] }; return fam[F.id] }
+  fiches.sig.forEach(sg => { const F = famOf(sg); F.sig++; if (F.exemples.length < 3 && sg.profil) F.exemples.push(cap(sg.profil)) })
+  fiches.pres.forEach(p => { famOf(p).pres++ })
+  const famSignees = Object.values(fam).filter(f => f.sig > 0).sort((a, b) => b.sig - a.sig || b.pres - a.pres)
+  const famNonSignees = Object.values(fam).filter(f => f.sig === 0 && f.pres > 0).sort((a, b) => b.pres - a.pres)
 
   if (mine.length === 0) return <Card><Empty>Aucune saisie trouvée pour {annee}.</Empty></Card>
 
@@ -382,6 +454,59 @@ function VueTableau({ data, crNom, annee }) {
               <div style={{ height: 8, background: '#F2F4F7', borderRadius: 6 }}><div style={{ width: pct(c, topIa[0][1]) + '%', height: '100%', background: '#0E7490', borderRadius: 6 }} /></div>
             </div>
           ))}
+        </Card>
+      </div>
+
+      <div className="md-grid-2">
+        <Card accent={'#9D174D'}>
+          <CardTitle icon="ti-writing-sign">Les commerciaux avec qui je signe le plus</CardTitle>
+          {fiches.sig.length === 0 ? <Empty>Aucune signature détaillée cette année.</Empty> : (
+            <>
+              {topSigIa.map(([n, list]) => (
+                <div key={n} className="mc-rank">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
+                    <span style={{ fontWeight: 800, color: '#0B1023', fontSize: 15 }}>{n}</span>
+                    <span style={{ fontSize: 14, fontWeight: 800, color: '#9D174D' }}>{list.length} signature{list.length > 1 ? 's' : ''}</span>
+                  </div>
+                  <div style={{ height: 8, background: '#F2F4F7', borderRadius: 6, margin: '6px 0 5px' }}>
+                    <div style={{ width: pct(list.length, topSigIa[0][1].length) + '%', height: '100%', background: 'linear-gradient(90deg, #DB2777, #9D174D)', borderRadius: 6 }} />
+                  </div>
+                  <div style={{ fontSize: 12.5, color: MUTED }}>
+                    {presParIa[n] ? <>{presParIa[n]} présenté{presParIa[n] > 1 ? 's' : ''} · <strong style={{ color: TEXT }}>{pct(list.length, presParIa[n])}% signés</strong> · </> : null}
+                    {list.map(x => cap(x.identite_candidat)).join(', ')}
+                  </div>
+                </div>
+              ))}
+              {sigSansIa > 0 && <div style={{ fontSize: 12.5, color: MUTED, marginTop: 4 }}>+ {sigSansIa} signature{sigSansIa > 1 ? 's' : ''} sans commercial retrouvé (candidat jamais présenté dans l'outil)</div>}
+            </>
+          )}
+        </Card>
+        <Card accent={'#534AB7'}>
+          <CardTitle icon="ti-id-badge-2">Les profils que je signe le plus</CardTitle>
+          {fiches.sig.length === 0 ? <Empty>Aucune signature détaillée cette année.</Empty> : (
+            <>
+              {famSignees.map(f => (
+                <div key={f.id} className="mc-rank">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
+                    <span style={{ fontWeight: 800, color: '#0B1023', fontSize: 15 }}>{f.label}</span>
+                    <span style={{ fontSize: 14, fontWeight: 800, color: f.color }}>{f.sig} signature{f.sig > 1 ? 's' : ''}</span>
+                  </div>
+                  <div style={{ height: 8, background: '#F2F4F7', borderRadius: 6, margin: '6px 0 5px' }}>
+                    <div style={{ width: pct(f.sig, famSignees[0].sig) + '%', height: '100%', background: f.color, borderRadius: 6 }} />
+                  </div>
+                  <div style={{ fontSize: 12.5, color: MUTED }}>
+                    {f.pres ? <>{f.pres} présenté{f.pres > 1 ? 's' : ''} · <strong style={{ color: TEXT }}>{pct(f.sig, f.pres)}% signés</strong> · </> : null}
+                    ex. {f.exemples.join(', ')}
+                  </div>
+                </div>
+              ))}
+              {famNonSignees.length > 0 && (
+                <div style={{ fontSize: 12.5, color: MUTED, marginTop: 6, paddingTop: 10, borderTop: '1px dashed #EAECF0' }}>
+                  Présentés mais pas encore signés : {famNonSignees.slice(0, 4).map(f => `${f.label} (${f.pres})`).join(' · ')}
+                </div>
+              )}
+            </>
+          )}
         </Card>
       </div>
     </div>
