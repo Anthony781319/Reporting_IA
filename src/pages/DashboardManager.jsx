@@ -37,13 +37,13 @@ const Trend = ({ current, previous }) => {
 }
 
 const KpiCard = ({ label, value, color, bg, previous }) => (
-  <div style={{ background: bg || color + '12', borderRadius: 10, padding: '10px 12px' }}>
-    <div style={{ fontSize: 10, color, fontWeight: 600, opacity: 0.75, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.3px' }}>{label}</div>
+  <div className="dm-kcard" style={{ '--accent': color, borderRadius: 18, padding: '16px 16px 14px' }}>
+    <div className="dm-k-label" style={{ color }}>{label}</div>
     <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6 }}>
-      <div style={{ fontSize: 22, fontWeight: 800, color, letterSpacing: '-0.5px', lineHeight: 1 }}>{value}</div>
+      <div className="dm-k-value">{value}</div>
       <div style={{ paddingBottom: 2 }}><Trend current={value} previous={previous} /></div>
     </div>
-    {previous !== undefined && <div style={{ fontSize: 10, color, opacity: 0.55, marginTop: 3 }}>Préc. : {previous}</div>}
+    {previous !== undefined && <div className="dm-k-prev">Préc. : {previous}</div>}
   </div>
 )
 
@@ -69,14 +69,14 @@ const KpiCardDetail = ({ label, value, color, bg, previous, type, semaine, annee
 
   return (
     <div>
-      <div onClick={handleClick} style={{ background: bg, borderRadius: open ? '10px 10px 0 0' : 10, padding: '10px 12px', cursor: value > 0 ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div onClick={handleClick} className="dm-kcard" style={{ '--accent': color, borderRadius: open ? '18px 18px 0 0' : 18, padding: '16px 16px 14px', cursor: value > 0 ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 10, color, fontWeight: 600, opacity: 0.75, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.3px' }}>{label}</div>
+          <div className="dm-k-label" style={{ color }}>{label}</div>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6 }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color, letterSpacing: '-0.5px', lineHeight: 1 }}>{value}</div>
+            <div className="dm-k-value">{value}</div>
             <div style={{ paddingBottom: 2 }}><Trend current={value} previous={previous} /></div>
           </div>
-          {previous !== undefined && <div style={{ fontSize: 10, color, opacity: 0.55, marginTop: 3 }}>Préc. : {previous}</div>}
+          {previous !== undefined && <div className="dm-k-prev">Préc. : {previous}</div>}
           {expected !== undefined && <div style={{ fontSize: 10, color, opacity: 0.55, marginTop: 1 }}>{expectedLabel || 'Attendu'} : {expected}</div>}
         </div>
         {value > 0 && <span style={{ fontSize: 12, color, fontWeight: 700, marginLeft: 6 }}>{open ? '▲' : '▼'}</span>}
@@ -143,14 +143,14 @@ const RdvKpiCard = ({ value, previous, semaine, annee, iaId, iaList }) => {
 
   return (
     <div>
-      <div onClick={handleClick} style={{ background: bg, borderRadius: open ? '10px 10px 0 0' : 10, padding: '10px 12px', cursor: value > 0 ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div onClick={handleClick} className="dm-kcard" style={{ '--accent': color, borderRadius: open ? '18px 18px 0 0' : 18, padding: '16px 16px 14px', cursor: value > 0 ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 10, color, fontWeight: 600, opacity: 0.75, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.3px' }}>RDV</div>
+          <div className="dm-k-label" style={{ color }}>RDV</div>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6 }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color, letterSpacing: '-0.5px', lineHeight: 1 }}>{value}</div>
+            <div className="dm-k-value">{value}</div>
             <div style={{ paddingBottom: 2 }}><Trend current={value} previous={previous} /></div>
           </div>
-          {previous !== undefined && <div style={{ fontSize: 10, color, opacity: 0.55, marginTop: 3 }}>Préc. : {previous}</div>}
+          {previous !== undefined && <div className="dm-k-prev">Préc. : {previous}</div>}
         </div>
         {value > 0 && <span style={{ fontSize: 12, color, fontWeight: 700, marginLeft: 6 }}>{open ? '▲' : '▼'}</span>}
       </div>
@@ -226,14 +226,14 @@ const PositionnementsKpiCard = ({ value, previous, positionnements, allPositionn
   return (
     <div>
       <div onClick={() => value > 0 && setOpen(o => !o)}
-        style={{ background: bg, borderRadius: open ? '10px 10px 0 0' : 10, padding: '10px 12px', cursor: value > 0 ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        className="dm-kcard" style={{ '--accent': color, borderRadius: open ? '18px 18px 0 0' : 18, padding: '16px 16px 14px', cursor: value > 0 ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 10, color, fontWeight: 600, opacity: 0.75, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.3px' }}>Positionnements ITC</div>
+          <div className="dm-k-label" style={{ color }}>Positionnements ITC</div>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6 }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color, letterSpacing: '-0.5px', lineHeight: 1 }}>{value}</div>
+            <div className="dm-k-value">{value}</div>
             <div style={{ paddingBottom: 2 }}><Trend current={value} previous={previous} /></div>
           </div>
-          {previous !== undefined && <div style={{ fontSize: 10, color, opacity: 0.55, marginTop: 3 }}>Préc. : {previous}</div>}
+          {previous !== undefined && <div className="dm-k-prev">Préc. : {previous}</div>}
         </div>
         {value > 0 && <span style={{ fontSize: 12, color, fontWeight: 700, marginLeft: 6 }}>{open ? '▲' : '▼'}</span>}
       </div>
@@ -285,14 +285,14 @@ const PositionnementsDetailCard = ({ value, previous, items }) => {
   return (
     <div>
       <div onClick={() => value > 0 && setOpen(o => !o)}
-        style={{ background: bg, borderRadius: open ? '10px 10px 0 0' : 10, padding: '10px 12px', cursor: value > 0 ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        className="dm-kcard" style={{ '--accent': color, borderRadius: open ? '18px 18px 0 0' : 18, padding: '16px 16px 14px', cursor: value > 0 ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 10, color, fontWeight: 600, opacity: 0.75, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.3px' }}>Positionnements ITC</div>
+          <div className="dm-k-label" style={{ color }}>Positionnements ITC</div>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6 }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color, letterSpacing: '-0.5px', lineHeight: 1 }}>{value}</div>
+            <div className="dm-k-value">{value}</div>
             <div style={{ paddingBottom: 2 }}><Trend current={value} previous={previous} /></div>
           </div>
-          {previous !== undefined && <div style={{ fontSize: 10, color, opacity: 0.55, marginTop: 3 }}>Préc. : {previous}</div>}
+          {previous !== undefined && <div className="dm-k-prev">Préc. : {previous}</div>}
         </div>
         {value > 0 && <span style={{ fontSize: 12, color, fontWeight: 700, marginLeft: 6 }}>{open ? '▲' : '▼'}</span>}
       </div>
@@ -334,14 +334,14 @@ const P1KpiCard = ({ value, previous, data, recurringIds }) => {
   return (
     <div>
       <div onClick={() => value > 0 && setOpen(o => !o)}
-        style={{ background: bg, borderRadius: open ? '10px 10px 0 0' : 10, padding: '10px 12px', cursor: value > 0 ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        className="dm-kcard" style={{ '--accent': color, borderRadius: open ? '18px 18px 0 0' : 18, padding: '16px 16px 14px', cursor: value > 0 ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 10, color, fontWeight: 600, opacity: 0.75, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.3px' }}>🎯 P1 actifs</div>
+          <div className="dm-k-label" style={{ color }}>🎯 P1 actifs</div>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6 }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color, letterSpacing: '-0.5px', lineHeight: 1 }}>{value}</div>
+            <div className="dm-k-value">{value}</div>
             <div style={{ paddingBottom: 2 }}><Trend current={value} previous={previous} /></div>
           </div>
-          {previous !== undefined && <div style={{ fontSize: 10, color, opacity: 0.55, marginTop: 3 }}>Préc. : {previous}</div>}
+          {previous !== undefined && <div className="dm-k-prev">Préc. : {previous}</div>}
         </div>
         {value > 0 && <span style={{ fontSize: 12, color, fontWeight: 700, marginLeft: 6 }}>{open ? '▲' : '▼'}</span>}
       </div>
@@ -467,8 +467,6 @@ function PanneauCommerce({ saisies, iaList, p1Data, positionnements, rdvProgramm
           <div className="dm-kpi-grid">
             <RdvKpiCard value={sum(weekData, 'total_rdv')} previous={p('total_rdv')} semaine={selectedWeek} annee={annee} iaList={iaList} key={`rdv-${selectedWeek}-${refreshKey}`} />
             <RdvProgrammesKpiCard items={rdvProgrammes} iaList={iaList} key={`rdvprog-${refreshKey}`} />
-            <ContactsRepetesKpiCard rdvDetailsAnnuel={rdvDetailsAnnuel} iaList={iaList} annee={annee} key={`repeats-${refreshKey}`} />
-            <PositionnementsKpiCard value={weekPositionnements.length} previous={selectedWeek > 1 ? prevPositionnements.length : undefined} positionnements={weekPositionnements} allPositionnements={positionnements} iaList={iaList} annee={annee} key={`pos-${selectedWeek}-${refreshKey}`} />
             <KpiCard label="Solutions" value={sum(weekData, 'cv_envoyes')} color="#166534" bg="#DCFCE7" previous={p('cv_envoyes')} />
             <KpiCard label="Besoins" value={sum(weekData, 'besoins_detectes')} color="#9F1239" bg="#FFE4E6" previous={p('besoins_detectes')} />
             <KpiCard label="Prés. à monter" value={sum(weekData, 'presentations_a_monter')} color="#374151" bg="#F3F4F6" previous={p('presentations_a_monter')} />
@@ -604,7 +602,6 @@ function FocusIAMini({ saisies, iaList, p1Data, positionnements, rdvProgrammes, 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 8, marginBottom: 14 }}>
             <RdvKpiCard value={sum(iaData, 'total_rdv')} previous={p('total_rdv')} semaine={selectedWeek} annee={annee} iaId={selectedIa.id} key={`rdv-${selectedWeek}-${selectedIa.id}-${refreshKey}`} />
             <RdvProgrammesKpiCard items={iaRdvProgrammes} iaList={null} key={`rdvprog-${selectedIa.id}-${refreshKey}`} />
-            <ContactsRepetesKpiCard rdvDetailsAnnuel={iaRdvDetailsAnnuel} iaList={null} annee={annee} key={`repeats-${selectedIa.id}-${refreshKey}`} />
             <KpiCard label="Solutions" value={sum(iaData, 'cv_envoyes')} color="#166534" bg="#DCFCE7" previous={p('cv_envoyes')} />
             <KpiCard label="Besoins" value={sum(iaData, 'besoins_detectes')} color="#9F1239" bg="#FFE4E6" previous={p('besoins_detectes')} />
             <KpiCard label="Prés. à monter" value={sum(iaData, 'presentations_a_monter')} color="#374151" bg="#F3F4F6" previous={p('presentations_a_monter')} />
@@ -614,7 +611,6 @@ function FocusIAMini({ saisies, iaList, p1Data, positionnements, rdvProgrammes, 
             <KpiCardDetail label="Présentations" value={sum(iaData, 'presentations')} color="#1E40AF" bg="#DBEAFE" previous={p('presentations')} type="presentation" semaine={selectedWeek} annee={annee} iaId={selectedIa.id} key={`fp-${selectedWeek}-${selectedIa.id}-${refreshKey}`} />
             <KpiCardDetail label="Signatures" value={sum(iaData, 'signatures')} color="#9D174D" bg="#FCE7F3" previous={p('signatures')} type="signature" semaine={selectedWeek} annee={annee} iaId={selectedIa.id} key={`fs-${selectedWeek}-${selectedIa.id}-${refreshKey}`} />
             <P1KpiCard value={iaValidP1.length} previous={selectedWeek > 1 ? iaPrevValidP1.length : undefined} data={iaValidP1} recurringIds={iaRecurringP1Ids} key={`fp1kpi-${selectedWeek}-${selectedIa.id}`} />
-            <PositionnementsDetailCard value={iaPositionnements.length} previous={selectedWeek > 1 ? iaPositionnementsPrev.length : undefined} items={iaPositionnements} key={`fpos-${selectedWeek}-${selectedIa.id}-${refreshKey}`} />
           </div>
           {iaValidP1.length > 0 && (
             <div style={{ marginBottom: 14 }}>
@@ -657,7 +653,6 @@ function FocusIAMini({ saisies, iaList, p1Data, positionnements, rdvProgrammes, 
           <KpiCardDetail label="Signatures" value={sum(iaAnnuel, 'signatures')} color="#9D174D" bg="#FCE7F3" type="signature" semaine={null} annee={annee} iaId={selectedIa.id} key={`afs-${selectedIa.id}-${refreshKey}`} allYear={true} />
           <KpiCardDetail label="Démarrages" value={sum(iaAnnuel, 'demarrages')} color="#065F46" bg="#D1FAE5" type="demarrage" semaine={null} annee={annee} iaId={selectedIa.id} key={`afd-${selectedIa.id}-${refreshKey}`} allYear={true} />
           <KpiCardDetail label="Fins mission" value={sum(iaAnnuel, 'fins_de_mission')} color="#92400E" bg="#FEF3C7" type="fin_mission" semaine={null} annee={annee} iaId={selectedIa.id} key={`aff-${selectedIa.id}-${refreshKey}`} allYear={true} />
-          <PositionnementsDetailCard value={iaPositionnementsAnnuel.length} items={iaPositionnementsAnnuel} key={`afpos-${selectedIa.id}-${refreshKey}`} />
         </div>
       )}
     </>
@@ -680,14 +675,14 @@ const KpiCardDetailRH = ({ label, value, color, bg, previous, rows, renderDetail
   return (
     <div>
       <div onClick={() => value > 0 && setOpen(o => !o)}
-        style={{ background: bg, borderRadius: open ? '10px 10px 0 0' : 10, padding: '10px 12px', cursor: value > 0 ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        className="dm-kcard" style={{ '--accent': color, borderRadius: open ? '18px 18px 0 0' : 18, padding: '16px 16px 14px', cursor: value > 0 ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 10, color, fontWeight: 600, opacity: 0.75, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.3px' }}>{label}</div>
+          <div className="dm-k-label" style={{ color }}>{label}</div>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6 }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color, letterSpacing: '-0.5px', lineHeight: 1 }}>{value}</div>
+            <div className="dm-k-value">{value}</div>
             <div style={{ paddingBottom: 2 }}><Trend current={value} previous={previous} /></div>
           </div>
-          {previous !== undefined && <div style={{ fontSize: 10, color, opacity: 0.55, marginTop: 3 }}>Préc. : {previous}</div>}
+          {previous !== undefined && <div className="dm-k-prev">Préc. : {previous}</div>}
         </div>
         {value > 0 && <span style={{ fontSize: 12, color, fontWeight: 700, marginLeft: 6 }}>{open ? '▲' : '▼'}</span>}
       </div>
@@ -1065,11 +1060,11 @@ function RdvProgrammesKpiCard({ items, iaList }) {
   return (
     <div>
       <div onClick={() => items.length > 0 && setOpen(o => !o)}
-        style={{ background: bg, borderRadius: open ? '10px 10px 0 0' : 10, padding: '10px 12px', cursor: items.length > 0 ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        className="dm-kcard" style={{ '--accent': color, borderRadius: open ? '18px 18px 0 0' : 18, padding: '16px 16px 14px', cursor: items.length > 0 ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 10, color, fontWeight: 600, opacity: 0.75, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.3px' }}>RDV programmés (14j)</div>
+          <div className="dm-k-label" style={{ color }}>RDV programmés (14j)</div>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6 }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color, letterSpacing: '-0.5px', lineHeight: 1 }}>{items.length}</div>
+            <div className="dm-k-value">{items.length}</div>
           </div>
         </div>
         {items.length > 0 && <span style={{ fontSize: 12, color, fontWeight: 700, marginLeft: 6 }}>{open ? '▲' : '▼'}</span>}
@@ -1149,11 +1144,11 @@ function ContactsRepetesKpiCard({ rdvDetailsAnnuel, iaList, annee }) {
   return (
     <div>
       <div onClick={() => repeats.length > 0 && setOpen(o => !o)}
-        style={{ background: bg, borderRadius: open ? '10px 10px 0 0' : 10, padding: '10px 12px', cursor: repeats.length > 0 ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        className="dm-kcard" style={{ '--accent': color, borderRadius: open ? '18px 18px 0 0' : 18, padding: '16px 16px 14px', cursor: repeats.length > 0 ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 10, color, fontWeight: 600, opacity: 0.75, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.3px' }}>Contacts vus 2x+ (cumul {annee})</div>
+          <div className="dm-k-label" style={{ color }}>Contacts vus 2x+ (cumul {annee})</div>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6 }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color, letterSpacing: '-0.5px', lineHeight: 1 }}>{repeats.length}</div>
+            <div className="dm-k-value">{repeats.length}</div>
           </div>
         </div>
         {repeats.length > 0 && <span style={{ fontSize: 12, color, fontWeight: 700, marginLeft: 6 }}>{open ? '▲' : '▼'}</span>}
@@ -1205,42 +1200,52 @@ function ContactsRepetesKpiCard({ rdvDetailsAnnuel, iaList, annee }) {
 // à chaque indicateur (inchangé, logique de clic/dépli non touchée) ; seule une légère ombre leur est
 // ajoutée via ".dm-kpi-grid > div" pour qu'elles se détachent sur le nouveau fond gris clair.
 const DASHBOARD_STYLE = `
-.dm-root { background: #F3F4F7; border-radius: 18px; padding: 18px 18px 26px; }
+body:has(.dm-root), .app:has(.dm-root) { background: #F4F5FA; }
+.dm-root { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 8px 20px 34px; max-width: 1600px; margin: 0 auto; }
+.dm-root button, .dm-root input, .dm-root select { font-family: inherit; }
 
-.dm-section { margin-bottom: 24px; border-radius: 20px; padding: 20px 20px 22px; }
-.dm-commerce { background: linear-gradient(160deg, #F5F3FF 0%, #FBFAFF 55%); border: 1px solid #ECE8FF; }
-.dm-recrutement { background: linear-gradient(160deg, #F0FBF7 0%, #FBFEFD 55%); border: 1px solid #DFF5EC; }
+.dm-section { position: relative; margin-bottom: 26px; border-radius: 26px; padding: 0 22px 24px; background: #fff; border: 1px solid #ECEEF4;
+  box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 24px 48px -32px rgba(16,24,40,0.28); overflow: hidden; }
 
-.dm-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
-.dm-section-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 10px; color: #1F2430; }
-.dm-section-icon { width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 3px 8px rgba(0,0,0,0.08); flex-shrink: 0; }
-.dm-commerce .dm-section-icon { background: linear-gradient(135deg,#8B5CF6,#6D28D9); }
-.dm-recrutement .dm-section-icon { background: linear-gradient(135deg,#34D399,#0F6E56); }
+/* En-tête de section = bandeau dégradé (violet Commerce, vert Recrutement) */
+.dm-section-head { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  margin: 0 -22px 20px; padding: 22px 24px; color: #fff; }
+.dm-section-head::after { content: ''; position: absolute; width: 280px; height: 280px; right: -80px; bottom: -170px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.16), rgba(255,255,255,0) 70%); pointer-events: none; }
+.dm-section-head > * { position: relative; z-index: 1; }
+.dm-commerce .dm-section-head { background: radial-gradient(90% 160% at 100% 0%, #7C3AED 0%, rgba(124,58,237,0) 55%), linear-gradient(135deg, #111436 0%, #2E2A7A 55%, #534AB7 100%); }
+.dm-recrutement .dm-section-head { background: radial-gradient(90% 160% at 100% 0%, #10B981 0%, rgba(16,185,129,0) 55%), linear-gradient(135deg, #062A22 0%, #0B4F3F 55%, #0F6E56 100%); }
+.dm-section-title { font-size: 26px; font-weight: 800; letter-spacing: -0.025em; display: flex; align-items: center; gap: 12px; color: #fff; }
+.dm-section-icon { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 21px; flex-shrink: 0;
+  background: rgba(255,255,255,0.14) !important; border: 1px solid rgba(255,255,255,0.22); box-shadow: none; }
 
-.dm-week-nav { display: flex; gap: 4px; align-items: center; background: #fff; border-radius: 10px; padding: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
-.dm-week-nav button { width: 24px; height: 24px; border-radius: 7px; font-size: 13px; border: none; background: none; cursor: pointer; }
-.dm-week-nav span { font-size: 12px; font-weight: 800; padding: 0 8px; }
-.dm-commerce .dm-week-nav span, .dm-commerce .dm-week-nav button { color: #6D28D9; }
-.dm-recrutement .dm-week-nav span, .dm-recrutement .dm-week-nav button { color: #0F6E56; }
+.dm-week-nav { display: flex; gap: 4px; align-items: center; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; padding: 4px; backdrop-filter: blur(6px); }
+.dm-week-nav button { width: 32px; height: 32px; border-radius: 999px; font-size: 18px; border: none; background: none; cursor: pointer; color: #fff !important; }
+.dm-week-nav button:hover:not(:disabled) { background: rgba(255,255,255,0.16); }
+.dm-week-nav span { font-size: 15px; font-weight: 800; padding: 0 10px; color: #fff !important; }
+.dm-icon-btn { padding: 8px 12px; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.12); border-radius: 999px; font-size: 14px; cursor: pointer; color: #fff; }
+.dm-icon-btn:hover { background: rgba(255,255,255,0.2); }
 
-.dm-icon-btn { padding: 4px 9px; border: none; background: #fff; border-radius: 8px; font-size: 12px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
+.dm-toggle { display: inline-flex; background: #F2F4F7; border-radius: 999px; padding: 4px; margin-bottom: 18px; gap: 2px; }
+.dm-toggle button { padding: 9px 18px; border: none; border-radius: 999px; font-size: 14.5px; font-weight: 700; cursor: pointer; background: none; color: #667085; transition: all .15s ease; }
+.dm-commerce .dm-toggle button.dm-active { background: linear-gradient(135deg, #6D63D8, #534AB7 55%, #3B3487); color: #fff; box-shadow: 0 10px 20px -10px #534AB7; }
+.dm-recrutement .dm-toggle button.dm-active { background: linear-gradient(135deg, #34D399, #0F6E56 60%, #0B4F3F); color: #fff; box-shadow: 0 10px 20px -10px #0F6E56; }
 
-.dm-toggle { display: inline-flex; background: #fff; border-radius: 11px; padding: 3px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
-.dm-toggle button { padding: 8px 18px; border: none; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer; background: none; color: #666; }
-.dm-commerce .dm-toggle button.dm-active { background: linear-gradient(135deg,#8B5CF6,#6D28D9); color: #fff; font-weight: 700; }
-.dm-recrutement .dm-toggle button.dm-active { background: linear-gradient(135deg,#34D399,#0F6E56); color: #fff; font-weight: 700; }
-
-.dm-kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 18px; }
-.dm-kpi-grid > div { border-radius: 10px; box-shadow: 0 1px 3px rgba(20,20,43,0.07), 0 1px 2px rgba(20,20,43,0.04); overflow: hidden; }
+/* Tuiles KPI */
+.dm-kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.dm-kpi-grid > div { border-radius: 18px; background: #fff; border: 1px solid #ECEEF4; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 14px 30px -22px rgba(16,24,40,0.25); overflow: hidden; transition: transform .15s ease, box-shadow .15s ease; }
+.dm-kpi-grid > div:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -20px rgba(16,24,40,0.35); }
+.dm-kcard { position: relative; background: #fff !important; }
+.dm-kcard::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 30%, #ffffff)); }
+.dm-k-label { font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+.dm-k-value { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; color: #0B1023; }
+.dm-k-prev { font-size: 12.5px; color: #98A2B3; margin-top: 4px; font-weight: 600; }
 
 .dm-row-split { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; align-items: start; }
-.dm-panel-sub { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 1px 3px rgba(20,20,43,0.07), 0 1px 2px rgba(20,20,43,0.04); }
-.dm-sub-title { font-size: 12.5px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 7px; color: #2B2A3D; }
+.dm-panel-sub { background: #fff; border-radius: 20px; padding: 18px; border: 1px solid #ECEEF4; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 14px 30px -22px rgba(16,24,40,0.22); }
+.dm-sub-title { font-size: 16px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; color: #0B1023; letter-spacing: -0.01em; }
 
-@media (max-width: 1150px) {
-  .dm-kpi-grid { grid-template-columns: repeat(3, 1fr); }
-  .dm-row-split { grid-template-columns: 1fr; }
-}
+@media (max-width: 1250px) { .dm-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 1050px) { .dm-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .dm-row-split { grid-template-columns: 1fr; } }
 `
 
 export default function DashboardManager({ restrictedScope = null }) {
@@ -1278,11 +1283,7 @@ export default function DashboardManager({ restrictedScope = null }) {
 
   useEffect(() => { load() }, [])
 
-  useEffect(() => {
-    const app = document.querySelector('.app')
-    if (app) app.classList.add('wide')
-    return () => { if (app) app.classList.remove('wide') }
-  }, [])
+  // La largeur pleine page (.app.wide) est gérée dans App.js, comme pour Bilan équipe et Year to Date
 
   if (loading) return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh', flexDirection: 'column', gap: 12 }}>
@@ -1307,7 +1308,7 @@ export default function DashboardManager({ restrictedScope = null }) {
   const scopedRdvDetailsAnnuel = activeScope ? rdvDetailsAnnuel.filter(r => scopedIds.has(r.ia_id)) : rdvDetailsAnnuel
 
   return (
-    <div className="dm-root">
+    <div className="dm-root md-root">
       <style>{DASHBOARD_STYLE}</style>
 
       {/* Dashboard unifié : Commerce et Recrutement empilés en pleine largeur, un seul défilement
