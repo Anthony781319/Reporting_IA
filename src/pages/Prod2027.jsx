@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { supabase } from '../supabase'
 
 const ACCENT = '#534AB7'
@@ -46,6 +46,19 @@ const P27_CSS = `
   .p27-field input:focus, .p27-field select:focus { border-color: ${ACCENT}; background: #fff; box-shadow: 0 0 0 3px ${ACCENT_SOFT}; }
   .p27-field.on select { border-color: ${ACCENT}; background: ${ACCENT_SOFT}; color: ${ACCENT}; font-weight: 700; }
   .p27-field.on > i { color: ${ACCENT}; }
+  .p27-date { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 14px; cursor: pointer; border: 1.5px solid ${ACCENT}33;
+    background: linear-gradient(135deg, ${ACCENT_SOFT}, #fff); transition: all .15s ease; }
+  .p27-date:hover { border-color: ${ACCENT}; box-shadow: 0 10px 20px -14px ${ACCENT}; }
+  .p27-date-chip { width: 42px; height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
+    background: ${GRAD_ACCENT}; box-shadow: 0 8px 16px -8px ${ACCENT}; line-height: 1; }
+  .p27-date-day { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .p27-date-mon { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; opacity: 0.85; }
+  .p27-date-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: ${ACCENT}; }
+  .p27-date-value { font-size: 15.5px; font-weight: 800; color: #0B1023; letter-spacing: -0.01em; white-space: nowrap; }
+  .p27-date-value::first-letter { text-transform: uppercase; }
+  .p27-date-nav { border: none; background: transparent; color: ${ACCENT}; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; padding: 0; }
+  .p27-date-nav:hover { background: #fff; }
+  .p27-date-today { border: none; background: #fff; color: ${ACCENT}; font-size: 12.5px; font-weight: 800; padding: 6px 10px; border-radius: 999px; cursor: pointer; box-shadow: 0 1px 3px rgba(16,24,40,0.12); }
   .p27-primary { display: flex; align-items: center; gap: 7px; padding: 11px 18px; border: none; border-radius: 12px; cursor: pointer; white-space: nowrap; font-size: 14.5px; font-weight: 700; color: #fff; background: ${GRAD_ACCENT}; box-shadow: 0 10px 20px -10px ${ACCENT}; transition: transform .15s ease; margin-left: auto; }
   .p27-primary:hover { transform: translateY(-1px); }
   .p27-panel { background: #fff; border: 1px solid ${BORDER}; border-radius: 22px; padding: 22px 24px; box-shadow: ${SHADOW_CARD}; }
@@ -706,6 +719,7 @@ export default function Prod2027() {
   // totalement indépendant du système de login/tabs de l'app, comme le reste de ce module.
   const [activeTab, setActiveTab] = useState('prod')
   const [refDate, setRefDate] = useState(todayISO())
+  const dateInputRef = useRef(null)
   const [rows, setRows] = useState([])
   const [statuts, setStatuts] = useState([])
   const [managers, setManagers] = useState([])
@@ -777,7 +791,9 @@ export default function Prod2027() {
       .lte('date_debut', dateLimite)
       .in('statut.categorie', ['Prod', 'Prod forfait'])
       .order('date_debut', { ascending: true })
-    if (!error) setDemarragesPrevus(data || [])
+    // Les périodes qui démarrent un 1er janvier ne sont pas de vrais démarrages : c'est la reprise de
+    // l'entité IMS (collaborateurs souvent déjà en production) -- on les exclut des démarrages prévus.
+    if (!error) setDemarragesPrevus((data || []).filter(p => !(p.date_debut || '').endsWith('-01-01')))
     setLoadingDemarrages(false)
   }
 
@@ -1164,7 +1180,7 @@ export default function Prod2027() {
           <div className={'p27-field' + (selectedManagerId ? ' on' : '')}>
             <i className="ti ti-user-star" aria-hidden="true"></i>
             <select value={selectedManagerId} onChange={e => { setSelectedManagerId(e.target.value); setSelectedClientId('') }}>
-              <option value="">Toutes les IA</option>
+              <option value="">Tous les IA</option>
               {managers.map(m => <option key={m.id} value={m.id}>{m.nom}</option>)}
             </select>
           </div>
@@ -1176,9 +1192,19 @@ export default function Prod2027() {
               {clientsFiltre.sans > 0 && <option value="__SANS__">Sans client ({clientsFiltre.sans})</option>}
             </select>
           </div>
-          <div className="p27-field">
-            <i className="ti ti-calendar" aria-hidden="true"></i>
-            <input type="date" value={refDate} onChange={e => setRefDate(e.target.value)} />
+          <div className="p27-date" onClick={() => { try { dateInputRef.current?.showPicker() } catch (e) { dateInputRef.current?.focus() } }} title="Changer la date">
+            <button type="button" className="p27-date-nav" onClick={e => { e.stopPropagation(); setRefDate(addDaysISO(refDate, -1)) }} aria-label="Jour précédent"><i className="ti ti-chevron-left" aria-hidden="true"></i></button>
+            <div className="p27-date-chip"><span className="p27-date-day">{refDate.slice(8, 10)}</span><span className="p27-date-mon">{MOIS_LABELS[Number(refDate.slice(5, 7)) - 1]}</span></div>
+            <div style={{ lineHeight: 1.15 }}>
+              <div className="p27-date-label">Situation au</div>
+              <div className="p27-date-value">{new Date(refDate + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div>
+            </div>
+            <button type="button" className="p27-date-nav" onClick={e => { e.stopPropagation(); setRefDate(addDaysISO(refDate, 1)) }} aria-label="Jour suivant"><i className="ti ti-chevron-right" aria-hidden="true"></i></button>
+            {refDate !== todayISO() && (
+              <button type="button" className="p27-date-today" onClick={e => { e.stopPropagation(); setRefDate(todayISO()) }}>Aujourd'hui</button>
+            )}
+            <input ref={dateInputRef} type="date" value={refDate} onChange={e => e.target.value && setRefDate(e.target.value)} tabIndex={-1}
+              style={{ position: 'absolute', left: 0, bottom: 0, width: 1, height: 1, opacity: 0, pointerEvents: 'none', border: 'none', padding: 0 }} />
           </div>
           <button onClick={openNouveau} className="p27-primary">
             <i className="ti ti-plus" aria-hidden="true"></i> Ajouter un collaborateur
