@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '../supabase'
 import { scoreCommercial, BAREME_TXT } from '../scoring'
+import ManagerKpis from './ManagerKpis'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 
 // ─────────────────────────────────────────────
@@ -465,21 +466,8 @@ function PanneauCommerce({ saisies, iaList, p1Data, positionnements, rdvProgramm
 
       {view === 'equipe' ? (
         <>
-          <div className="dm-kpi-grid">
-            <RdvKpiCard value={sum(weekData, 'total_rdv')} previous={p('total_rdv')} semaine={selectedWeek} annee={annee} iaList={iaList} key={`rdv-${selectedWeek}-${refreshKey}`} />
-            <RdvProgrammesKpiCard items={rdvProgrammes} iaList={iaList} key={`rdvprog-${refreshKey}`} />
-            <KpiCard label="Solutions" value={sum(weekData, 'cv_envoyes')} color="#166534" bg="#DCFCE7" previous={p('cv_envoyes')} />
-            <KpiCard label="Besoins" value={sum(weekData, 'besoins_detectes')} color="#9F1239" bg="#FFE4E6" previous={p('besoins_detectes')} />
-            <KpiCard label="Prés. à monter" value={sum(weekData, 'presentations_a_monter')} color="#374151" bg="#F3F4F6" previous={p('presentations_a_monter')} />
-            <KpiCard label="Pipe total" color="#854D0E" bg="#FEF9C3"
-              value={sum(weekData, 'besoins_sans_solution') + sum(weekData, 'attente_retour') + sum(weekData, 'attente_retour_prez')}
-              previous={selectedWeek > 1 ? sum(prevData, 'besoins_sans_solution') + sum(prevData, 'attente_retour') + sum(prevData, 'attente_retour_prez') : undefined} />
-            <KpiCardDetail label="Présentations" value={sum(weekData, 'presentations')} color="#1E40AF" bg="#DBEAFE" previous={p('presentations')} type="presentation" semaine={selectedWeek} annee={annee} key={`p-${selectedWeek}-${refreshKey}`} expected={selectedWeek > 1 ? sum(prevData, 'presentations_a_monter') : undefined} expectedLabel={`Attendu (décl. S${selectedWeek - 1})`} scopedIds={scopedIds} />
-            <KpiCardDetail label="Signatures" value={sum(weekData, 'signatures')} color="#9D174D" bg="#FCE7F3" previous={p('signatures')} type="signature" semaine={selectedWeek} annee={annee} key={`s-${selectedWeek}-${refreshKey}`} scopedIds={scopedIds} />
-            <KpiCardDetail label="Démarrages" value={sum(weekData, 'demarrages')} color="#065F46" bg="#D1FAE5" previous={p('demarrages')} type="demarrage" semaine={selectedWeek} annee={annee} key={`d-${selectedWeek}-${refreshKey}`} scopedIds={scopedIds} />
-            <KpiCardDetail label="Fins mission" value={sum(weekData, 'fins_de_mission')} color="#92400E" bg="#FEF3C7" previous={p('fins_de_mission')} type="fin_mission" semaine={selectedWeek} annee={annee} key={`f-${selectedWeek}-${refreshKey}`} scopedIds={scopedIds} />
-            <P1KpiCard value={validP1.length} previous={selectedWeek > 1 ? prevValidP1.length : undefined} data={validP1} recurringIds={recurringP1Ids} key={`p1kpi-${selectedWeek}`} />
-          </div>
+          <ManagerKpis saisies={saisies} iaList={iaList} selectedWeek={selectedWeek} annee={annee} rdvProgrammes={rdvProgrammes}
+            validP1={validP1} prevValidP1={prevValidP1} recurringP1Ids={recurringP1Ids} scopedIds={scopedIds} refreshKey={refreshKey} />
 
           <div className="dm-row-split">
             <div className="dm-panel-sub">
@@ -601,19 +589,8 @@ function FocusIAMini({ saisies, iaList, p1Data, positionnements, rdvProgrammes, 
 
       {viewMode === 'semaine' ? (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 8, marginBottom: 14 }}>
-            <RdvKpiCard value={sum(iaData, 'total_rdv')} previous={p('total_rdv')} semaine={selectedWeek} annee={annee} iaId={selectedIa.id} key={`rdv-${selectedWeek}-${selectedIa.id}-${refreshKey}`} />
-            <RdvProgrammesKpiCard items={iaRdvProgrammes} iaList={null} key={`rdvprog-${selectedIa.id}-${refreshKey}`} />
-            <KpiCard label="Solutions" value={sum(iaData, 'cv_envoyes')} color="#166534" bg="#DCFCE7" previous={p('cv_envoyes')} />
-            <KpiCard label="Besoins" value={sum(iaData, 'besoins_detectes')} color="#9F1239" bg="#FFE4E6" previous={p('besoins_detectes')} />
-            <KpiCard label="Prés. à monter" value={sum(iaData, 'presentations_a_monter')} color="#374151" bg="#F3F4F6" previous={p('presentations_a_monter')} />
-            <KpiCard label="Pipe" color="#92400E" bg="#FEF3C7"
-              value={sum(iaData, 'besoins_sans_solution') + sum(iaData, 'attente_retour') + sum(iaData, 'attente_retour_prez')}
-              previous={selectedWeek > 1 ? sum(iaPrev, 'besoins_sans_solution') + sum(iaPrev, 'attente_retour') + sum(iaPrev, 'attente_retour_prez') : undefined} />
-            <KpiCardDetail label="Présentations" value={sum(iaData, 'presentations')} color="#1E40AF" bg="#DBEAFE" previous={p('presentations')} type="presentation" semaine={selectedWeek} annee={annee} iaId={selectedIa.id} key={`fp-${selectedWeek}-${selectedIa.id}-${refreshKey}`} />
-            <KpiCardDetail label="Signatures" value={sum(iaData, 'signatures')} color="#9D174D" bg="#FCE7F3" previous={p('signatures')} type="signature" semaine={selectedWeek} annee={annee} iaId={selectedIa.id} key={`fs-${selectedWeek}-${selectedIa.id}-${refreshKey}`} />
-            <P1KpiCard value={iaValidP1.length} previous={selectedWeek > 1 ? iaPrevValidP1.length : undefined} data={iaValidP1} recurringIds={iaRecurringP1Ids} key={`fp1kpi-${selectedWeek}-${selectedIa.id}`} />
-          </div>
+          <ManagerKpis saisies={saisies} iaList={iaList} selectedWeek={selectedWeek} annee={annee} rdvProgrammes={rdvProgrammes}
+            validP1={iaValidP1} prevValidP1={iaPrevValidP1} recurringP1Ids={iaRecurringP1Ids} iaId={selectedIa.id} refreshKey={refreshKey} />
           {iaValidP1.length > 0 && (
             <div style={{ marginBottom: 14 }}>
               <SectionTitle title={`P1 actifs — ${selectedIa.nom}`} color="#6D28D9" icon="🎯" />
