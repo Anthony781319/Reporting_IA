@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../supabase'
+import { scoreCommercial, BAREME_TXT, fmtPts } from '../scoring'
 import { LineChart, Line, BarChart, Bar, Legend, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 
 const currentWeek = () => {
@@ -210,14 +211,14 @@ function VueEquipe({ saisies, selectedWeek, semaine, annee, p1Data, refreshKey }
       {(() => {
         const ranking = [...weekData]
           .filter(d => d.ia?.nom && !d.ia.nom.toLowerCase().includes('p1'))
-          .map(d => ({ name: d.ia.nom, score: (d.total_rdv || 0) * 0.5 + (d.presentations || 0) * 2 + (d.signatures || 0) * 3 }))
+          .map(d => ({ name: d.ia.nom, score: scoreCommercial(d) }))
           .filter(d => d.score > 0)
           .sort((a, b) => b.score - a.score)
           .slice(0, 5)
         if (ranking.length === 0) return null
         return (
           <>
-            <SectionHeader title={'Classement S' + selectedWeek} color="#9D174D" icon="🏆" subtitle="0.5pt RDV · 2pts Prez · 3pts Sign." />
+            <SectionHeader title={'Classement S' + selectedWeek} color="#9D174D" icon="🏆" subtitle={BAREME_TXT} />
             <PodiumVisuel ranking={ranking} />
           </>
         )
@@ -542,9 +543,9 @@ function VueYTD({ saisies, annee, onRefresh }) {
     ytdByIa[nom].fin  += s.fins_de_mission || 0
   })
 
-  // Formule YTD : 0.5pt RDV · 1pt Prez · 2pts Sign. · 4pts Dém.
+  // Barème commun (src/scoring.js) : la signature prime
   const classement = Object.values(ytdByIa)
-    .map(ia => ({ name: ia.nom, score: ia.rdv * 0.5 + ia.prez * 1 + ia.sign * 2 + ia.dem * 4, ...ia }))
+    .map(ia => ({ name: ia.nom, score: scoreCommercial({ total_rdv: ia.rdv, presentations: ia.prez, signatures: ia.sign, demarrages: ia.dem }), ...ia }))
     .sort((a, b) => b.score - a.score)
   const top5 = classement.filter(ia => ia.score > 0).slice(0, 5)
   const maxScore = classement[0]?.score || 1
@@ -599,7 +600,7 @@ function VueYTD({ saisies, annee, onRefresh }) {
 
       <div className="ytd-grid">
         <div className="ytd-card" style={{ '--accent': '#BE185D' }}>
-          <div className="ytd-card-t"><b>🏆 Top 5 de l'année</b><span>0,5 pt RDV · 1 pt prez · 2 pts sign. · 4 pts dém.</span></div>
+          <div className="ytd-card-t"><b>🏆 Top 5 de l'année</b><span>{BAREME_TXT}</span></div>
           <PodiumVisuel ranking={top5} />
         </div>
         <div className="ytd-card" style={{ '--accent': '#1E40AF' }}>
@@ -636,7 +637,7 @@ function VueYTD({ saisies, annee, onRefresh }) {
                   <td style={{ textAlign: 'left', fontWeight: 800, color: '#0B1023' }}>{r.name}</td>
                   <td>{r.rdv}</td><td>{r.prez}</td><td>{r.sign}</td><td>{r.dem}</td><td>{r.fin}</td>
                   <td>{r.prez ? pct(r.sign, r.prez) + ' %' : '—'}</td>
-                  <td style={{ fontWeight: 800, color: '#534AB7' }}>{r.score % 1 === 0 ? r.score : r.score.toFixed(1)}</td>
+                  <td style={{ fontWeight: 800, color: '#534AB7' }}>{fmtPts(r.score)}</td>
                   <td><div className="ytd-bar"><div style={{ width: pct(r.score, maxScore) + '%' }} /></div></td>
                 </tr>
               ))}
