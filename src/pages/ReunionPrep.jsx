@@ -242,8 +242,9 @@ function SynthCardPositionnementsItc({ value, previous, items }) {
 // ── Suivi des présentations réalisées (statut modifiable en direct) ────────────────────────────
 const PRESENTATION_STATUTS = [
   { value: 'en_attente', label: 'En attente de retour', color: '#0369A1' },
+  { value: 'en_cours',   label: 'En cours (2e tour, négo…)', color: '#7C3AED' },
   { value: 'signe',      label: 'Signé / Démarrage',    color: '#0F6E56' },
-  { value: 'perdu',      label: 'Perdu',                color: '#9F1239' },
+  { value: 'perdu',      label: 'Mort / perdu',         color: '#9F1239' },
 ]
 
 const PresentationStatutSelect = ({ value, onChange }) => {
@@ -629,7 +630,7 @@ export default function ReunionPrep() {
           <SynthCard icon="📤" label="Positionnements ITC" value={weekPositionnements.length} previous={prevPositionnements.length} color="#4338CA" breakdown={positionnementsByIa} />
           <SynthCardPositionnementsItc value={weekPositionnements.length} previous={prevPositionnements.length} items={positionnementsByItc} />
           <SynthCardPresentationsEnAttente selectedWeek={selectedWeek}
-            items={presentationsWindow.filter(p => p.statut_suivi === 'en_attente')} loading={presentationsLoading} onStatutChange={updatePresentationStatut} />
+            items={presentationsWindow.filter(p => !p.statut_suivi || p.statut_suivi === 'en_attente' || p.statut_suivi === 'en_cours')} loading={presentationsLoading} onStatutChange={updatePresentationStatut} />
         </div>
       </div>
 
