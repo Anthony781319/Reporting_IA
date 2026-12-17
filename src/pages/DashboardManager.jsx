@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '../supabase'
+import { scoreCommercial, BAREME_TXT } from '../scoring'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 
 // ─────────────────────────────────────────────
@@ -439,7 +440,7 @@ function PanneauCommerce({ saisies, iaList, p1Data, positionnements, rdvProgramm
 
   const ranking = [...weekData]
     .filter(d => d.ia?.nom && !d.ia.nom.toLowerCase().includes('p1'))
-    .map(d => ({ name: d.ia.nom, score: (d.total_rdv || 0) * 0.5 + (d.presentations || 0) * 2 + (d.signatures || 0) * 3 }))
+    .map(d => ({ name: d.ia.nom, score: scoreCommercial(d) }))
     .filter(d => d.score > 0).sort((a, b) => b.score - a.score).slice(0, 5)
 
   return (
@@ -497,6 +498,7 @@ function PanneauCommerce({ saisies, iaList, p1Data, positionnements, rdvProgramm
 
             <div className="dm-panel-sub">
               <div className="dm-sub-title">🏆 Classement S{selectedWeek}</div>
+              <div style={{ fontSize: 12, color: '#667085', marginTop: -8, marginBottom: 10 }}>{BAREME_TXT}</div>
               <Podium ranking={ranking} accentColor="#BE185D" bgGradient="linear-gradient(180deg,#FFF1F2,#FCE7F3)" borderColor="#FECDD3" />
             </div>
 
