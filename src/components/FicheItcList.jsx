@@ -36,6 +36,117 @@ const STATUT_OPTIONS = [
 ]
 const STATUT_LABELS = Object.fromEntries(STATUT_OPTIONS.map(s => [s.value, s]))
 
+// Habillage "v2" (page Intercontrats disponibles) : une couleur par famille de métier, cartes arrondies.
+const FAMILLE_COLORS = ['#534AB7', '#0E7490', '#7C3AED', '#1D4ED8', '#B42318', '#0F6E56', '#344054', '#9D174D', '#B45309', '#2E7D32', '#0369A1', '#6D28D9', '#C2410C', '#4338CA', '#065F46', '#92400E', '#475467']
+export const familleColor = (fam) => { const i = FAMILLES_METIER.indexOf(fam); return i >= 0 ? FAMILLE_COLORS[i % FAMILLE_COLORS.length] : '#98A2B3' }
+const initialesItc = (c) => ([c.prenom, c.nom_famille].filter(Boolean).join(' ') || c.nom || '?').split(/[\s-]+/).filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join('')
+
+const FI_CSS = `
+  .fi-search { position: relative; margin-bottom: 14px; }
+  .fi-search i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #534AB7; font-size: 18px; }
+  .fi-search input { width: 100%; height: 54px; box-sizing: border-box; padding: 0 16px 0 46px; border-radius: 16px; border: 1.5px solid #534AB733;
+    background: linear-gradient(135deg, #EEEDFE, #fff); font-size: 15px; font-weight: 600; color: #0B1023; outline: none; font-family: inherit; }
+  .fi-search input::placeholder { color: #534AB799; }
+  .fi-search input:focus { border-color: #534AB7; background: #fff; box-shadow: 0 0 0 3px #EEEDFE; }
+  .fi-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .fi-chip { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid #ECEEF4; background: #fff; border-radius: 999px; padding: 7px 13px;
+    font-size: 13px; font-weight: 700; color: #344054; cursor: pointer; font-family: inherit; transition: all .15s ease; }
+  .fi-chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+  .fi-chip b { font-weight: 800; color: #98A2B3; }
+  .fi-chip:hover { border-color: var(--c); }
+  .fi-chip.on { background: var(--c); border-color: var(--c); color: #fff; box-shadow: 0 10px 18px -12px var(--c); }
+  .fi-chip.on b { color: rgba(255,255,255,.8); }
+  .fi-chip.on .dot { background: #fff; }
+  .fi-fam { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; }
+  .fi-fam .bar { width: 6px; height: 22px; border-radius: 4px; background: var(--c); }
+  .fi-fam h3 { margin: 0; font-size: 18px; font-weight: 800; color: #0B1023; letter-spacing: -0.015em; }
+  .fi-fam span { font-size: 13px; font-weight: 800; color: var(--c); background: color-mix(in srgb, var(--c) 12%, #fff); border-radius: 999px; padding: 2px 10px; }
+  .fi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-bottom: 26px; }
+  .fi-card { position: relative; overflow: hidden; background: #fff; border: 1px solid #ECEEF4; border-radius: 20px; padding: 18px 18px 16px;
+    box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 14px 30px -22px rgba(16,24,40,.25); transition: transform .15s ease, box-shadow .15s ease; display: flex; flex-direction: column; }
+  .fi-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 30%, #fff)); }
+  .fi-card:hover { transform: translateY(-2px); box-shadow: 0 18px 32px -20px var(--c); }
+  .fi-card.held { border-color: #FDBA74; } .fi-card.sick { border-color: #FDA4AF; }
+  .fi-head { display: flex; align-items: center; gap: 12px; }
+  .fi-av { width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; font-weight: 800;
+    background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 65%, #000)); box-shadow: 0 8px 16px -8px var(--c); }
+  .fi-name { font-size: 16.5px; font-weight: 800; color: #0B1023; letter-spacing: -0.01em; line-height: 1.2; }
+  .fi-fn { font-size: 13.5px; font-weight: 700; color: var(--c); margin-top: 2px; white-space: pre-line; }
+  .fi-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .fi-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .fi-meta span { font-size: 12.5px; font-weight: 700; color: #475467; background: #F4F5FA; border-radius: 10px; padding: 5px 9px; }
+  .fi-meta span.tjm { color: #0F6E56; background: #E1F5EE; }
+  .fi-txt { font-size: 13px; color: #475467; margin-top: 12px; line-height: 1.5; white-space: pre-line; }
+  .fi-note { font-size: 13px; font-weight: 600; border-radius: 12px; padding: 9px 11px; margin-top: 12px; white-space: pre-line; }
+  .fi-stats { margin-top: auto; padding-top: 12px; }
+  .fi-stats-in { border-top: 1px dashed #ECEEF4; padding-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .fi-empty { font-size: 12.5px; color: #98A2B3; font-style: italic; }
+  .fi-btn { border: 1.5px solid #ECEEF4; background: #fff; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit; }
+`
+
+function CollaborateurCardV2({ c, statsProvided, stats, expanded, onToggleExpand, allowDetail, editable, onStatutChange, onFamilleChange, onDisponibiliteChange, onManage, border, titleColor, textSecondary }) {
+  const isHeld = c.statut === 'retenu'
+  const isSick = c.statut === 'arret_maladie'
+  const isUnavailable = isHeld || isSick
+  const color = familleColor(c.famille_metier)
+  const canExpand = allowDetail && stats && stats.items.length > 0
+  return (
+    <div className={'fi-card' + (isSick ? ' sick' : isHeld ? ' held' : '')} style={{ '--c': color }}>
+      <div className="fi-head">
+        <div className="fi-av">{initialesItc(c)}</div>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div className="fi-name">{[c.prenom, c.nom_famille].filter(Boolean).join(' ') || c.nom}</div>
+          {c.fonction && <div className="fi-fn">{c.fonction}</div>}
+        </div>
+        {editable && onManage && (
+          <button className="fi-btn" style={{ color }} onClick={e => { e.stopPropagation(); onManage(c) }} title="Modifier toute la fiche (nom, salaire, notes internes...)">✎ Gérer</button>
+        )}
+      </div>
+      <div className="fi-meta">
+        {isSick ? <span style={{ color: '#9F1239', background: '#FFE4E6' }}>🤒 Arrêt maladie</span>
+          : isHeld ? <span style={{ color: '#B45309', background: '#FEF3C7' }}>🔶 Indisponible</span>
+          : c.disponibilite && <span style={{ color: '#067647', background: '#DCFAE6' }}>🟢 {c.disponibilite}</span>}
+        {c.habite && <span>📍 {c.habite}</span>}
+        {c.tjm_cible != null && <span className="tjm">💶 {Number(c.tjm_cible).toLocaleString('fr-FR', { maximumFractionDigits: 0 })} €/j</span>}
+        {editable && onDisponibiliteChange && isUnavailable && (
+          <button className="fi-btn" style={{ color: '#0F6E56', borderColor: '#A6F4C5' }} onClick={e => { e.stopPropagation(); onDisponibiliteChange(c.id, 'actif') }}>✅ Remettre disponible</button>
+        )}
+      </div>
+      {editable && onFamilleChange && (
+        <select value={FAMILLES_METIER.includes(c.famille_metier) ? c.famille_metier : ''} onChange={e => onFamilleChange(c.id, e.target.value)} onClick={e => e.stopPropagation()}
+          style={{ width: '100%', marginTop: 10, fontSize: 12.5, fontWeight: 700, color, background: color + '10', border: `1.5px solid ${color}55`, borderRadius: 10, padding: '6px 8px', fontFamily: 'inherit', cursor: 'pointer', boxSizing: 'border-box' }}>
+          <option value="">Non classé</option>
+          {FAMILLES_METIER.map(f => <option key={f} value={f}>{f}</option>)}
+        </select>
+      )}
+      {isUnavailable && c.commentaire_indispo && (
+        <div className="fi-note" style={{ color: isSick ? '#9F1239' : '#92400E', background: isSick ? '#FFF1F2' : '#FFFBEB', border: `1px solid ${isSick ? '#FECDD3' : '#FDE68A'}` }}>{c.commentaire_indispo}</div>
+      )}
+      {!isUnavailable && c.a_retenir && <div className="fi-txt">{c.a_retenir}</div>}
+      {statsProvided && (
+        <div className="fi-stats">
+          <div className="fi-stats-in" onClick={canExpand ? onToggleExpand : undefined} style={{ cursor: canExpand ? 'pointer' : 'default' }}>
+            {stats && stats.total > 0 ? (
+              <>
+                {stats.push > 0 && <span className="fi-pill" style={{ color: '#4338CA', background: '#EEF2FF' }}>🚀 Push ×{stats.push}</span>}
+                {stats.besoin > 0 && <span className="fi-pill" style={{ color: '#0F6E56', background: '#E1F5EE' }}>🎯 Besoin ×{stats.besoin}</span>}
+                {stats.presentations > 0 && <span className="fi-pill" style={{ color: '#1E40AF', background: '#DBEAFE' }}>🎤 Présenté ×{stats.presentations}</span>}
+                {stats.sansSuite > 0 && <span className="fi-pill" style={{ color: '#9F1239', background: '#FFE4E6' }}>❌ Sans suite ×{stats.sansSuite}</span>}
+                {canExpand && <span style={{ fontSize: 12, color: '#667085', fontWeight: 700, marginLeft: 'auto' }}>{expanded ? '▲ masquer' : '▼ détail'}</span>}
+              </>
+            ) : <span className="fi-empty">Pas encore positionné sur le challenge</span>}
+          </div>
+          {canExpand && expanded && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 10 }}>
+              {stats.items.map((p, i) => <PositionnementDetailRow key={p.id || i} p={p} border={border} titleColor={titleColor} textSecondary={textSecondary} editable={editable} onStatutChange={onStatutChange} />)}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 // Calcule, pour chaque collaborateur ITC (par nom, insensible à la casse), le nombre de push, de
 // positionnements sur besoin, de présentations et de "sans suite" qui lui sont associés, ainsi que le
 // détail (client, contact visé, date, statut) de chacun des positionnements encore "vivants" — pour
@@ -240,8 +351,9 @@ function CollaborateurCard({ c, statsProvided, stats, expanded, onToggleExpand, 
 // c'est au contraire une info destinée à toute la force commerciale pour caler son discours client.
 // Vient d'une colonne calculée côté base à partir du salaire (le salaire lui-même n'est jamais chargé
 // ici) : voir le commentaire sur la requête loadPublic dans Intercontrats.jsx pour la formule exacte.
-export default function FicheItcList({ collaborateurs, positionnementStats, editable = false, onStatutChange, onFamilleChange, onDisponibiliteChange, onManage, allowDetail = true, accent = '#C2410C', border = '#E5E1DC', titleColor = '#2B2A28', textSecondary = '#6B6A66' }) {
+export default function FicheItcList({ collaborateurs, positionnementStats, editable = false, onStatutChange, onFamilleChange, onDisponibiliteChange, onManage, allowDetail = true, accent = '#C2410C', border = '#E5E1DC', titleColor = '#2B2A28', textSecondary = '#6B6A66', v2 = false }) {
   const [search, setSearch] = useState('')
+  const [famFilter, setFamFilter] = useState(null)
   const [expandedIds, setExpandedIds] = useState(() => new Set())
   const term = search.trim().toLowerCase()
   // Sans recherche : seuls les "actif" ressortent. Avec une recherche : les "retenu" redeviennent
@@ -274,6 +386,45 @@ export default function FicheItcList({ collaborateurs, positionnementStats, edit
   }
   const orderedFamilies = [...FAMILLES_METIER, 'Non classé'].filter(fam => groups.has(fam))
   const statsProvided = !!positionnementStats
+
+  if (v2) {
+    const shown = famFilter && groups.has(famFilter) ? [famFilter] : orderedFamilies
+    return (
+      <div>
+        <style>{FI_CSS}</style>
+        <div className="fi-search">
+          <i className="ti ti-search" aria-hidden="true"></i>
+          <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un collaborateur, une fonction, une ville..." />
+        </div>
+        {orderedFamilies.length > 1 && (
+          <div className="fi-chips">
+            <button className={'fi-chip' + (!famFilter ? ' on' : '')} style={{ '--c': '#534AB7' }} onClick={() => setFamFilter(null)}>Toutes les familles <b>{filtered.length}</b></button>
+            {orderedFamilies.map(fam => (
+              <button key={fam} className={'fi-chip' + (famFilter === fam ? ' on' : '')} style={{ '--c': familleColor(fam) }} onClick={() => setFamFilter(f => f === fam ? null : fam)}>
+                <span className="dot" />{fam} <b>{groups.get(fam).length}</b>
+              </button>
+            ))}
+          </div>
+        )}
+        {filtered.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: 28, color: '#667085', fontSize: 14.5, background: '#fff', borderRadius: 20, border: '1px solid #ECEEF4' }}>Aucun collaborateur ne correspond à la recherche.</div>
+        ) : shown.map(fam => (
+          <div key={fam}>
+            <div className="fi-fam" style={{ '--c': familleColor(fam) }}><div className="bar" /><h3>{fam}</h3><span>{groups.get(fam).length}</span></div>
+            <div className="fi-grid">
+              {groups.get(fam).map(c => (
+                <CollaborateurCardV2 key={c.id} c={c} statsProvided={statsProvided}
+                  stats={positionnementStats?.get((c.nom || '').trim().toLowerCase())}
+                  expanded={isExpanded(c.id)} onToggleExpand={() => toggleExpand(c.id)} allowDetail={allowDetail}
+                  editable={editable} onStatutChange={onStatutChange} onFamilleChange={onFamilleChange} onDisponibiliteChange={onDisponibiliteChange} onManage={onManage}
+                  border={border} titleColor={titleColor} textSecondary={textSecondary} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    )
+  }
 
   return (
     <div>
