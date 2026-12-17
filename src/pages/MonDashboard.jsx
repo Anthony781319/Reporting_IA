@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts'
 import { supabase } from '../supabase'
+import { scoreCommercial, BAREME, BAREME_TXT, fmtPts } from '../scoring'
 
 // "Mon dashboard" — espace personnel d'un BM (onglet à côté de "Ma saisie") :
 //  1. Tableau de bord : cumul de l'année (RDV, présentations, signatures, démarrages, fins de mission),
@@ -238,6 +239,36 @@ export default function MonDashboard({ iaId, iaName }) {
         .md-btn { border: 1px solid #ECEEF4; background: #F8F9FC; border-radius: 12px; padding: 8px 14px; cursor: pointer; font-size: 15.5px; font-weight: 700; color: ${TEXT}; transition: all .15s ease; }
         .md-btn:hover:not(:disabled) { background: #fff; box-shadow: 0 8px 16px -12px rgba(16,24,40,0.4); }
         .md-btn:disabled { opacity: 0.4; cursor: default; }
+        .cl-hero { position: relative; overflow: hidden; border-radius: 24px; padding: 22px 24px; color: #fff;
+          background: radial-gradient(80% 140% at 100% 0%, #F59E0B 0%, rgba(245,158,11,0) 55%), linear-gradient(135deg, #3B1F04 0%, #92400E 55%, #D97706 100%);
+          box-shadow: 0 24px 44px -26px rgba(146,64,14,0.85); }
+        .cl-hero::after { content: '🏆'; position: absolute; right: 18px; bottom: -18px; font-size: 120px; opacity: 0.16; transform: rotate(-12deg); }
+        .cl-hero > * { position: relative; z-index: 1; }
+        .cl-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.75); }
+        .cl-winner { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+        .cl-avatar { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800;
+          background: linear-gradient(135deg, #FDE68A, #F59E0B); color: #78350F; box-shadow: 0 0 0 4px rgba(255,255,255,0.25), 0 12px 24px -10px rgba(0,0,0,0.5); flex-shrink: 0; }
+        .cl-name { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+        .cl-meta { font-size: 14px; color: rgba(255,255,255,0.8); margin-top: 4px; }
+        .cl-pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 700; }
+        .cl-nav { display: flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 4px; }
+        .cl-nav button { width: 32px; height: 32px; border: none; border-radius: 999px; background: transparent; color: #fff; font-size: 18px; cursor: pointer; }
+        .cl-nav button:hover:not(:disabled) { background: rgba(255,255,255,0.18); }
+        .cl-nav button:disabled { opacity: 0.35; cursor: default; }
+        .cl-nav span { font-size: 15px; font-weight: 800; padding: 0 8px; }
+        .cl-row { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; border: 1px solid transparent; }
+        .cl-row + .cl-row { margin-top: 4px; }
+        .cl-row.me { background: linear-gradient(135deg, ${ACCENT_LIGHT}, #fff); border-color: ${ACCENT}55; box-shadow: 0 10px 20px -16px ${ACCENT}; }
+        .cl-rank { font-size: 15px; font-weight: 800; color: #98A2B3; text-align: center; }
+        .cl-who { font-size: 15px; font-weight: 800; color: #0B1023; }
+        .cl-detail { font-size: 12.5px; color: ${MUTED}; margin-top: 2px; }
+        .cl-bar { height: 6px; background: #F2F4F7; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+        .cl-bar > div { height: 100%; border-radius: 4px; }
+        .cl-pts { font-size: 16px; font-weight: 800; text-align: right; white-space: nowrap; }
+        .cl-mypos { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+        .cl-mypos div { flex: 1 1 160px; border-radius: 16px; padding: 12px 14px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); }
+        .cl-mypos b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+        .cl-mypos small { font-size: 12.5px; color: rgba(255,255,255,0.8); font-weight: 600; }
         @media (max-width: 900px) { .md-grid-kpi { grid-template-columns: repeat(2, 1fr); } .md-grid-2, .md-crm { grid-template-columns: 1fr; } }
       `}</style>
 
@@ -249,7 +280,7 @@ export default function MonDashboard({ iaId, iaName }) {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <div className="md-tabs">
-            {[['dashboard', 'ti-chart-bar', 'Tableau de bord'], ['historique', 'ti-history', 'Historique'], ['comptes', 'ti-address-book', 'Comptes & contacts']].map(([id, icon, label]) => (
+            {[['dashboard', 'ti-chart-bar', 'Tableau de bord'], ['classements', 'ti-trophy', 'Classements'], ['historique', 'ti-history', 'Historique'], ['comptes', 'ti-address-book', 'Comptes & contacts']].map(([id, icon, label]) => (
               <button key={id} className={`md-tab ${view === id ? 'active' : ''}`} onClick={() => setView(id)}>
                 <i className={`ti ${icon}`} aria-hidden="true" /> {label}
               </button>
@@ -265,6 +296,7 @@ export default function MonDashboard({ iaId, iaName }) {
       </div>
 
       {view === 'dashboard' && <VueTableau data={data} iaId={iaId} annee={annee} onOpenWeek={() => setView('historique')} />}
+      {view === 'classements' && <VueClassements key={annee} data={data} iaId={iaId} annee={annee} />}
       {view === 'historique' && <VueHistorique data={data} iaId={iaId} annee={annee} />}
       {view === 'comptes' && <VueComptes data={data} iaId={iaId} />}
     </div>
@@ -415,6 +447,116 @@ function VueTableau({ data, iaId, annee }) {
         </Card>
       </div>
 
+    </div>
+  )
+}
+
+// =====================================================================
+// Classements : commercial de la semaine + classement annuel cumulé (Year to Date)
+// Barème commun (src/scoring.js) : la signature prime (25 pts), puis démarrage, présentation, RDV.
+const initiales = (n) => (n || '?').split(/[\s-]+/).filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join('')
+const MEDAILLES = ['🥇', '🥈', '🥉']
+
+function LigneClassement({ r, i, maxScore, isMe, color }) {
+  const parts = [
+    r.signatures ? `${r.signatures} sign.` : null,
+    r.demarrages ? `${r.demarrages} dém.` : null,
+    r.presentations ? `${r.presentations} prez` : null,
+    r.total_rdv ? `${r.total_rdv} RDV` : null,
+  ].filter(Boolean)
+  return (
+    <div className={'cl-row' + (isMe ? ' me' : '')}>
+      <div className="cl-rank" style={i < 3 ? { fontSize: 20 } : undefined}>{MEDAILLES[i] || i + 1}</div>
+      <div style={{ minWidth: 0 }}>
+        <div className="cl-who">{r.nom}{isMe && <span style={{ fontSize: 12, fontWeight: 800, color: ACCENT, marginLeft: 8 }}>C'EST TOI</span>}</div>
+        <div className="cl-detail">{parts.length ? parts.join(' · ') : 'Aucune activité'}</div>
+        <div className="cl-bar"><div style={{ width: (maxScore ? Math.round(r.score * 100 / maxScore) : 0) + '%', background: isMe ? `linear-gradient(90deg, #6D63D8, ${ACCENT})` : color }} /></div>
+      </div>
+      <div className="cl-pts" style={{ color: isMe ? ACCENT : TITLE }}>{fmtPts(r.score)} <span style={{ fontSize: 12, color: MUTED, fontWeight: 700 }}>pts</span></div>
+    </div>
+  )
+}
+
+function VueClassements({ data, iaId, annee }) {
+  const isCurrentYear = annee === new Date().getFullYear()
+  const maxWeek = isCurrentYear ? currentWeek() : 52
+
+  // Commerciaux classés : BM actifs (hors CR, comptes techniques et Anthony)
+  const equipe = useMemo(() => data.ia.filter(i => i.statut !== 'ancien' && i.type !== 'cr' && i.entite !== 'sandra'
+    && !['P1 of the week', 'RH', 'Contacts', 'Anthony', 'Anciens IA'].includes(i.nom)), [data])
+
+  const classer = (rows) => {
+    const tot = {}
+    equipe.forEach(i => { tot[i.id] = { id: i.id, nom: i.nom, signatures: 0, demarrages: 0, presentations: 0, total_rdv: 0 } })
+    rows.forEach(s => { const t = tot[s.ia_id]; if (!t) return; BAREME.forEach(b => { t[b.key] += s[b.key] || 0 }) })
+    return Object.values(tot).map(t => ({ ...t, score: scoreCommercial(t) }))
+      .filter(t => t.score > 0 || t.id === iaId)
+      .sort((a, b) => b.score - a.score || b.signatures - a.signatures || a.nom.localeCompare(b.nom))
+  }
+
+  const saisiesAnnee = useMemo(() => data.saisies.filter(s => s.annee === annee), [data, annee])
+  // Semaine par défaut : la semaine en cours si elle a déjà des points, sinon la précédente
+  const [semaine, setSemaine] = useState(() => {
+    const courante = saisiesAnnee.filter(s => s.semaine === maxWeek)
+    return courante.some(s => scoreCommercial(s) > 0) || maxWeek === 1 ? maxWeek : maxWeek - 1
+  })
+  const semaineRows = classer(saisiesAnnee.filter(s => s.semaine === semaine))
+  const ytdRows = classer(saisiesAnnee.filter(s => s.semaine <= maxWeek))
+  const gagnant = semaineRows[0] && semaineRows[0].score > 0 ? semaineRows[0] : null
+  const posSemaine = semaineRows.findIndex(r => r.id === iaId)
+  const posYtd = ytdRows.findIndex(r => r.id === iaId)
+  const moi = ytdRows[posYtd]
+  const devant = posYtd > 0 ? ytdRows[posYtd - 1] : null
+
+  return (
+    <div style={{ display: 'grid', gap: 16 }}>
+      <div className="cl-hero">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+          <div className="cl-eyebrow">👑 Commercial de la semaine · S{semaine}</div>
+          <div className="cl-nav">
+            <button onClick={() => setSemaine(w => Math.max(1, w - 1))} disabled={semaine <= 1} aria-label="Semaine précédente">‹</button>
+            <span>S{semaine}</span>
+            <button onClick={() => setSemaine(w => Math.min(maxWeek, w + 1))} disabled={semaine >= maxWeek} aria-label="Semaine suivante">›</button>
+          </div>
+        </div>
+        {gagnant ? (
+          <div className="cl-winner">
+            <div className="cl-avatar">{initiales(gagnant.nom)}</div>
+            <div>
+              <div className="cl-name">{gagnant.nom}{gagnant.id === iaId ? ' — bravo, c\'est toi !' : ''}</div>
+              <div className="cl-meta" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
+                <span className="cl-pill">⭐ {fmtPts(gagnant.score)} pts</span>
+                {gagnant.signatures > 0 && <span className="cl-pill">✍️ {gagnant.signatures} signature{gagnant.signatures > 1 ? 's' : ''}</span>}
+                {gagnant.demarrages > 0 && <span className="cl-pill">🚀 {gagnant.demarrages} démarrage{gagnant.demarrages > 1 ? 's' : ''}</span>}
+                <span className="cl-pill">🎤 {gagnant.presentations} prez</span>
+                <span className="cl-pill">📅 {gagnant.total_rdv} RDV</span>
+              </div>
+            </div>
+          </div>
+        ) : <div className="cl-name" style={{ fontSize: 22, marginTop: 12 }}>Pas encore de points cette semaine</div>}
+        <div className="cl-mypos">
+          <div><small>Ma place cette semaine</small><b>{posSemaine >= 0 ? `${posSemaine + 1}ᵉ / ${semaineRows.length}` : '—'}</b></div>
+          <div><small>Ma place sur {annee}</small><b>{posYtd >= 0 ? `${posYtd + 1}ᵉ / ${ytdRows.length}` : '—'}</b></div>
+          <div><small>{devant ? `Écart avec ${devant.nom} (${posYtd}ᵉ)` : 'Sur l\'année'}</small><b>{devant ? `${fmtPts(Math.round((devant.score - moi.score) * 10) / 10)} pts` : (moi ? 'En tête 🏆' : '—')}</b></div>
+        </div>
+      </div>
+
+      <div className="md-grid-2">
+        <Card accent={'#D97706'}>
+          <CardTitle icon="ti-calendar-week" right={<span style={{ fontSize: 13, color: MUTED }}>{semaineRows.length} classé{semaineRows.length > 1 ? 's' : ''}</span>}>Classement de la semaine S{semaine}</CardTitle>
+          {semaineRows.length === 0 ? <Empty>Aucune saisie cette semaine.</Empty>
+            : semaineRows.map((r, i) => <LigneClassement key={r.id} r={r} i={i} maxScore={semaineRows[0].score} isMe={r.id === iaId} color="#F59E0B" />)}
+        </Card>
+        <Card accent={ACCENT}>
+          <CardTitle icon="ti-trophy" right={<span style={{ fontSize: 13, color: MUTED }}>cumul S1 → S{maxWeek}</span>}>Classement annuel {annee} (Year to Date)</CardTitle>
+          {ytdRows.length === 0 ? <Empty>Aucune saisie cette année.</Empty>
+            : ytdRows.map((r, i) => <LigneClassement key={r.id} r={r} i={i} maxScore={ytdRows[0].score} isMe={r.id === iaId} color="#A5A0E8" />)}
+        </Card>
+      </div>
+
+      <div style={{ fontSize: 13, color: MUTED, textAlign: 'center' }}>
+        Barème : <strong style={{ color: TEXT }}>{BAREME_TXT}</strong> — une signature vaut autant que 50 présentations ou 250 RDV.
+      </div>
     </div>
   )
 }
