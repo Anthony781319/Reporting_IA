@@ -24,6 +24,44 @@ const CELINE_PASSWORD = 'celine'
 const CHALLENGE_START = '2026-11-01'
 const CHALLENGE_END = '2026-12-31'
 
+// Habillage v2 (même direction artistique que Ma saisie / Mon dashboard / Prod 2027)
+const ITC_CSS = `
+  body:has(.itc-v2), .app:has(.itc-v2) { background: #F4F5FA; }
+  .itc-v2 { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 8px 20px 34px; max-width: 1600px; margin: 0 auto; }
+  .itc-v2 button, .itc-v2 input, .itc-v2 select, .itc-v2 textarea { font-family: inherit; }
+  .itc-hero { position: relative; overflow: hidden; border-radius: 26px; padding: 24px 26px; margin-bottom: 18px; color: #fff;
+    background: radial-gradient(90% 140% at 100% 0%, #7C3AED 0%, rgba(124,58,237,0) 55%), linear-gradient(135deg, #111436 0%, #2E2A7A 55%, #534AB7 100%);
+    box-shadow: 0 24px 48px -28px rgba(46,42,122,0.8); }
+  .itc-hero::after { content: ''; position: absolute; width: 300px; height: 300px; right: -90px; bottom: -170px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.14), rgba(255,255,255,0) 70%); pointer-events: none; }
+  .itc-hero > * { position: relative; z-index: 1; }
+  .itc-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.65); }
+  .itc-title { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; }
+  .itc-sub { font-size: 14.5px; color: rgba(255,255,255,0.72); margin-top: 4px; }
+  .itc-lock { border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.10); color: #fff; border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 800; cursor: pointer; }
+  .itc-lock:hover { background: rgba(255,255,255,0.18); }
+  .itc-lock.on { background: #fff; color: #0F6E56; border-color: #fff; }
+  .itc-pwd { display: flex; gap: 6px; align-items: center; }
+  .itc-pwd input { width: 150px; padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12); color: #fff; font-size: 14px; outline: none; }
+  .itc-pwd input::placeholder { color: rgba(255,255,255,0.6); }
+  .itc-pwd button { border: none; background: #fff; color: #534AB7; border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 800; cursor: pointer; }
+  .itc-pwd button.x { background: transparent; color: #fff; padding: 9px 8px; }
+  .itc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+  .itc-kpi { border-radius: 18px; padding: 14px 16px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); }
+  .itc-kpi .l { display: flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; color: rgba(255,255,255,0.78); }
+  .itc-kpi .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .itc-kpi .v { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: 6px; }
+  .itc-kpi .s { font-size: 12.5px; color: rgba(255,255,255,0.62); margin-top: 2px; }
+  .itc-error { margin-bottom: 16px; padding: 12px 16px; border-radius: 16px; background: #FEF3F2; border: 1px solid #FECDCA; color: #B42318; font-size: 14px; font-weight: 700; }
+  .itc-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; padding: 10px; background: #fff; border: 1px solid #ECEEF4; border-radius: 20px; box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 14px 30px -24px rgba(16,24,40,.25); }
+  .itc-primary { border: none; border-radius: 12px; padding: 11px 18px; font-size: 14.5px; font-weight: 800; color: #fff; cursor: pointer; background: linear-gradient(135deg, #6D63D8, #534AB7 55%, #3B3487); box-shadow: 0 10px 20px -10px #534AB7; }
+  .itc-ghost { border: 1.5px solid #ECEEF4; background: #fff; border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 700; color: #475467; cursor: pointer; }
+  .itc-card { background: #fff; border: 1px solid #ECEEF4; border-radius: 20px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 14px 30px -24px rgba(16,24,40,.25); }
+  .itc-modal label { font-size: 13px !important; font-weight: 700; color: #475467 !important; }
+  .itc-modal input, .itc-modal select, .itc-modal textarea { border: 1.5px solid #ECEEF4 !important; background: #F8F9FC; border-radius: 12px !important; padding: 10px 12px !important; font-size: 14.5px !important; outline: none; }
+  .itc-modal input:focus, .itc-modal select:focus, .itc-modal textarea:focus { border-color: #534AB7 !important; background: #fff; box-shadow: 0 0 0 3px #EEEDFE; }
+  @media (max-width: 900px) { .itc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+`
+
 const emptyForm = () => ({ nom: '', prenom: '', nom_famille: '', habite: '', disponibilite: '', fonction: '', famille_metier: '', a_retenir: '', notes_internes: '', salaire: '', statut: 'actif', commentaire_indispo: '' })
 
 // Portail public "Intercontrats disponibles (ITC actuel et à venir)" : accessible en un clic depuis
@@ -235,94 +273,80 @@ export default function Intercontrats() {
     </div>
   )
 
+  // Chiffres du bandeau
+  const dispos = collaborateurs.filter(c => c.statut === 'actif')
+  const indispos = collaborateurs.filter(c => c.statut === 'retenu' || c.statut === 'arret_maladie')
+  const statsOf = (c) => positionnementStats.get((c.nom || '').trim().toLowerCase())
+  const positionnes = dispos.filter(c => (statsOf(c)?.total || 0) > 0).length
+  const familles = new Set(dispos.map(c => FAMILLES_METIER.includes(c.famille_metier) ? c.famille_metier : 'Non classé')).size
+
   return (
-    <div style={{ padding: 16 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
-        <div>
-          <div style={{ fontSize: 15, fontWeight: 500 }}>Intercontrats disponibles</div>
-          <div style={{ fontSize: 12, color: TEXT_SECONDARY, marginTop: 2 }}>
-            ITC actuel et à venir — collaborateurs disponibles, à jour par Anthony
+    <div className="itc-v2 md-root">
+      <style>{ITC_CSS}</style>
+      <div className="itc-hero">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14, flexWrap: 'wrap' }}>
+          <div>
+            <div className="itc-eyebrow">ITC actuel et à venir</div>
+            <div className="itc-title">Intercontrats disponibles</div>
+            <div className="itc-sub">Collaborateurs disponibles à positionner — fiches tenues à jour par Anthony</div>
           </div>
+          {editUnlocked || detailUnlocked ? (
+            <button className="itc-lock on" onClick={lock}>🔓 {editUnlocked ? 'Mode édition' : 'Détail activé'} — Verrouiller</button>
+          ) : pwdPromptOpen ? (
+            <form className="itc-pwd" onSubmit={e => { e.preventDefault(); tryUnlock() }}>
+              <input type="password" autoFocus value={pwdInput} onChange={e => { setPwdInput(e.target.value); setPwdError(false) }} placeholder="Mot de passe"
+                style={pwdError ? { borderColor: '#FDA29B' } : undefined} />
+              <button type="submit">OK</button>
+              <button type="button" className="x" onClick={() => { setPwdPromptOpen(false); setPwdInput(''); setPwdError(false) }}>✕</button>
+            </form>
+          ) : (
+            <button className="itc-lock" onClick={() => setPwdPromptOpen(true)} title="Accès gestion">🔐</button>
+          )}
         </div>
-
-        {editUnlocked ? (
-          <button onClick={lock}
-            style={{ background: '#E1F5EE', color: '#0F6E56', border: 'none', borderRadius: 20, padding: '6px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
-            🔓 Mode édition — Verrouiller
-          </button>
-        ) : detailUnlocked ? (
-          <button onClick={lock}
-            style={{ background: '#E1F5EE', color: '#0F6E56', border: 'none', borderRadius: 20, padding: '6px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
-            🔓 Détail activé — Verrouiller
-          </button>
-        ) : pwdPromptOpen ? (
-          <form onSubmit={e => { e.preventDefault(); tryUnlock() }} style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <input type="password" autoFocus value={pwdInput} onChange={e => { setPwdInput(e.target.value); setPwdError(false) }}
-              placeholder="Mot de passe" style={{ width: 120, fontSize: 12.5, padding: '6px 9px', borderRadius: 8, border: `1.5px solid ${pwdError ? '#DC2626' : BORDER}`, boxSizing: 'border-box' }} />
-            <button type="submit" style={{ background: ACCENT, color: '#fff', border: 'none', borderRadius: 8, padding: '6px 11px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>OK</button>
-            <button type="button" onClick={() => { setPwdPromptOpen(false); setPwdInput(''); setPwdError(false) }}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: TEXT_SECONDARY, fontSize: 15, padding: '0 2px' }}>✕</button>
-          </form>
-        ) : (
-          <button onClick={() => setPwdPromptOpen(true)} title="Accès gestion"
-            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 17, opacity: 0.3, padding: 2 }}>🔐</button>
-        )}
+        {pwdError && <div style={{ fontSize: 13, color: '#FECDCA', fontWeight: 700, marginTop: 8, textAlign: 'right' }}>Mot de passe incorrect.</div>}
+        <div className="itc-kpis">
+          <div className="itc-kpi"><div className="l"><span className="dot" style={{ background: '#34D399' }} />Disponibles</div><div className="v">{dispos.length}</div><div className="s">dans {familles} famille{familles > 1 ? 's' : ''} de métier</div></div>
+          <div className="itc-kpi"><div className="l"><span className="dot" style={{ background: '#60A5FA' }} />Déjà positionnés</div><div className="v">{positionnes}</div><div className="s">push ou besoin sur le challenge</div></div>
+          <div className="itc-kpi"><div className="l"><span className="dot" style={{ background: '#F472B6' }} />Jamais positionnés</div><div className="v">{dispos.length - positionnes}</div><div className="s">à pousser en priorité</div></div>
+          <div className="itc-kpi"><div className="l"><span className="dot" style={{ background: '#FBBF24' }} />Indisponibles</div><div className="v">{indispos.length}</div><div className="s">retenus ou en arrêt</div></div>
+        </div>
       </div>
-      {pwdError && <div style={{ fontSize: 11, color: '#DC2626', marginTop: -10, marginBottom: 10 }}>Mot de passe incorrect.</div>}
 
-      {loadError && (
-        <div style={{ marginBottom: 16, padding: '10px 14px', borderRadius: 10, background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: 12.5, fontWeight: 600 }}>
-          ⚠️ {loadError}
-        </div>
-      )}
+      {loadError && <div className="itc-error">⚠️ {loadError}</div>}
 
       {editUnlocked && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
-          <button onClick={openAddNew}
-            style={{ background: '#4338CA', color: '#fff', border: 'none', borderRadius: 10, padding: '9px 16px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
-            + Ajouter un collaborateur
-          </button>
-          <button onClick={() => { if (!showAnciens) loadAnciens(); setShowAnciens(s => !s) }}
-            style={{ background: 'none', border: `1.5px solid ${BORDER}`, borderRadius: 10, padding: '8px 14px', fontSize: 12.5, fontWeight: 600, color: TEXT_SECONDARY, cursor: 'pointer' }}>
+        <div className="itc-toolbar">
+          <button className="itc-primary" onClick={openAddNew}>+ Ajouter un collaborateur</button>
+          <button className="itc-ghost" onClick={() => { if (!showAnciens) loadAnciens(); setShowAnciens(s => !s) }}>
             🗄️ {showAnciens ? 'Masquer les anciens' : 'Voir les anciens'}{itcAnciens.length > 0 ? ` (${itcAnciens.length})` : ''}
           </button>
         </div>
       )}
 
       {editUnlocked && showAnciens && (
-        <div style={{ marginBottom: 20 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: TEXT_SECONDARY, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-            Collaborateurs archivés {itcAnciens.length > 0 && `(${itcAnciens.length})`}
-          </div>
+        <div className="itc-card" style={{ marginBottom: 20 }}>
+          <div style={{ fontSize: 16, fontWeight: 800, color: '#0B1023', marginBottom: 10 }}>Collaborateurs archivés {itcAnciens.length > 0 && `(${itcAnciens.length})`}</div>
           {itcAnciens.length === 0 ? (
-            <div style={{ fontSize: 12, color: TEXT_SECONDARY }}>Aucun collaborateur archivé pour le moment.</div>
-          ) : (
-            <div style={{ background: '#fff', border: `0.5px solid ${BORDER}`, borderRadius: 12, overflow: 'hidden' }}>
-              {itcAnciens.map((c, i) => (
-                <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderTop: i === 0 ? 'none' : `0.5px solid ${BORDER}` }}>
-                  <span style={{ flex: 1, fontSize: 13.5, color: TEXT_SECONDARY }}>{c.nom}</span>
-                  <button onClick={() => reactivateAncien(c.id)} title="Réactiver"
-                    style={{ background: 'none', border: '1.5px solid #4338CA', borderRadius: 8, padding: '5px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 600, color: '#4338CA' }}>
-                    ↩️ Réactiver
-                  </button>
-                  <button onClick={() => removeAncien(c.id)} title="Supprimer définitivement"
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: TEXT_SECONDARY, padding: 4, fontSize: 14 }}>🗑️</button>
-                </div>
-              ))}
+            <div style={{ fontSize: 14, color: '#667085' }}>Aucun collaborateur archivé pour le moment.</div>
+          ) : itcAnciens.map((c, i) => (
+            <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 4px', borderTop: i === 0 ? 'none' : '1px solid #F2F4F7' }}>
+              <span style={{ flex: 1, fontSize: 14.5, fontWeight: 600, color: '#344054' }}>{c.nom}</span>
+              <button className="itc-ghost" style={{ padding: '6px 12px', color: '#534AB7', borderColor: '#534AB755' }} onClick={() => reactivateAncien(c.id)}>↩️ Réactiver</button>
+              <button onClick={() => removeAncien(c.id)} title="Supprimer définitivement" style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, fontSize: 15 }}>🗑️</button>
             </div>
-          )}
+          ))}
         </div>
       )}
 
       <FicheItcList collaborateurs={collaborateurs} positionnementStats={positionnementStats} allowDetail={detailUnlocked}
         editable={editUnlocked} onFamilleChange={editUnlocked ? updateFamilleMetier : undefined}
         onDisponibiliteChange={editUnlocked ? updateDisponibilite : undefined} onManage={editUnlocked ? openManage : undefined}
-        accent={ACCENT} border={BORDER} titleColor={TITLE_COLOR} textSecondary={TEXT_SECONDARY} />
+        accent={ACCENT} border={BORDER} titleColor={TITLE_COLOR} textSecondary={TEXT_SECONDARY} v2 />
 
       {managingCard && (
-        <div onClick={closeManage} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 1000 }}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 14, padding: 18, width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', boxSizing: 'border-box' }}>
-            <div style={{ fontSize: 14, fontWeight: 700, color: TITLE_COLOR, marginBottom: 10 }}>
+        <div onClick={closeManage} style={{ position: 'fixed', inset: 0, background: 'rgba(16,24,40,0.5)', backdropFilter: 'blur(3px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 1000 }}>
+          <div className="itc-modal" onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 24, padding: 24, width: '100%', maxWidth: 560, maxHeight: '90vh', overflowY: 'auto', boxSizing: 'border-box', boxShadow: '0 30px 60px -20px rgba(16,24,40,0.5)' }}>
+            <div style={{ fontSize: 22, fontWeight: 800, color: '#0B1023', letterSpacing: '-0.02em', marginBottom: 8 }}>
               {managingCard.id ? `✎ Modifier la fiche — ${form.nom || '...'}` : '+ Ajouter un collaborateur ITC'}
             </div>
             <div style={{ fontSize: 11, color: TEXT_SECONDARY, marginBottom: 10 }}>
@@ -413,7 +437,7 @@ export default function Intercontrats() {
                 </button>
               )}
               <button onClick={saveManage} disabled={manageSaving}
-                style={{ flex: 1, padding: 12, background: '#4338CA', color: '#fff', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+                style={{ flex: 1, padding: 13, background: 'linear-gradient(135deg, #6D63D8, #534AB7 55%, #3B3487)', color: '#fff', border: 'none', borderRadius: 12, fontSize: 15, fontWeight: 800, cursor: 'pointer', boxShadow: '0 10px 20px -10px #534AB7' }}>
                 {manageSaving ? 'Enregistrement...' : managingCard.id ? 'Enregistrer' : '+ Ajouter'}
               </button>
             </div>
